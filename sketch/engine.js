@@ -94,6 +94,17 @@
     back: t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
     elastic: t => t <= 0 ? 0 : t >= 1 ? 1 : Math.pow(2, -9 * t) * Math.sin((t * 9 - .75) * TAU / 3) + 1,
     quint: t => t < .5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2,
+    /* Measured on human-made motion (motionmaxxing, Apache-2.0: 4,288 moves in 53 films): a thing
+       that LANDS slows into its mark, a thing that LEAVES speeds up out of the frame, and an
+       overshoot is rare, small and late. inOut is for a move from rest to rest (a walk, the camera). */
+    land: t => t <= 0 ? 0 : t >= 1 ? 1 : (1 - Math.exp(-3.41 * t)) / (1 - Math.exp(-3.41)), // arriving: text, a prop, a panel
+    glide: t => 1 - Math.pow(1 - clamp(t), 1.7),   // a gentler arrival, for a medium move
+    snap: t => t <= 0 ? 0 : t >= 1 ? 1 : (.942 * (1 - Math.exp(-t / .118)) + .058 * t) / (.942 * (1 - Math.exp(-1 / .118)) + .058), // the hero's arrival: half the way in the first tenth, then settles
+    leave: t => Math.pow(clamp(t), 2.6),           // leaving: off the frame or into a cut, fastest at the end
+    lean: t => { // a late, small overshoot: 1.08 at t .72, then back to 1 (the bounce for most things)
+      const f = u => 1 - Math.exp(-2.67 * u) * (Math.cos(4.36 * u) + 2.67 / 4.36 * Math.sin(4.36 * u));
+      return t <= 0 ? 0 : t >= 1 ? 1 : f(t) / f(1);
+    },
   });
   const tw = (SK.tw = (t, a, b, e = E.inOut) => e(inv(a, b, t)));
   /** keyframes [[t, v, ease?], ...]; v may be a number or an array */
