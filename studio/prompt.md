@@ -224,7 +224,8 @@ of a move, not its speed: keep the pace the film's audience needs.
   leaves, out of the frame or into a cut (`E.leave`). `E.inOut` is for a move that starts and
   ends at rest: a walk, an object carried across, the camera.
 - **A bounce is the exception.** Most things settle without going past their mark; when one
-  does, the bounce is small and late (`E.lean`). A big spring (`E.back`, `E.elastic`) is for the
+  does, the bounce is small and late (`E.lean` for a move in from an edge, `E.hop` -- what
+  `SK.pop` uses -- for a pop out of nothing). A big spring (`E.back`, `E.elastic`) is for the
   one moment of a film that earns it, not for everything that appears.
 - **Things arrive by moving.** In from an edge, dropped in, down from a little larger than their
   size, or drawn on -- rather than faded up. Popping out of a point suits small things (a star, a
