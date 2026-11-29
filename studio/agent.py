@@ -216,8 +216,11 @@ KIT_SECTION = """# Reference: the kit (`engine/kit.js`)
 
 The pieces films keep needing, already drawn in this look and measured: text and labels, pills,
 counters, checklists, callouts, charts, steppers and timelines, app windows, phones, chats,
-cursors and buttons, icons, logos and end cards, page transitions, glows and particles, and a
-table of every word cue at once (`SK.cues`). Use them for any of that, with the film's own
+cursors and buttons, icons, logos and end cards, page transitions, glows and particles, a table
+of every word cue at once (`SK.cues`), and the magic move (`SK.magic`): when one picture becomes
+the next -- a sum becomes its answer, a price splits into its parts, bars become a pie -- each
+thing travels to its new place instead of the picture fading out and the next popping in, so
+the eye follows it. Use them for any of that, with the film's own
 colours and type passed in, and spend your drawing on what is this film's alone: its people, its
 places, its objects. The header below is the reference; the code is in `engine/kit.js` if you
 need a detail.
@@ -239,8 +242,8 @@ CUE_RULE_KIT = """- Cue visuals to spoken words, every cue at once at the top of
   word it cannot find is reported and takes its line's start: no fallback seconds to copy."""
 KIT_STEP = """ Every piece the kit has comes from the kit (see "Reference: the kit"): text and labels,
    pills, counters, checklists, callouts, charts, screens, phones, chats, cursors and buttons,
-   icons, logos and end cards, arrows and marks, glows and particles, page transitions -- with
-   the film's own colours and type passed in. Draw by hand only what is this film's own: its
+   icons, logos and end cards, arrows and marks, glows and particles, page transitions, one
+   picture becoming the next (`SK.magic`) -- with the film's own colours and type passed in. Draw by hand only what is this film's own: its
    people, its places, its objects."""
 
 

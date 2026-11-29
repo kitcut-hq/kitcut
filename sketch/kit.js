@@ -138,6 +138,42 @@
      SK.flash(t, t0, o) / SK.dim(a, col) / SK.spotlight(x, y, r, a)   whole-frame light changes
 
    Paths: S.len(pts), S.at(pts, u) -> [x, y, angle], S.cut(pts, u0, u1)
+
+   Magic move (one picture becomes the next: the eye follows each thing to its new place, no cut)
+     SK.magic([{t, items}, ...], o) -> show(t)   layouts in turn, each the whole picture: items
+                                      {key: {x, y, s, rot, alpha, z, text | pts | draw(c, it), ...}}.
+                                      From one layout to the next:
+                                        a key in both MOVES: its numbers ease, colours blend, pts
+                                        morph, new words cross-fade;
+                                        a key only in the new one ARRIVES once the movers are most
+                                        of the way: words write on, the rest pops;
+                                        a key only in the old one LEAVES: it fades;
+                                        an item's in / out ({type, d, delay, from}) change how.
+                                      from: ['a', 'b'] on a new key: a and b fly into it and it pops
+                                      where they meet (3 + 4 becomes 7). from: 'a' on several new
+                                      keys: shapes come out of a, words write on in their places
+                                      (a price splits into its parts).
+                                      o: d (.9 s a move), ease (E.inOut), stagger (0 s between one
+                                      mover and the next); a layout's own d, ease, stagger win for
+                                      its move. Never stagger things that move as one (a pie, a
+                                      line of words): they tear apart on the way.
+                                      The first layout arrives at its t; a last one with items: {}
+                                      sends everything away; keep layouts d or more apart. show(t)
+                                      draws, and returns {key: item as drawn} to hang a label or an
+                                      arrow on. Layouts that use SK.tokens go in a function,
+                                      SK.magic(() => [...]): it runs at the first frame, once the
+                                      fonts are in.
+                                      Kinds: text (size, font, wt, col: drawn by SK.txt, so it boils
+                                      on crayon); pts (points around x, y; fill, stroke -- null for
+                                      none -- lw, open: a line, n: 96); draw(c, it) in the item's own
+                                      frame, it with every number eased (a bar's h, a count's v).
+     SK.tokens(text, x, y, o) -> items   a line of words as items keyed by their text ('+#2' is the
+                                      second '+'), centred on x (o.align 'left'); o: size, font, wt,
+                                      col, gap. text 'cost + margin', or [['p', 'price'], '=', ...]
+                                      with keys of your own. The same key in two layouts glides.
+     SK.morph(a, b, u, o) -> pts     shape a turned u of the way into shape b: both resampled to o.n
+                                      (96) points, the winding and the start matched, so a circle
+                                      becomes a heart without a twist (o.open: lines, not shapes)
 */
 // studio: cut -- the code, in the film's engine/kit.js: the header above is the studio's reference
 (function () {
@@ -1404,6 +1440,195 @@
     const c = ctx(), v = SK.view || { x0: -SK.W, x1: SK.W, y0: -SK.H, y1: SK.H };
     c.save(); c.globalAlpha *= a; c.fillStyle = o.col ?? '#000000';
     c.beginPath(); c.rect(v.x0 - 50, v.y0 - 50, v.x1 - v.x0 + 100, v.y1 - v.y0 + 100); c.arc(x, y, r, 0, TAU, true); c.fill('evenodd'); c.restore();
+  };
+
+  /* ================================================================ magic move */
+  /** pts resampled to n points evenly along it (closed: around it, the closing side too) */
+  function resample(pts, n, open) {
+    const P = open ? pts : [...pts, pts[0]], cum = [0];
+    for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const L = cum[cum.length - 1] || 1, out = [], m = open ? n - 1 : n;
+    let j = 1;
+    for (let i = 0; i < n; i++) {
+      const want = L * i / m;
+      while (j < P.length - 1 && cum[j] < want) j++;
+      const seg = cum[j] - cum[j - 1] || 1, u = clamp((want - cum[j - 1]) / seg);
+      out.push([lerp(P[j - 1][0], P[j][0], u), lerp(P[j - 1][1], P[j][1], u)]);
+    }
+    return out;
+  }
+  const areaOf = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const p = q[i], r = q[(i + 1) % q.length]; a += p[0] * r[1] - r[0] * p[1]; } return a / 2; };
+  const centreOf = (q) => { let x = 0, y = 0; for (const p of q) { x += p[0]; y += p[1]; } return [x / q.length, y / q.length]; };
+  /** b's points in the order that best follows a's: the same winding, and the start point that
+   *  makes the least travel, measured with both centred (a shape that also moves is matched by form) */
+  function matchTo(A, B, open) {
+    const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), e = A.length - 1;
+    if (open) return d(A[0], B[e]) + d(A[e], B[0]) < d(A[0], B[0]) + d(A[e], B[e]) ? B.slice().reverse() : B;
+    if (Math.sign(areaOf(A)) !== Math.sign(areaOf(B))) B = B.slice().reverse();
+    const n = A.length, ca = centreOf(A), cb = centreOf(B);
+    let best = 0, bestD = Infinity;
+    for (let k = 0; k < n; k++) {
+      let s = 0;
+      for (let i = 0; i < n && s < bestD; i++) {
+        const p = A[i], q = B[(i + k) % n];
+        s += (p[0] - ca[0] - q[0] + cb[0]) ** 2 + (p[1] - ca[1] - q[1] + cb[1]) ** 2;
+      }
+      if (s < bestD) { bestD = s; best = k; }
+    }
+    return best ? B.slice(best).concat(B.slice(0, best)) : B;
+  }
+  SK.morph = function (a, b, u, o = {}) {
+    const n = o.n ?? 96, open = !!o.open, A = resample(a, n, open);
+    if (u <= 0 || !b) return A;
+    const B = matchTo(A, resample(b, n, open), open);
+    return u >= 1 ? B : A.map((p, i) => [lerp(p[0], B[i][0], u), lerp(p[1], B[i][1], u)]);
+  };
+
+  // the width SK.txt lays a string out at (its letters one by one), so a token sits where it is drawn
+  function txtW(str, size, font, wt) {
+    let c = ctx();
+    if (!c) warn('SK.tokens ran before the first frame, when the fonts are not in yet: build the layouts in a function, SK.magic(() => [...])');
+    if (!c) { KIT._mc = KIT._mc || document.createElement('canvas').getContext('2d'); c = KIT._mc; }
+    c.save(); c.font = `${wt} ${size}px "${font}"`;
+    let w = 0; for (const ch of [...String(str)]) w += c.measureText(ch).width;
+    c.restore(); return w;
+  }
+  SK.tokens = function (text, x = 0, y = 0, o = {}) {
+    const size = o.size ?? 80, font = o.font ?? fam(o), wt = o.wt ?? 700, gap = o.gap ?? size * .32;
+    const list = (Array.isArray(text) ? text : String(text).split(/\s+/).filter(Boolean)).map((k) => (Array.isArray(k) ? k : [null, String(k)]));
+    const seen = {}, ws = list.map(([, s]) => txtW(s, size, font, wt));
+    const total = ws.reduce((a, b) => a + b, 0) + gap * Math.max(0, list.length - 1);
+    let cx = o.align === 'left' ? x : o.align === 'right' ? x - total : x - total / 2;
+    const out = {};
+    list.forEach(([key, s], i) => {
+      let k = key ?? s;
+      if (key === null) { seen[s] = (seen[s] || 0) + 1; if (seen[s] > 1) k = s + '#' + seen[s]; }
+      out[k] = { text: s, x: cx + ws[i] / 2, y, size, font, wt, ...(o.col ? { col: o.col } : {}) };
+      cx += ws[i] + gap;
+    });
+    return out;
+  };
+
+  const isNum = (v) => typeof v === 'number' && isFinite(v);
+  /** an item between a and b at u: numbers ease, colours blend, pts morph, the rest switch halfway */
+  const REST = { s: 1, rot: 0, alpha: 1 }; // what an item that does not say has
+  function between(a, b, u) {
+    a = { ...REST, ...a }; b = { ...REST, ...b };
+    const out = {};
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      const va = a[k], vb = b[k];
+      if (k === 'pts') out.pts = va && vb ? SK.morph(va, vb, u, { n: b.n ?? a.n, open: b.open ?? a.open }) : vb ?? va;
+      else if (va === undefined || vb === undefined) out[k] = vb ?? va;
+      else if (isNum(va) && isNum(vb)) out[k] = lerp(va, vb, u);
+      else if (isHex(va) && isHex(vb)) out[k] = va === vb ? va : SK.mix(va, vb, u);
+      else if (Array.isArray(va) && Array.isArray(vb) && va.length === vb.length && va.every(isNum) && vb.every(isNum)) out[k] = va.map((v, i) => lerp(v, vb[i], u));
+      else out[k] = u < .5 ? va : vb;
+    }
+    if (a.text !== undefined && b.text !== undefined && a.text !== b.text) { out.text = b.text; out._was = a.text; out._xf = u; }
+    return out;
+  }
+  function drawItem(c, it, key, write) {
+    const seed = it.seed ?? hash(key) % 997 + 1;
+    if (it.draw) { it.draw(c, it); return; }
+    if (it.pts) {
+      const q = resample(it.pts, it.n ?? 96, it.open);
+      const fill = it.open ? null : it.fill === undefined ? C().accent : it.fill, stroke = it.stroke === undefined ? (hand() ? C().ink : null) : it.stroke;
+      if (hand()) {
+        if (fill) SK.wash(q, fill, { seed });
+        if (stroke || it.open) SK.ink(it.open ? q : [...q, q[0]], { w: it.lw ?? 5, col: stroke ?? C().text, seed: seed + 1 });
+      } else {
+        c.beginPath(); c.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) c.lineTo(q[i][0], q[i][1]);
+        if (!it.open) c.closePath();
+        if (fill) { c.fillStyle = fill; c.fill(); }
+        if (stroke || it.open) { c.strokeStyle = stroke ?? C().text; c.lineWidth = it.lw ?? 5; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke(); }
+      }
+      return;
+    }
+    if (it.text !== undefined) {
+      const o = { size: it.size ?? 80, font: it.font ?? fam(it), wt: it.wt ?? 700, col: it.col ?? C().text, seed };
+      if (it._was !== undefined) { // the same key, new words: the old fade as the new write on
+        const u = it._xf, b = c.globalAlpha;
+        c.globalAlpha = b * (1 - clamp(u * 2)); if (c.globalAlpha > 0) SK.txt(String(it._was), 0, 0, o);
+        c.globalAlpha = b; SK.txt(String(it.text), 0, 0, { ...o, p: clamp(u * 2 - 1) });
+        return;
+      }
+      SK.txt(String(it.text), 0, 0, { ...o, p: write ?? 1 });
+    }
+  }
+  SK.magic = function (layouts, o = {}) {
+    // a function is called at the first frame, once the fonts are in (SK.tokens measures words)
+    let steps = null;
+    const ready = () => steps || (steps = (typeof layouts === 'function' ? layouts() : layouts).map((s) => ({ ...s, t: s.t ?? 0, items: s.items || {} })).sort((a, b) => a.t - b.t));
+    const srcs = (it) => (it.from === undefined ? [] : [].concat(it.from));
+    // in / out on an item say how it arrives and leaves ({type, d, from, dist, spin, delay}); when
+    // is the layout's
+    const how = (spec, t) => { const { delay = 0, t: _t, ...rest } = spec || {}; return { ...rest, t: t + delay }; };
+    function show(t = SK.T) {
+      ready();
+      let k = -1;
+      for (let i = 0; i < steps.length; i++) if (steps[i].t <= t) k = i;
+      if (k < 0) return {};
+      const A = k > 0 ? steps[k - 1].items : {}, B = steps[k].items, t0 = steps[k].t, tau = t - t0;
+      const D = steps[k].d ?? o.d ?? .9, ease = steps[k].ease ?? o.ease ?? E.inOut, stag = steps[k].stagger ?? o.stagger ?? 0;
+      const sh = SK.T - t; // in / out run on the film's clock (SK.motion): show may be given a scene's own
+      // a leaving key named in `from` of one new key merges into it; of several, it gives way to them
+      const feeds = {};
+      for (const [key, it] of Object.entries(B)) if (!(key in A)) for (const s of srcs(it)) if (s in A && !(s in B)) (feeds[s] = feeds[s] || []).push(key);
+      const rows = [];
+      let mi = 0, li = 0, ai = 0;
+      for (const [key, a] of Object.entries(A)) {
+        if (key in B) continue;
+        const to = feeds[key];
+        if (to && to.length === 1) { // flies into the key it becomes, and is gone as that one pops
+          const b = B[to[0]], u = ease(clamp(tau / D));
+          const it = between(a, { ...a, x: b.x ?? a.x, y: b.y ?? a.y, s: (a.s ?? 1) * .85 }, u);
+          it.alpha = (a.alpha ?? 1) * (1 - clamp((u - .55) / .3));
+          rows.push({ key, it: { ...it, in: undefined, out: undefined }, z: a.z ?? 0 });
+        } else if (to) { // splits into several: gone on the move's own clock, as they come out of it
+          const u = ease(clamp(tau / D));
+          rows.push({ key, it: { ...a, alpha: (a.alpha ?? 1) * (1 - clamp(u / .25)), in: undefined, out: undefined }, z: a.z ?? 0 });
+        } else {
+          const out = how({ type: 'fade', ...(a.out || {}) }, t0 + li++ * stag + sh);
+          rows.push({ key, it: { ...a, in: undefined, out }, z: a.z ?? 0 });
+        }
+      }
+      for (const [key, b] of Object.entries(B)) {
+        if (key in A) {
+          const u = ease(clamp((tau - mi++ * stag) / D));
+          rows.push({ key, it: { ...between(A[key], b, u), in: undefined, out: undefined }, z: b.z ?? 0 });
+          continue;
+        }
+        // words do not fly apart (they would lie on each other on the way): a word that comes out
+        // of others writes on in its place as they go
+        const from = srcs(b).filter((s) => s in A);
+        const split = from.length > 0 && !from.every((s) => !(s in B) && feeds[s] && feeds[s].length === 1);
+        const merged = from.length > 0 && !split;
+        if (split && b.text === undefined) { // comes out of where its sources are
+          const sx = from.reduce((v, s) => v + (A[s].x ?? 0), 0) / from.length, sy = from.reduce((v, s) => v + (A[s].y ?? 0), 0) / from.length;
+          const u = ease(clamp(tau / D)), it = between({ ...b, x: sx, y: sy, s: (b.s ?? 1) * .7 }, b, u);
+          it.alpha = (b.alpha ?? 1) * clamp((u - .2) / .25);
+          rows.push({ key, it: { ...it, in: undefined, out: undefined }, z: b.z ?? 0 });
+          continue;
+        }
+        // arrives once the movers have made room (a merge: as its sources meet)
+        const at = t0 + (merged ? D * .62 : k > 0 ? D * .7 : 0) + ai++ * stag;
+        const write = b.text !== undefined && !merged && !(b.in && b.in.type);
+        const spec = how({ type: write ? 'none' : 'pop', ...(b.in || {}) }, at + sh);
+        const it = { ...b, in: spec, out: undefined };
+        const wd = (b.in && b.in.d) ?? Math.max(.4, .07 * [...String(b.text ?? '')].length);
+        rows.push({ key, it, z: b.z ?? 0, write: write ? clamp((t + sh - spec.t) / wd) : undefined });
+      }
+      rows.forEach((r, i) => { r.i = i; });
+      rows.sort((p, q) => p.z - q.z || p.i - q.i);
+      const drawn = {};
+      for (const { key, it, write } of rows) {
+        const shown = place({ nudge: 0, ...it, x: it.x ?? 0, y: it.y ?? 0 }, it.w ?? 240, it.h ?? 240, (c) => drawItem(c, it, key, write));
+        if (shown) drawn[key] = it;
+      }
+      return drawn;
+    }
+    show.steps = () => ready();
+    return show;
   };
 })();
 // studio: end cut

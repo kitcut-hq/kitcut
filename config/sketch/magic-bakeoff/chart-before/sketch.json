@@ -1,0 +1,37 @@
+{
+ "title": "chart (before)",
+ "description": "Magic-move bakeoff, before: Spending as bars, then as a pie. scripts/sketch-ab.py renders the pair side by side.",
+ "slug": "chart-before",
+ "duration": 8.5,
+ "fps": 30,
+ "film": "film.js",
+ "poster_t": 7.5,
+ "cover": false,
+ "modules": [
+  "kit"
+ ],
+ "fonts": [
+  {
+   "file": "fonts/Caveat-Cyrillic-VF.ttf",
+   "family": "Caveat",
+   "weight": "400 700",
+   "load": "700"
+  },
+  {
+   "file": "fonts/BalsamiqSans-Regular.ttf",
+   "family": "Balsamiq Sans",
+   "weight": "400"
+  },
+  {
+   "file": "fonts/BalsamiqSans-Bold.ttf",
+   "family": "Balsamiq Sans",
+   "weight": "700"
+  },
+  {
+   "file": "fonts/Inter.woff2",
+   "family": "Inter",
+   "weight": "100 900",
+   "load": "500 600 700 800"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 // For: whoever changes sketch/kit.js; a plain reference sheet of every piece, clean then crayon
-/* Kit gallery: ten 3-second pages, each a group of kit pieces entering on its own clock. The
-   first 30 s are the clean look on the white ground, the next 30 s the same pages in crayon on
+/* Kit gallery: eleven 3-second pages, each a group of kit pieces entering on its own clock. The
+   first 33 s are the clean look on the white ground, the next 33 s the same pages in crayon on
    paper. scripts/check-kit.py renders it and fails on any error the page reports. */
 SK.setStyle('clean');
 SK.setGround('white');
@@ -98,10 +98,28 @@ const PAGES = [
       { t: t0 + .5, t1: t0 + 2.6, at: [80, 418, 1290, 52], mark: 'underline' },
     ] });
   },
+  // 10 -- magic move: words merge (3 + 4 becomes 7), a circle becomes a heart, a tag splits in
+  // two, a drawn count eases its number; then everything leaves. One SK.magic per look (its
+  // layouts measure words in the look's own face), played on the page's clock.
+  (t, t0) => {
+    const look = SK.style.boil ? 'crayon' : 'clean';
+    MAGIC[look] = MAGIC[look] || SK.magic(() => {
+      const heart = SK.S.path([['M', 0, -40], ['C', 0, -110, -130, -110, -130, -20], ['C', -130, 50, -30, 90, 0, 130], ['C', 30, 90, 130, 50, 130, -20], ['C', 130, -110, 0, -110, 0, -40], ['Z']]);
+      const tag = (w) => SK.S.rrect(-w / 2, -70, w, 140, 24);
+      const count = (v) => ({ v, x: 420, y: 230, draw: (c, it) => SK.label(String(Math.round(it.v)), 0, 0, { size: 90, wt: 800 }) });
+      return [
+        { t: .05, items: { ...SK.tokens('3 + 4', -480, -250, { size: 120 }), shape: { pts: SK.S.ellC(0, 0, 120, 120), fill: '#7cc4b8', x: 420, y: -230 }, tag: { pts: tag(420), fill: '#fffaf0', x: -480, y: 200 }, n: count(0) } },
+        { t: 1.0, items: { '7': { text: '7', size: 150, x: -480, y: -250, from: ['3', '+', '4'] }, shape: { pts: heart, fill: '#e8665a', x: 420, y: -230, rot: .15 }, a: { pts: tag(280), fill: '#7cc4b8', x: -620, y: 200, from: 'tag' }, b: { pts: tag(120), fill: '#f6cd4b', x: -360, y: 200, from: 'tag' }, n: count(100) } },
+        { t: 2.65, items: {} }, // after the check's still at 2.6
+      ];
+    }, { d: .75 });
+    MAGIC[look](t - t0);
+  },
 ];
+const MAGIC = {};
 
 SK.film({
-  duration: 60,
+  duration: 66,
   camera: SK.breath(SK.camera([[0, [0, 0, 1]]]), { amp: 6, zoom: .01 }),
   fadeOut: 0,
   draw(t) {
