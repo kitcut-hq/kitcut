@@ -1,0 +1,15 @@
+{
+  "_about": "A re-upload variant of a finished film: the same film, a different file. Every change is small enough that a viewer does not notice it and large enough that the picture, the sound and the length are no longer the upload's. scripts/reupload-variant.py reads it.",
+  "_measured": "First used 2026-11-30 on the nine Duchess episodes (1920x1080, 30 fps, ~120 s) moved from Leo The Big Boy to Warrior Cats Animated. A 3% zoom crops 16 px off the top and bottom of a 1080p frame and 29 px off each side: the DIGNITY meter and the captions stay whole.",
+  "zoom": 1.03,
+  "speed": 1.03,
+  "pitch": 1.02,
+  "brightness": 0.012,
+  "saturation": 1.05,
+  "gamma": 1.02,
+  "hue": 3,
+  "audio_eq": { "freq": 2500, "width_q": 1.0, "gain_db": 1.5 },
+  "poster_at": 0.25,
+  "render": { "cq": 19, "preset": "p5", "maxrate": "16M", "bufsize": "32M" },
+  "audio_bitrate": "192k"
+}
