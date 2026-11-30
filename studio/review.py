@@ -58,6 +58,7 @@ KINDS = (
     "continuity",
     "misread",
     "rule",
+    "camera",
 )
 # kinds that are never a must-fix, whatever the reader says: they are about how a shot is
 # composed, and a fix turn spent on one moved a crown off a name plate (2 of the 2 musts the
@@ -76,14 +77,17 @@ HARD, HARD_S = ("through", "squash", "double", "apart"), 0.3
 # left alone they are what an owner sends a film back for. Leo episode 11 was read "clean" with
 # three of them on its list -- a message too small to read, a phone floating under a hand, a lamp
 # post through the road -- and its owner found all three.
-EASY, MAX_EASY = ("text", "float", "stray"), 3
+# "camera" joined them on 2026-11-30: Warrior Cats episode 2 cut on nearly every line of a still
+# conversation, often to the same close-up nudged, and its owner sent it back for that. The fix is
+# local too: hold the shot, or drop the nudged copy of it.
+EASY, MAX_EASY = ("text", "float", "stray", "camera"), 3
 MAX_FINDINGS = 14
 MAX_CLOSER = 8  # close-ups the reader may ask for
 MAX_STRIPS = 12  # ... and all the studio renders: its own moments first come first
 SHEET_W = 1568  # what a sheet is sent at: the model sees no more of a wider one
 # which of the machine's moments get a close-up, most telling first (a wash shows on the sheets;
 # a pop is usually a thing meant: a character coming out from behind something)
-STRIP_KINDS = ("double", "cut", "apart", "into", "sliver", "jump", "squash")
+STRIP_KINDS = ("double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe")
 
 
 def system():

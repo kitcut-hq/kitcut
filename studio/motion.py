@@ -8,6 +8,7 @@ motion changes 1-3% of its pixels (a small character moving is enough), a still 
 over 10% in a burst of a frame or two. A longer burst is a camera move, not a cut.
 """
 
+import math
 import os
 
 import numpy as np
@@ -301,8 +302,35 @@ VEIL, VEIL_S = 0.08, 2.0
 # ... and showing: the tint above moved the median pixel by 17-25 of 255; a veil nobody could
 # see (a film's flash glow building up off the frame) by 0
 VEIL_SEEN = 6
+# The camera, cut for no reason. Warrior Cats episode 2 (ch7tno, 2026-11-30) cut on nearly every
+# spoken line of a conversation where nobody moved -- shots of 1.2-2.4 s, 96 cuts in 7 minutes --
+# and 15 of those cuts went from a close-up to the same close-up a little shifted or zoomed
+# (x1.05-x1.19, under a third of the view): "the same scenes for no reason have constant random
+# camera changing", said its owner. A snap is the view leaping in one probe step, many times more
+# than in the steps on either side (an eased push changes about as much every step).
+SNAP = 0.03  # of the view (or log-zoom) in one step: under this, the camera is moving, not leaping
+SNAP_X = 4.0  # ... and this many times the larger neighbouring step
+# a cut that keeps the same people at almost the same size and place: a jump cut. _cam_cuts's own
+# line (x1.25, 0.3 of the view) is where a cut starts to read as a new shot.
+# a conversation cut too often: CHOP_N cuts in a row, each shot under CHOP_S on average, while
+# the people on screen stay where they are (a chase is cut fast on purpose; they run in it)
+CHOP_N, CHOP_S = 5, 3.0
+CHOP_STILL = 0.25  # of the view: the people on screen move less than this across the stretch
 # most telling first
-KINDS = ("double", "cut", "apart", "into", "sliver", "wash", "jump", "squash", "small", "pop")
+KINDS = (
+    "double",
+    "cut",
+    "apart",
+    "into",
+    "sliver",
+    "wash",
+    "jump",
+    "squash",
+    "reframe",
+    "choppy",
+    "small",
+    "pop",
+)
 
 
 def shown(events, d):
@@ -381,6 +409,94 @@ def _cam_cuts(frames, W):
         if zoom > 1.25 or abs(xa - xb) > 0.3 * view or abs(ya - yb) > 0.3 * view:
             cuts.add(i)
     return cuts
+
+
+def _view(cam, W, H):
+    """A probe frame's cam [scale, tx, ty] -> (centre x, centre y, zoom) in world units."""
+    return ((W / 2 - cam[1]) / cam[0], (H / 2 - cam[2]) / cam[0], cam[0])
+
+
+def _snaps(frames, W, H):
+    """Indices i where the camera leapt between frame i-1 and i: a cut or a jump of framing, not
+    a move. -> {i: (zoom ratio, shift as a share of the view)}."""
+    d, v = [0.0], [None]
+    for i in range(1, len(frames)):
+        a, b = frames[i - 1][1], frames[i][1]
+        if not a or not b:
+            d.append(0.0)
+            v.append(None)
+            continue
+        (xa, ya, za), (xb, yb, zb) = _view(a, W, H), _view(b, W, H)
+        view = W / max(za, zb)
+        zoom = max(za, zb) / max(1e-9, min(za, zb))
+        shift = max(abs(xa - xb), abs(ya - yb)) / view
+        d.append(max(math.log(zoom), shift))
+        v.append((zoom, shift))
+    out = {}
+    for i in range(1, len(frames)):
+        around = max(d[i - 1] if i > 1 else 0.0, d[i + 1] if i + 1 < len(d) else 0.0)
+        if d[i] >= SNAP and d[i] >= SNAP_X * around:
+            out[i] = v[i]
+    return out
+
+
+def _camera(frames, on, people, t_of, W, H, add):
+    """reframe: a cut to the same people at almost the same framing (a jump cut); choppy: a
+    stretch cut every line or two while the people in it stay where they are. people: the keys
+    big enough to be somebody, sitting ones included (a cat who sits through a whole scene is
+    furniture to the other checks, and exactly who a conversation's shots are of)."""
+    snaps = _snaps(frames, W, H)
+    who = lambda i: {s["member"] for s in on[i] if s["key"] in people}  # noqa: E731
+    for i, (zoom, shift) in sorted(snaps.items()):
+        if zoom > 1.25 or shift > 0.3:
+            continue
+        a, b = who(i - 1), who(i)
+        if people and a != b:
+            continue  # another subject: a cut to a reaction, the same place seen again
+        add(
+            "reframe",
+            i - 1,
+            i,
+            ", ".join(sorted(a)) or "the shot",
+            "the camera jumps to almost the same picture at %s (%s closer or wider, moved %d%% "
+            "of the frame): a jump cut. Hold the shot, or move the camera there smoothly, or cut "
+            "to something plainly different" % (_clock2(t_of[i]), "x%.2f" % zoom, 100 * shift),
+        )
+    idx = sorted(snaps)
+    runs, k = [], 0
+    while k + CHOP_N <= len(idx):
+        j = k + CHOP_N - 1
+        if t_of[idx[j]] - t_of[idx[k]] <= (CHOP_N - 1) * CHOP_S:
+            while j + 1 < len(idx) and t_of[idx[j + 1]] - t_of[idx[j]] <= CHOP_S:
+                j += 1
+            runs.append((idx[k], idx[j], j - k + 1))
+            k = j + 1
+        else:
+            k += 1
+    for i0, i1, n_cuts in runs:
+        moved = 0.0
+        for m in {s["key"] for i in range(i0, i1 + 1) for s in on[i] if s["key"] in people}:
+            ps = [s["world"] for i in range(i0, i1 + 1) for s in on[i] if s["key"] == m]
+            view = W / max(1e-9, (frames[i0][1] or [1])[0])
+            span = max(max(p[0] for p in ps) - min(p[0] for p in ps), 0)
+            moved = max(moved, span / view)
+        if moved > CHOP_STILL:
+            continue
+        add(
+            "choppy",
+            i0 - 1,
+            i1,
+            "the film",
+            "the camera cuts %d times from %s to %s (a shot every %.1f s) while the people in it "
+            "stay where they are: it reads as the camera changing at random. Hold a shot for a "
+            "few lines and cut only when something new is to be seen"
+            % (
+                n_cuts,
+                _clock2(t_of[i0]),
+                _clock2(t_of[i1]),
+                (t_of[i1] - t_of[i0]) / max(1, n_cuts - 1),
+            ),
+        )
 
 
 def _index_runs(idx):
@@ -755,6 +871,8 @@ def events(report, step=None):
                     " (flipped or spun through flat)" if kind == "sliver" else "",
                 ),
             )
+    people = {k for k in seen if k not in holds and k not in sets and mid(cover[k]) >= BODY}
+    _camera(frames, on, people, t_of, W, report.get("h") or round(W * 9 / 16), add)
     out += _apart(report, t_of, step) + _small(report, t_of, step)
     out += _small_pictures(report, t_of, step)
     # one event for one thing: a spin that passes through flat five times is one spin

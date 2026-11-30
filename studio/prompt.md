@@ -205,6 +205,14 @@ What a viewer takes for a mistake, in any look, and what its owner sends a film 
 - **The picture gets room.** A gag, a look or a reveal needs a second or two without words (a
   line's `pause`). Narration that runs line on line from the first second to the last leaves
   the picture nothing to do, and the film reads as a slideshow under a voice.
+- **The camera cuts for a reason.** A cut shows something new: another character, a reaction,
+  the place, or the same thing plainly closer or wider (a third or more). Never cut from a shot
+  to almost the same shot -- the same cat a little shifted or zoomed reads as a glitch (a jump
+  cut); to reframe, move the camera there over a second or more, or hold. In a conversation
+  where nobody moves, hold a shot that shows who speaks for a few lines, and cut to a close shot
+  for the line that matters, never for every line: a shot under about 3 s, line after line,
+  reads as the camera changing at random. Keep the framings few: one wide, one shot of each
+  speaker, one two-shot per place, named once and reused, never a nudged copy of one.
 - **The last word is heard.** The narration ends, and the film goes on for a second or more
   after it: the picture closes, the music resolves. Nothing is said into the fade.
 

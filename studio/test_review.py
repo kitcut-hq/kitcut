@@ -202,6 +202,59 @@ def main():
         ev,
     )
 
+    # ---- the camera: a cut to almost the same shot, and a still conversation cut on every line
+    def shot(n, cam, cats=lambda i: ((960, 600), (1600, 600))):
+        """n frames; cam(i) -> (world x, y, zoom) at the frame's centre; cats(i) -> where the
+        cat and the dog sit in the world. Their boxes are drawn through that camera."""
+        frames = []
+        for i in range(n):
+            cx, cy, z = cam(i)
+            tx, ty = 960 - cx * z, 540 - cy * z
+            ss = [scope(0, -200, -200, 1200, 1200)]
+            for k, (wx, wy) in zip((1, 2), cats(i), strict=True):
+                x0, y0 = (wx - 50) * z + tx, (wy - 100) * z + ty
+                x1, y1 = (wx + 50) * z + tx, (wy + 100) * z + ty
+                ss.append(scope(k, x0 / 1.92, y0 / 1.08, x1 / 1.92, y1 / 1.08))
+            frames.append({"t": i / 10, "cam": [z, tx, ty], "v": 0, "s": ss})
+        return report(frames, ["room.draw", "cat.sit", "dog.sit"])
+
+    ev = motion.events(shot(100, lambda i: (960, 540, 2.0) if i < 50 else (1010, 560, 2.2)))
+    expect(
+        "camera: a cut to the same cat a little closer and over is a reframe (a jump cut)",
+        kinds(ev) == ["reframe"] and ev[0]["t1"] == 5.0,
+        ev,
+    )
+    ease = lambda i: 2.0 * 1.3 ** min(1, max(0, (i - 30) / 30)) ** 2  # noqa: E731
+    expect(
+        "camera: a push in over three seconds is a move, not a jump cut",
+        motion.events(shot(100, lambda i: (960, 540, ease(i)))) == [],
+        motion.events(shot(100, lambda i: (960, 540, ease(i)))),
+    )
+    expect(
+        "camera: a cut from the cat to the dog is a cut, not a reframe",
+        motion.events(shot(100, lambda i: (960, 540, 2.0) if i < 50 else (1600, 540, 2.0))) == [],
+        motion.events(shot(100, lambda i: (960, 540, 2.0) if i < 50 else (1600, 540, 2.0))),
+    )
+    back = lambda every: lambda i: (960 if (i // every) % 2 == 0 else 1600, 540, 2.0)  # noqa: E731
+    ev = motion.events(shot(200, back(15)))
+    expect(
+        "camera: a still conversation cut every 1.5 s is choppy, told once",
+        kinds(ev) == ["choppy"] and len(ev) == 1,
+        ev,
+    )
+    expect(
+        "camera: the same conversation with a shot every 4 s is left alone",
+        motion.events(shot(400, back(40))) == [],
+        motion.events(shot(400, back(40))),
+    )
+    run = lambda i: ((960 + 40 * i, 600), (1600 + 40 * i, 600))  # noqa: E731
+    chase = lambda i: (960 + 40 * i if (i // 15) % 2 == 0 else 1600 + 40 * i, 540, 2.0)  # noqa: E731
+    expect(
+        "camera: a chase cut every 1.5 s, the two of them running, is left alone",
+        "choppy" not in kinds(motion.events(shot(200, chase, run))),
+        motion.events(shot(200, chase, run)),
+    )
+
     # ---- a figure in two pieces, and words set small (probe.js's `g` and `x`)
     def marked(g=None, x=None, n=60):
         r = film(still, n=n)
