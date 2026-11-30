@@ -12,7 +12,8 @@ Contact sheets the studio rendered -- every boundary from both sides and each sc
 {SHEETS}
 
 1. Read the sheets. Fix what breaks the film as a whole: a cut that jumps (the same thing in two
-   places), a colour or a character that changes, text that moves around, a scene that ends
+   places), a cut to almost the same shot, a conversation cut on every line (see "The camera
+   cuts for a reason"), a colour or a character that changes, text that moves around, a scene that ends
    empty. Edit only what needs it (the scene files are scenes/<id>.js), then `check`.
 2. Write score.json (music for the whole film, following its sections) and sfx.json (cues on
    words; see "Sound"), then run `sound` with `levels: true` and fix the balance.

@@ -567,7 +567,7 @@ folders stay out of the repo).
 - **The reader** (`review.py`). After the author's last turn the studio lays the film out the
   same way and a fresh Claude, with no tools and nothing of the author's conversation, reads it
   against a fixed list of glitch kinds (`prompts/review.md`: through, squash, double, poke, idle,
-  untold, wash, stray, text, apart, float, cutoff, continuity -- never taste). Two calls: the whole film, with
+  untold, wash, stray, text, apart, float, cutoff, continuity, misread, rule, camera -- never taste). Two calls: the whole film, with
   the narration's times and the machine's notes; then close-ups of the moments it and the machine
   asked for. A finding is a `must` only when a viewer would call it a mistake at normal speed;
   one about framing or continuity never is (`SOFT`), and a body through a wall, squashed or twice
@@ -618,6 +618,29 @@ Episode 11 as it went out, read again with all of this (2026-10-09, one reading)
 phone hanging under the hand, the message nobody can read) and the measured head, where the
 reading that shipped had none. Still not found: the city on the sea, which a reader takes for a
 far shore. What stands where is the brief's to get right, not the reader's to catch.
+
+**The camera changing for no reason (2026-11-30).** Warrior Cats episode 2 came back from its
+owner for "constant random camera changing" in scenes where nothing changes. Its code kept one
+shot per spoken line: 96 cuts in seven minutes, shots of 1.2-2.4 s through a conversation where
+the four cats sit still, and 15 cuts from a close-up to the same close-up nudged (x1.05-x1.19,
+under a third of the view). Nothing above looked at the camera itself. Three additions:
+
+- **A rule for the author** (`prompt.md`, "The camera cuts for a reason", and the editor's first
+  step): a cut shows something new or plainly closer or wider; a reframe is a move, never a cut;
+  a still conversation holds a shot for a few lines; few framings, never a nudged copy of one.
+- **Two measurements in the probe** (`motion._camera`, from each probe frame's camera): a *snap*
+  is the view leaping in one step by 3% or more and four times its neighbouring steps (an eased
+  push changes alike every step). `reframe`: a snap under x1.25 and under 0.3 of the view with the
+  same people on screen either side, a jump cut. `choppy`: five snaps or more at under 3 s a shot
+  on average while nobody on screen moves a quarter of the view (a chase is cut fast on purpose).
+  On episode 2's own code they find 11 reframes (3:08-5:17) and 5 choppy stretches; on a push, a
+  cut to another cat, a shot every 4 s and a chase, nothing (`test_review.py`, "camera").
+- **A kind for the reader** (`prompts/review.md`): `camera`, and the fix turn takes it like
+  `text` and `float` (`EASY`); a reframe gets a close-up (`STRIP_KINDS`).
+
+A film whose drawing is wrapped by hand after it was made (episode 2's living opening calls the
+episode through `SK.drawInto`) is invisible to the probe: it reported 1,048 empty frames. To read
+such a film's camera, probe a copy without the wrapper (`review.py --folder`).
 
 It never fails a film: a reader that raises or runs out of time (`CALL_S`, 5 minutes a call)
 leaves the film as it was. It does not run on a film that was
