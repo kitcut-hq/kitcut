@@ -122,7 +122,7 @@ def main():
     outs = os.path.join(args.out, "outputs")
     os.makedirs(outs, exist_ok=True)
     mp4 = os.path.join(outs, "film.mp4")
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", args.src, "-map", "0:v:0", "-vf", vf]
+    cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", args.src, "-map", "0:v:0", "-vf", vf]
     cmd += _encode.video_args(render) + ["-r", "%.6f" % fps]
     if af:
         cmd += ["-map", "0:a:0", "-af", af] + _encode.audio_args(cfg, rate=rate)
@@ -135,7 +135,20 @@ def main():
     poster = os.path.join(outs, "film_poster.png")
     at = new * float(cfg.get("poster_at", 0.25))
     subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-ss", "%.3f" % at, "-i", mp4, "-frames:v", "1", poster],
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-y",
+            "-ss",
+            "%.3f" % at,
+            "-i",
+            mp4,
+            "-frames:v",
+            "1",
+            poster,
+        ],
         check=True,
     )
     if args.vtt and os.path.isfile(args.vtt):

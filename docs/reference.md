@@ -6273,6 +6273,26 @@ custom thumbnails.
 The cheap parts exist (cutting, captions, import, publishing); the new work is the picking call,
 the camera from the probe, and the page.
 
+## Moving a series to another channel: `reupload-variant.py`
+
+A film already on one YouTube channel, uploaded byte for byte to another, reads to YouTube as
+reused content. `reupload-variant.py` makes a copy no viewer tells apart, in one encode: the
+picture zoomed 3% and cropped back to its frame, brightness, saturation, gamma and hue nudged,
+the whole film 3% faster, the sound pitched up 2% (and given back its tempo, so the net speed is
+the film's 3%) with a 1.5 dB presence lift, the container's metadata dropped. Every number is in
+`config/reupload/variant.json`; `--plan` prints the filters, the encoder and the new length.
+
+The output is an import folder (`sketch.json`, `outputs/film.mp4`, `film_poster.png`, and
+`film.vtt` with every cue divided by the speed), so `studio/import_film.py --unlisted` makes it a
+film of the project and the site's queue publishes it to the new channel like any episode. A
+description's chapter times divide by the same speed.
+
+First used 2026-11-30: the nine Duchess episodes (2-10) moved from Leo The Big Boy to Warrior
+Cats Animated. A 3% zoom takes 16 px off the top and bottom of a 1080p frame and 29 px off each
+side; the DIGNITY meter and the captions stay whole. One trap: ffmpeg reads stdin, so in a
+`while read` loop it eats the list of films and the loop skips ahead (episode 2, then 7) — the
+script passes `-nostdin`.
+
 ## A showreel out of finished films: `showreel.py`
 
 A reel that shows what was made: films one at a time, each with a one-line caption, then a 2x2,
