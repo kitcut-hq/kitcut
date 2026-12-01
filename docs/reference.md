@@ -4256,6 +4256,20 @@ from 16 s to the end. The first version measured the voice over whole windows, w
 between lines diluted it by 8-11 dB, and it cut 2-4 s off the music of films that were fine.
 A score with any volume outside 0..1.5 is refused before anything renders (`check_score`).
 
+**A recorded song in the music** (2026-12-01). A film's owner can supply a recording (a choir,
+a band's track) and the score plays it: put the file in the film's folder (`audio/music/`) and
+name it in score.json's `"tracks"`, a list of `{"file", "at", "from", "sec", "gain",
+"fade_in", "fade_out", "db"}`: `at` is film seconds, `from` seconds into the file, `sec`
+how long it plays. Each excerpt is levelled on its own loudest second (`db`, -20 by default,
+where a sampled score's loud passages sit), faded at both ends so a cut out of the middle of a
+song does not click, and added to the music before the ducker and the voice gate, so it is
+held under the narration like the score. Leave the score's own events out of the stretch a
+recording covers. `check_tracks` refuses a missing file, a path outside the folder and a
+volume outside 0..1.5; `audio.music: false` drops tracks with the rest of the music. The
+studio's Claude is not told about it: a recording goes in by hand (`ops.sh take`, `put`),
+because whether a recording may be used is its owner's call. First film: the school's
+Mykolai trailer, which opens and closes on a choir's «Щедрик».
+
 Measured on the 60 s film: samples 45 s the first time (69 notes), 0.5 s after; music 16.7 s;
 sfx 4.1 s; voice 3.5 s; mix 1.5 s; master 8.1 s.
 
