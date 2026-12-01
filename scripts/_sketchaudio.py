@@ -347,7 +347,8 @@ def render_tracks(score, duration, base=None):
             continue
         mono = x.mean(axis=0)
         w = min(SR, len(mono))
-        power = np.convolve(mono**2, np.ones(w) / w, mode="valid")
+        cs = np.concatenate([[0.0], np.cumsum(mono**2)])  # a running mean: convolve took 280 s here
+        power = (cs[w:] - cs[:-w]) / w
         loud = math.sqrt(float(power.max())) + 1e-9
         x = x / loud * 10 ** (float(t.get("db", TRACK_DB)) / 20) * float(t.get("gain", 1))
         ki = min(x.shape[1], int(float(t.get("fade_in", 0.02)) * SR))
