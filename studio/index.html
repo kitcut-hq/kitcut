@@ -1692,7 +1692,10 @@ function onEvent(ev) {
 
 // ---- one film per address: /film/<id>. Starting a film goes there, so a reload (or a shared
 // link) asks the studio for that film again and rebuilds the log, or plays the finished video.
-const FILM_PATH = /^\/film\/(studio-\d{8}-\d{6}(?:-[a-z0-9]{6})?)\/?$/;
+// /film/<id>, or /film/<id>/v<n>: version n of the film, opened in its notes (notes.js) -- how it is
+// being made, or was
+const FILM_PATH = /^\/film\/(studio-\d{8}-\d{6}(?:-[a-z0-9]{6})?)(?:\/v(\d{1,4}))?\/?$/;
+const versionInPath = () => Number((location.pathname.match(FILM_PATH) || [])[2]) || null;
 $('barPage').textContent = FILM_PATH.test(location.pathname) ? 'Film' : 'Make a film';  // at once, not when the film loads
 const mine = {
   all() { try { return JSON.parse(localStorage.getItem('studioMine') || '[]'); } catch (e) { return []; } },
@@ -1846,7 +1849,7 @@ async function loadCrumbs(id) {
 }
 window.addEventListener('hashchange', drawCrumbs);
 function openFilm(id, push) {
-  if (push && location.pathname !== '/film/' + id) history.pushState({ id }, '', '/film/' + id);
+  if (push && (location.pathname.match(FILM_PATH) || [])[1] !== id) history.pushState({ id }, '', '/film/' + id);
   reset(); currentId = id; drawSide(); view(true); $('work').classList.remove('idle'); $('go').disabled = !(studioUp && canAnother());
   loadCrumbs(id);
   if (push) closeForm();
@@ -2050,24 +2053,28 @@ async function ntOffer(id) {
     const r = await fetch(`/api/films/${encodeURIComponent(id)}/notes`);
     if (!r.ok || id !== currentId) return;  // not this viewer's film, or a page with no notes
     ntShow(id, await r.json());
-    if (location.hash === '#notes') ntOpen();
+    if (location.hash === '#notes' || versionInPath()) ntOpen();
   } catch (e) { /* the film plays without them */ }
 }
 async function ntOpen() {
   if (!NT || (window.KCNotes && KCNotes.isOpen())) return;
   const id = NT.id, was = NT.doc.current;
+  // the look of this release too, by the same version (notes.js css() finds it here): Cloudflare keeps a stylesheet for hours
+  if (!document.querySelector('link[data-notes]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/notes.css?v=bf3a542d96'; l.dataset.notes = '1'; document.head.appendChild(l); }
   try {
-    if (!window.KCNotes) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/notes.js?v=eaf1f230ed'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    if (!window.KCNotes) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/notes.js?v=bf3a542d96'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
   } catch (e) { return; }
   if (id !== currentId) return;
   const v = $('screen').querySelector('video');
   if ((!CRUMB || CRUMB.id !== id) && CRUMB_LOADING !== id) loadCrumbs(id); else drawCrumbs();
   await KCNotes.open(id, NT.doc, {
     t: v ? v.currentTime : 0,
+    version: versionInPath(),
+    address: true,  // /film/<id>/v<n> while a version is made (notes.js address)
     onClose: (doc) => {
       // opened from the film's page in the Studio ("Edit film" there): back to it, on its Film tab
       if (new URLSearchParams(location.search).get('from') === 'studio') { location.href = `/studio/film/${id}/film`; return; }
-      if (location.hash === '#notes') history.replaceState(history.state, '', location.pathname + location.search);
+      if (location.hash === '#notes' || versionInPath()) history.replaceState(history.state, '', `/film/${id}${location.search}`);
       setTimeout(drawCrumbs, 0);  // once the panel says it is closed
       if (id !== currentId) return;
       ntShow(id, doc);
@@ -2360,7 +2367,7 @@ async function whoami() {
   }
   // an email's "version 2 is ready" link opened signed out (another browser, a session that
   // ended): sign in first, and come back to the film with its notes open
-  if (!USER && location.hash === '#notes' && FILM_PATH.test(location.pathname) && failed == null && !$('signin').open) {
+  if (!USER && (location.hash === '#notes' || versionInPath()) && FILM_PATH.test(location.pathname) && failed == null && !$('signin').open) {
     SIGNIN_BACK = '#notes';
     askSignIn('', "Sign in to see your film's notes");
   }
