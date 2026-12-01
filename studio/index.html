@@ -301,6 +301,9 @@ a:hover .playmark { transform: scale(1.1); background: var(--play); }
 /* ---- headings */
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
 .head h1 { margin: 0; font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+/* a button beside a title sits on its line without pushing it down: every page's title starts at
+   the same height under its trail */
+.head > .btn { margin-block: -4px; }
 .head p { margin: 4px 0 0; max-width: 64ch; color: var(--ink-2); }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); margin-bottom: 6px; }
 .crumbs > a, .crumbs > span { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
@@ -1798,21 +1801,23 @@ function home() {
 const canAnother = () => !!(CREDITS && CREDITS.at_once > 1);
 // ---- the trail at the top of a film's page, as its page in the Studio has it (projects.html crumbs,
 // studio-publish.js svTrail): Studio, its project, the episode (its page in the Studio), and Edit film
-// while the notes are open. Shown when the page was opened from the Studio (?from=studio: Edit film
-// there) or its notes are open (#notes), to whoever the Studio shows the film to; never to a visitor,
-// and not on the studio machine's own page (no /api/projects there).
+// while the notes are open. Shown on every film the Studio shows the person (theirs, an episode of a
+// project they work on, a film of their workspace: GET /api/projects/film/<id> answers), however the
+// page was opened (owner, 2026-12-01: "add breadcrumbs here" on a plain /film/<id>); never to a
+// visitor, and not on the studio machine's own page (no /api/projects there).
 let CRUMB = null;  // {id, film: GET /api/projects/film/<id>'s film} once read
 const CHEV = '<svg class="i" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-function crumbsWanted() {
-  return new URLSearchParams(location.search).get('from') === 'studio' || location.hash === '#notes' || !!(window.KCNotes && KCNotes.isOpen());
-}
+// someone signed out (the account is read and has no one) has no Studio to be in: not asked
+const crumbsWanted = () => !(AUTH && !USER);
 function drawCrumbs() {
   const nav = $('crumbs');
   if (!nav) return;  // a page drawn without it
   const f = CRUMB && CRUMB.id === currentId ? CRUMB.film : null;
   if (!f || !crumbsWanted()) { nav.hidden = true; nav.innerHTML = ''; return; }
   const editing = location.hash === '#notes' || !!(window.KCNotes && KCNotes.isOpen());
+  const org = f.project && f.project.org && !f.project.org.personal ? f.project.org : null;  // as projects.html crumbs()
   const steps = [['Studio', '/studio'],
+    ...(org ? [[org.name, `/o/${encodeURIComponent(org.slug)}`]] : []),
     ...(f.project ? [[f.project.name, `/studio/${encodeURIComponent(f.project.id)}`]] : []),
     [f.n ? `Episode ${f.n}` : 'Film', `/studio/film/${encodeURIComponent(currentId)}`],
     ...(editing ? [['Edit film']] : [])];
@@ -2052,7 +2057,7 @@ async function ntOpen() {
   if (!NT || (window.KCNotes && KCNotes.isOpen())) return;
   const id = NT.id, was = NT.doc.current;
   try {
-    if (!window.KCNotes) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/notes.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    if (!window.KCNotes) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/notes.js?v=eaf1f230ed'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
   } catch (e) { return; }
   if (id !== currentId) return;
   const v = $('screen').querySelector('video');
@@ -2061,7 +2066,7 @@ async function ntOpen() {
     t: v ? v.currentTime : 0,
     onClose: (doc) => {
       // opened from the film's page in the Studio ("Edit film" there): back to it, on its Film tab
-      if (new URLSearchParams(location.search).get('from') === 'studio') { location.href = `/studio/film/${id}#film`; return; }
+      if (new URLSearchParams(location.search).get('from') === 'studio') { location.href = `/studio/film/${id}/film`; return; }
       if (location.hash === '#notes') history.replaceState(history.state, '', location.pathname + location.search);
       setTimeout(drawCrumbs, 0);  // once the panel says it is closed
       if (id !== currentId) return;
@@ -2163,8 +2168,9 @@ function drawSide() {
   $('barPage').textContent = currentId ? 'Film' : 'Make a film';
   // a film of theirs opened from the Studio (Edit film) sits under its project there, as its Studio page does;
   // any other film under Video examples
-  const proj = currentId && crumbsWanted() ? ((CRUMB && CRUMB.id === currentId && CRUMB.film.project) || (crumbSeed(currentId) || {}).project || null) : null;
-  const studio = currentId && crumbsWanted();
+  const f = currentId && crumbsWanted() ? ((CRUMB && CRUMB.id === currentId && CRUMB.film) || crumbSeed(currentId)) : null;
+  const proj = (f && f.project) || null;
+  const studio = !!f;
   if (KC && AUTH) KC.side(USER ? PROJECTS || [] : null, { here: studio ? 'studio' : currentId ? 'films' : 'make', pid: proj ? proj.id : null, soon: !PROJECTS });
 }
 function renderAccount() {
@@ -2307,7 +2313,7 @@ function paintLength() {
     c.innerHTML = (auto ? `Up to ${costOf(ask)} credits: the film uses only the length Claude gives it`
       : `${costOf(v)} credits${claudeRate() > 1 ? ` (Fable: ${claudeRate()} a second)` : costOf(v) > v ? ' (the least a film uses)' : ''}`) + ` · you have ${mmss(CREDITS.balance)} left` +
       (CREDITS.second ? ' · <a href="/account#second">no free film on a second account</a>' : CREDITS.refills === false ? '' : ` · renews ${renews()}`) +
-      ' · <a href="/pricing">Get more film</a>' + (short ? ', or <a href="/account#invite">invite a friend for free film</a>' : '');
+      ' · <a href="/pricing">Get more film</a>' + (short ? ', or <a href="/account/invite">invite a friend for free film</a>' : '');
   }
 }
 $('length').addEventListener('input', paintLength);
@@ -2392,10 +2398,10 @@ async function invited() {
       const said = {
         accepted: w.state === 'joined'
           ? `<b>You accepted ${whose} invitation.</b> When your next film is done, you both get ${mmss(w.friend_seconds)} more film.`
-          : `<b>You accepted ${whose} invitation.</b> <a href="/account#invite">See what it earned you</a>`,
+          : `<b>You accepted ${whose} invitation.</b> <a href="/account/invite">See what it earned you</a>`,
         taken: `<b>${who} invited you,</b> but you already joined through another invitation, and an account accepts only one.`,
         mutual: `<b>${who} invited you,</b> but you invited them first, so this invitation adds nothing.`,
-        self: '<b>This is your own invite link.</b> Share it: a friend who joins through it and makes a film gets you both film. <a href="/account#invite">Your invitations</a>',
+        self: '<b>This is your own invite link.</b> Share it: a friend who joins through it and makes a film gets you both film. <a href="/account/invite">Your invitations</a>',
       }[w.you];
       if (!said) return;
       el.innerHTML = `<span>${said}</span>`;
@@ -2447,10 +2453,10 @@ async function shareWho(id) {
     $('sbSay').textContent = "Your film's page";
     const face = p.photo ? `<img src="${esc(p.photo)}" alt="" referrerpolicy="no-referrer">` : `<span class="face" style="background:${esc(p.tint)}">${esc(p.letter)}</span>`;
     $('sbWho').innerHTML = !p.public
-      ? 'Your name is hidden on it. <a href="/account#profile">Change</a>'
+      ? 'Your name is hidden on it. <a href="/account/profile">Change</a>'
       : p.name || p.google_name
-        ? `Shown as ${face}<b>${esc(p.shown_as)}</b> · <a href="/account#profile">Change</a>`
-        : `${face}Viewers see "KitCut creator". <a href="/account#profile">Add your name and photo</a>`;
+        ? `Shown as ${face}<b>${esc(p.shown_as)}</b> · <a href="/account/profile">Change</a>`
+        : `${face}Viewers see "KitCut creator". <a href="/account/profile">Add your name and photo</a>`;
     $('sbWho').hidden = false;
   } catch (e) { /* the bar works without it */ }
 }
