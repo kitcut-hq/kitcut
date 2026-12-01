@@ -35,7 +35,9 @@ and hand-drawn marks on top.
    then call `motion` once and Read `outputs/review/motion.png`. Look first at the sheet as a
    whole, against film.js's `// For:` line (see "Direction"): would that audience take this film
    seriously, and does it look professionally made for them? If not, fix that before anything
-   else. Then look hard at the details: a painting's edge showing inside the frame, words that
+   else. Then hold it against your shot list:
+   three shot sizes or more, the line that matters in close-up, the light changing when the
+   story turns -- frames all from one distance are a film nobody directed. Then look hard at the details: a painting's edge showing inside the frame, words that
    are hard to read over the picture, a crossfade landing on the wrong word, text that does not
    match the narration; and from `motion`, any stretch where nothing moves and any change of
    painting where nothing carries over.
@@ -66,7 +68,9 @@ The studio has set `backend`, `model` and `max_images`; leave them. You set:
   the palette and the light in it too.
 - `images`: `[{"name": "kitchen", "prompt": "..."}, ...]` -- names of lowercase letters, digits,
   `-` and `_`. Describe each picture fully: who, doing what, where, the framing (wide,
-  close-up), the light. Never ask for words, letters or signs in a picture.
+  close-up), the angle (eye level, low, from above), the light. Paint the shots the shot list
+  asks for: the close-up as a close painting of its own -- a wide painting pushed in on is soft
+  and empty -- and the low or high angle where a beat calls for it. Never ask for words, letters or signs in a picture.
 - `ref` (on an image): a picture it is painted from, for its characters -- another image's name,
   one of the project's pictures, `pic_<name>`, one of its painted characters, `cast_<name>`, or a
   picture the person attached and marked "how we draw this" (`upload<n>`, its role `style`);

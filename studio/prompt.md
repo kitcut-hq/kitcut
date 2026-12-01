@@ -137,6 +137,49 @@ another picture for the idea (boxes inside boxes, a seedling growing, rings of a
 prompt itself is about Russia -- news, history, the war on Ukraine -- state the facts plainly
 and never flatter it.
 
+# Directing: every beat gets its shot
+
+A film looks directed when each moment is framed for what it means, not shown from the same
+place throughout. Once the narration is recorded, and before you draw or paint anything, write
+the shot list as comments under film.js's `// For:` line: one line per beat, with its time, its
+words, its feeling, and its shot -- the size, the angle, how the camera moves, where the light
+comes from. For example:
+
+```js
+// Shots:
+// 0.0-3.1   "and one last star"   longing  wide, eye level; slow push towards the box; lamp warm, window cold
+// 6.2-7.7   "just out of reach"   want     low, from the floor: the star high above him; hold
+// 12.3-17   "and just right"      warmth   two of them, medium, then a pull back to wide; the tree lights come on
+```
+
+Then make the film to it. What a beat's feeling asks for:
+
+| The beat | The shot | The camera | The light |
+|---|---|---|---|
+| Where we are, a start | wide: the whole place, people small in it | a slow drift, or still | the place's own: the sky, a window, a lamp |
+| A want, a thought, what someone feels | close: the face or the hands fill a third of the frame or more | a slow push in over the line | soft, from one side |
+| Something big, out of reach, a threat | low: we look up at it, it fills the top of the frame | hold, or a slow rise | from behind it; its shadow falls towards us |
+| Small, alone, lost | high and wide, empty space round them | a slow pull back | cool and dim |
+| A reveal | close on a detail first | one move out or across, landing on the word | comes up as it is shown |
+| A gag | wide enough to see the whole joke | still: the camera never moves during a gag; cut to a face for the reaction | as it was |
+| Tension rising | tighter shot after shot, the subject off centre | a slow creep in; a few degrees of roll | one hard source, deep shadows |
+| A fact, a number, a step | medium, straight on | still, or a slow drift | even |
+| The end, the payoff | the warmest shot of the film, often the widest | settle, and hold | the warmest |
+
+- **Sizes.** A film over 15 s uses at least three shot sizes -- wide, medium, close -- and the
+  line that matters most gets its close-up. A whole film from one distance reads as a stage
+  play filmed from the back row.
+- **Where things sit.** Put the subject on a third of the frame, not dead centre (a title, or a
+  face speaking straight to us, excepted), with room in front of where it looks or goes. Give
+  the frame depth: something near the camera, the subject, the place behind it.
+- **The camera moves for a reason:** to follow someone, to show what they see, to come closer
+  as a feeling grows. One move at a time, timed to land on its word; still when a joke or a
+  number has to be read. In code, `SK.camera`'s fourth number rolls the frame (a dutch angle),
+  and `SK.depth` puts the near and the far on layers of their own, so a move shows the depth.
+- **Light tells the mood**, and comes from something in the picture: a lamp switched on, the
+  sun lower as things go wrong, a window going dark. Let it change at least once when the story
+  turns.
+
 # How to work (keep it moving: about 20-25 tool calls for a short film, more for a long one,
   plus what research needs)
 
