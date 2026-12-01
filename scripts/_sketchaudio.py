@@ -227,7 +227,8 @@ TONAL_FX = ("sample", "chime")
 
 def no_music(score, cues):
     """A film with no music (the manifest's audio.music: false): the score with no events, and
-    the cues without the pitched ones (TONAL_FX). -> (score, cues, what was left out), the last
+    the
+    cues without the pitched ones (TONAL_FX), and no recorded tracks. -> (score, cues, what was left out), the last
     as {"events": n, "cues": [fx names]} for the caller to print. Unpitched sounds stay."""
     kept = [c for c in cues or [] if not (isinstance(c, dict) and c.get("fx") in TONAL_FX)]
     out = {
@@ -236,7 +237,7 @@ def no_music(score, cues):
             c["fx"] for c in cues or [] if isinstance(c, dict) and c.get("fx") in TONAL_FX
         ),
     }
-    return {**(score or {}), "events": []}, kept, out
+    return {**(score or {}), "events": [], "tracks": []}, kept, out
 
 
 # the loudest any volume in a score may be: across 33 scores the largest was 0.95
@@ -277,6 +278,86 @@ def check_score(score):
                 if v is not None and not 0 <= v <= GAIN_MAX:
                     gain(where, "a note's velocity", v)
     return bad
+
+
+# ------------------------------------------------------------------ recorded tracks
+# the loudest second of a recorded track sits here before the mix's music_db: a sampled score's
+# loud passages measure about the same, so a track and a score written side by side balance
+TRACK_DB = -20.0
+
+
+def check_tracks(score, base=None):
+    """What is wrong with a score's recorded tracks, one sentence each ([] when nothing).
+
+    score["tracks"] lays recordings (a song the film's owner supplied, as a file in the film's
+    folder) into the music, beside or instead of the sampled score:
+        {"file": "audio/music/song.mp3", "at": 0, "from": 54.8, "sec": 39, "gain": 1,
+         "fade_in": 0.02, "fade_out": 0.4, "db": -20}
+    at: film seconds where it starts; from: seconds into the file (0); sec: how long it plays
+    (to the file's end); gain: a volume like every other in a score; db: where its loudest
+    second sits (TRACK_DB). It is music: ducked and held under the voice like the score."""
+    bad = []
+    tracks = score.get("tracks", [])
+    if not isinstance(tracks, list):
+        return ['"tracks" must be a list of {"file", "at", ...}']
+    for i, t in enumerate(tracks):
+        where = "tracks[%d]" % i
+        if not isinstance(t, dict) or not isinstance(t.get("file"), str) or not t["file"]:
+            bad.append("%s: needs a file, a recording in the film's folder" % where)
+            continue
+        f = t["file"]
+        if os.path.isabs(f) or ".." in f.replace("\\", "/").split("/"):
+            bad.append("%s: file %r must be a path inside the film's folder" % (where, f))
+        elif base and not os.path.exists(os.path.join(base, f)):
+            bad.append("%s: no file %s" % (where, f))
+        for k in ("at", "from", "sec", "fade_in", "fade_out"):
+            v = t.get(k, 0 if k != "sec" else 1)
+            if (
+                not isinstance(v, (int, float))
+                or isinstance(v, bool)
+                or v < 0
+                or (k == "sec" and v <= 0)
+            ):
+                bad.append("%s: %s %r is seconds, 0 or more" % (where, k, v))
+        g = t.get("gain", 1)
+        if not isinstance(g, (int, float)) or isinstance(g, bool) or not 0 <= g <= GAIN_MAX:
+            bad.append("%s: gain %r is a volume, 0 to %g" % (where, g, GAIN_MAX))
+        d = t.get("db", TRACK_DB)
+        if not isinstance(d, (int, float)) or isinstance(d, bool) or not -60 <= d <= -6:
+            bad.append("%s: db %r is where its loudest second sits, -60 to -6" % (where, d))
+    return bad
+
+
+def render_tracks(score, duration, base=None):
+    """score["tracks"] as a dry stereo buffer (2, n) for the music bus; zeros when there are none.
+    Each excerpt is levelled on its own loudest second, so a quiet recording and a hot one land
+    alike, then faded at both ends: an excerpt cut out of the middle of a song must not click."""
+    n = int(duration * SR)
+    out = np.zeros((2, n))
+    for t in score.get("tracks") or []:
+        p = os.path.join(base, t["file"]) if base else _env.resolve(t["file"])
+        x = decode(p, mono=False)
+        i0 = int(float(t.get("from", 0)) * SR)
+        x = x[:, i0:]
+        if "sec" in t:
+            x = x[:, : int(float(t["sec"]) * SR)]
+        at = int(float(t.get("at", 0)) * SR)
+        x = x[:, : max(0, n - at)]
+        if x.shape[1] < SR // 10:
+            continue
+        mono = x.mean(axis=0)
+        w = min(SR, len(mono))
+        power = np.convolve(mono**2, np.ones(w) / w, mode="valid")
+        loud = math.sqrt(float(power.max())) + 1e-9
+        x = x / loud * 10 ** (float(t.get("db", TRACK_DB)) / 20) * float(t.get("gain", 1))
+        ki = min(x.shape[1], int(float(t.get("fade_in", 0.02)) * SR))
+        ko = min(x.shape[1], int(float(t.get("fade_out", 0.4)) * SR))
+        if ki:
+            x[:, :ki] *= np.linspace(0, 1, ki)
+        if ko:
+            x[:, -ko:] *= np.linspace(1, 0, ko) ** 1.5
+        out[:, at : at + x.shape[1]] += x
+    return out
 
 
 # ------------------------------------------------------------------ samples
