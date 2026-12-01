@@ -585,8 +585,10 @@
 
   /* ------------------------------------------------------------ camera */
   /**
-   * SK.camera(keys, shakes) -- keys: [[t, [x, y, zoom], ease?], ...] in world units;
-   * zoom interpolates in log space so pushes and pulls feel even.
+   * SK.camera(keys, shakes) -- keys: [[t, [x, y, zoom, roll?], ease?], ...] in world units;
+   * zoom interpolates in log space so pushes and pulls feel even. roll (degrees, + clockwise,
+   * 0 when left out) tilts the frame: a few degrees (4-8) for a dutch angle, unease, a world off
+   * balance; it eases between keys like the rest.
    * shakes: [{t, w, amp, from?}] gaussian bumps (a stamp, a launch).
    */
   SK.camera = function (keys, shakes = []) {
@@ -599,13 +601,39 @@
           const z = Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), u));
           const wa = 1 / a[2], wb = 1 / b[2];
           const uu = Math.abs(wb - wa) < 1e-6 ? u : clamp((lerp(wa, wb, u) - wa) / (wb - wa));
-          return [lerp(a[0], b[0], uu), lerp(a[1], b[1], uu), z];
+          return [lerp(a[0], b[0], uu), lerp(a[1], b[1], uu), z, lerp(a[3] || 0, b[3] || 0, u)];
         }
       }
       return keys[keys.length - 1][1].slice();
     };
     const shake = (t) => shakes.reduce((s, k) => s + (k.from !== undefined && t < k.from ? 0 : Math.exp(-Math.pow((t - k.t) / k.w, 2)) * k.amp), 0);
     return { at, shake, keys };
+  };
+  /**
+   * SK.depth(d, fn, at) -- draws fn(vis) as a layer at depth d, so the camera moves past it as
+   * past things near and far: d = 1 is the world (what draw() is in), d < 1 is farther away
+   * (mountains .3, a city skyline .5: they slide less and grow less on a push-in; 0 never moves),
+   * d > 1 is nearer the camera (a branch, a window frame, a cup's rim at 1.4-2: it slides past
+   * faster and grows more). Inside fn draw as in the world: at time `at` (the shot's start; left
+   * out, the start of the scene, or 0) a thing at (x, y) shows exactly where it would at depth 1,
+   * and from there the layer moves d times as far as the camera. Depth shows only when the camera
+   * moves: something near the camera framing the subject, with a slow move, is what makes a drawn
+   * shot feel filmed. SK.view and vis are the layer's own while fn runs, so backdrops cover it.
+   */
+  SK.depth = function (d, fn, at) {
+    const F = SK._film, v = SK.view;
+    const world = (x0, y0, x1, y1) => x1 > v.x0 && x0 < v.x1 && y1 > v.y0 && y0 < v.y1;
+    if (!F || !v || d === 1) return fn(world);
+    if (at === undefined) { const sc = SK.scenes.length ? sceneAt(SK.T) : null; at = sc ? sc.start : 0; }
+    const [cx, cy, z] = F.camera.at(SK.T), [sx, sy, sz] = F.camera.at(at), k = Math.pow(z / sz, d - 1);
+    // a point p of the layer is drawn at world c + k (p - P), with P = s + d (c - s): at `at` it is
+    // p itself, and from there the layer pans d times as far and zooms (z/sz)^d times as much
+    const px = sx + d * (cx - sx), py = sy + d * (cy - sy);
+    const L = { ...v, x0: px + (v.x0 - cx) / k, x1: px + (v.x1 - cx) / k, y0: py + (v.y0 - cy) / k, y1: py + (v.y1 - cy) / k };
+    const vis = (x0, y0, x1, y1) => x1 > L.x0 && x0 < L.x1 && y1 > L.y0 && y0 < L.y1;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); ctx.translate(-px, -py);
+    SK.view = L;
+    try { fn(vis); } finally { SK.view = v; ctx.restore(); }
   };
 
   /* ------------------------------------------------------------ paper, grain, speed lines */
@@ -764,11 +792,11 @@
     SK.T = t; SK.BOIL = Math.floor(t * SK.BOIL_FPS);
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     if (F.ground) { const g = F.ground(t); if (g && g !== SK.ground.name) SK.setGround(g); }
-    const [cx, cy, z] = F.camera.at(t);
+    const [cx, cy, z, roll = 0] = F.camera.at(t);
     const sh = F.camera.shake(t), hh = F.handheld === false ? 0 : SK.style.handheld;
     const hx = hh * (Math.sin(t * .7) * 4 + Math.sin(t * 1.9) * 2) + (rnd(SK.BOIL * 5 + 1) - .5) * sh * 2;
     const hy = hh * (Math.cos(t * .6) * 3 + Math.sin(t * 2.3) * 1.5) + (rnd(SK.BOIL * 5 + 2) - .5) * sh * 2;
-    const rot = hh * Math.sin(t * .45) * .0025;
+    const rot = hh * Math.sin(t * .45) * .0025 + roll * Math.PI / 180;
     // paper: screen space so a wide shot never balloons its grain, but it slides with the camera
     const ox = ((-(cx * z) + hx) % 1024 + 1024) % 1024, oy = ((-(cy * z) + hy) % 1024 + 1024) % 1024;
     if (SK.style.paper === 'flat') { ctx.fillStyle = SK.C.paper; ctx.fillRect(0, 0, W, H); }
@@ -777,7 +805,9 @@
       PAPER.setTransform(new DOMMatrix([1, 0, 0, 1, ox, oy])); ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
     }
     ctx.translate(W / 2 + hx, H / 2 + hy); ctx.rotate(rot); ctx.scale(z, z); ctx.translate(-cx, -cy);
-    const vw = W / z + 200, vh = H / z + 200;
+    // a tilted frame shows more of the world at its corners: the view is the box round it
+    const ca = Math.abs(Math.cos(rot)), sa = Math.abs(Math.sin(rot));
+    const vw = (W * ca + H * sa) / z + 200, vh = (W * sa + H * ca) / z + 200;
     const view = (SK.view = { x0: cx - vw / 2, x1: cx + vw / 2, y0: cy - vh / 2, y1: cy + vh / 2, ox, oy });
     const vis = (x0, y0, x1, y1) => x1 > view.x0 && x0 < view.x1 && y1 > view.y0 && y0 < view.y1;
     const G = SK.style.grid ?? SK.ground.grid;
