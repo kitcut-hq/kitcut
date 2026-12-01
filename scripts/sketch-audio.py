@@ -8,6 +8,10 @@ Renders music, SFX and voice, ducks the music under speech, holds it at least
 `voice_margin_db` under the voice wherever the voice speaks (the voice gate: a score written too
 loud cannot bury the narration), mixes, and masters to EBU R128 (-14 LUFS, -1.5 dBTP by default)
 with a two-pass loudnorm. A score with a volume outside 0..1.5 is refused before anything renders.
+A score's `"tracks"` lay recordings from the film's folder into the music (a song its owner
+supplied: `{"file", "at", "from", "sec", "gain", "fade_in", "fade_out", "db"}`, see
+_sketchaudio.check_tracks); each is levelled on its own loudest second, then ducked and held
+under the voice like the score.
 
 Every stage is timed into the project's run log (run-log.py reads it), and the stage table is
 printed at the end -- the answer to "how long does the audio for a film take".
@@ -123,6 +127,9 @@ def main():
     bad = A.check_score(score)
     if bad:
         sys.exit("%s: volumes that cannot be right\n  %s" % (score_p, "\n  ".join(bad)))
+    bad = A.check_tracks(score, m["_dir"])
+    if bad:
+        sys.exit("%s: recorded tracks that cannot play\n  %s" % (score_p, "\n  ".join(bad)))
     quiet = None
     if au.get("music") is False:  # a film with no music: said once, in the manifest
         score, cues, quiet = A.no_music(score, cues)
@@ -163,6 +170,16 @@ def main():
             else "none"
         )
     )
+    for t in score.get("tracks") or []:
+        print(
+            "  track:  %s from %gs%s, in the film at %gs"
+            % (
+                t["file"],
+                t.get("from", 0),
+                " for %gs" % t["sec"] if "sec" in t else "",
+                t.get("at", 0),
+            )
+        )
     if quiet is not None:
         print(
             "  no music (audio.music: false): %d score events and %d pitched cues not played%s"
@@ -185,6 +202,7 @@ def main():
             print("  fetched %d of %d missing notes" % (got, n_miss))
         with st("music"):
             dry, mwet, _ = A.render_score(score, dur)
+            dry = dry + A.render_tracks(score, dur, m["_dir"])  # recordings, in the music
             ir = A.make_ir(mix["reverb_sec"])
             music = A.hp(dry + A.reverb(mwet, ir) * mix["music_reverb"], 35)
         with st("sfx"):

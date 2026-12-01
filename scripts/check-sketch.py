@@ -354,6 +354,46 @@ def kept_sounds():
     dry, _wet, _ = A.render_score(q_score, 2.0)
     check("no music: an empty score renders as silence", float(abs(dry).max()) == 0.0)
 
+    # ---- recorded tracks: a song from the film's folder laid into the music at a film time
+    tmp = tempfile.mkdtemp(prefix="sketch-track-")
+    try:
+        import wave
+
+        tone = (np.sin(np.arange(4 * SR) * 2 * np.pi * 440 / SR) * 0.02 * 32767).astype("<i2")
+        with wave.open(os.path.join(tmp, "song.wav"), "wb") as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+            w.writeframes(np.repeat(tone, 2).tobytes())
+        tr = {"tracks": [{"file": "song.wav", "at": 1, "from": 1, "sec": 2, "fade_out": 0.2}]}
+        check(
+            "tracks: a good one passes", A.check_tracks(tr, tmp) == [], str(A.check_tracks(tr, tmp))
+        )
+        x = A.render_tracks(tr, 5.0, tmp)
+        rms = float(np.sqrt((x[:, int(1.5 * SR) : int(2.5 * SR)] ** 2).mean()))
+        check("tracks: stereo, the film's length", x.shape == (2, 5 * SR), str(x.shape))
+        check("tracks: silent before its start", float(abs(x[:, : SR - 1]).max()) == 0.0)
+        check(
+            "tracks: its loudest second at -20 dB", abs(20 * np.log10(rms) + 20) < 0.5, "%.3f" % rms
+        )
+        check("tracks: stops after sec", float(abs(x[:, 3 * SR + 1 :]).max()) == 0.0)
+        check("tracks: fades out, no click", float(abs(x[:, 3 * SR - 20 : 3 * SR]).max()) < 0.005)
+        late = A.render_tracks({"tracks": [{"file": "song.wav", "at": 4}]}, 5.0, tmp)
+        check("tracks: cut at the film's end", late.shape == (2, 5 * SR) and abs(late).max() > 0)
+        bad = A.check_tracks(
+            {
+                "tracks": [
+                    {"file": "nope.mp3"},
+                    {"file": "../x.mp3"},
+                    {"file": "song.wav", "gain": 3},
+                ]
+            },
+            tmp,
+        )
+        check("tracks: a missing file, a path out, a wild gain refused", len(bad) == 3, str(bad))
+        q2, _c, _l = A.no_music({**tr, "events": []}, [])
+        check("no music: recorded tracks go too", q2["tracks"] == [])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
 
 def inputs_join():
     """Every picture in inputs/ is drawable by its name, even when the manifest lists only some:
