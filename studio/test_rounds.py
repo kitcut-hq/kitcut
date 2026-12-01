@@ -992,6 +992,18 @@ async def main():
             and n0 == f.record()["version"],
             "where a film stands: its version and what that is made of",
         )
+        pic = f.path("inputs", "upload9.png")  # a picture alone is a change (film cjn5au)
+        os.makedirs(os.path.dirname(pic), exist_ok=True)
+        with open(pic, "wb") as fh:
+            fh.write(b"one")
+        d1 = rounds.digest(f)
+        with open(pic, "wb") as fh:
+            fh.write(b"two")
+        check(
+            d1 != rounds.digest(f), "a picture swapped in inputs/ changes what a version is made of"
+        )
+        os.remove(pic)
+        check(rounds.digest(f) == at["digest"], "and taking it out again is the film as it was")
         r = await c.post(
             url, json={"key": "h0", "hand": by_hand("\n// h\n", at["digest"])}, headers=me
         )

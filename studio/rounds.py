@@ -819,11 +819,14 @@ def _pins(work, rec):
 
 
 def digest(film):
-    """A fingerprint of what a version is made of (what Claude may write, and the narration as
-    recorded): the same before and after a round means it changed nothing."""
+    """A fingerprint of what a version is made of (what Claude may write, its pictures and
+    documents, and the narration as recorded): the same before and after a round means it
+    changed nothing. inputs/ is in it because a hand change can be a picture alone (a child's
+    photo swapped in a class sheet): left out, that change read as "nothing is different" and
+    was dropped (film cjn5au, 2026-12-01)."""
     h = hashlib.sha256()
     names = list(film.editable()) + ["sketch.json"]
-    for sub in ("cast", "engine", "scenes"):
+    for sub in ("cast", "engine", "scenes", "inputs"):
         if os.path.isdir(film.path(sub)):
             names += [sub + "/" + n for n in sorted(os.listdir(film.path(sub)))]
     for name in sorted(set(names)):
