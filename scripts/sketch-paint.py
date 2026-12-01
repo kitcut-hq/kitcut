@@ -609,7 +609,8 @@ def main():
                 sys.exit(
                     "image %s: ref %r is not one of the images, nor one of this film's project "
                     "pictures (pic_<name>), painted characters (cast_<name>) or attached pictures "
-                    "marked as how to draw something (upload<n>)" % (im["name"], r)
+                    "marked as how to draw something (upload<n>), nor a picture attached to a note "
+                    "(edit_<id>)" % (im["name"], r)
                 )
             files[im["name"]].append(pic)
         if refs and all(files[im["name"]]):

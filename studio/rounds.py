@@ -57,6 +57,7 @@ with a round not yet over, so the leader can pick up one whose server went away 
 import os
 import sys
 import json
+import re
 import stat
 import time
 import shutil
@@ -78,6 +79,16 @@ import youtube
 ROOT = os.path.join(films.HOME, "rounds")  # <rid>/: the copy a round works on
 MARKS = os.path.join(ROOT, "_asked")  # <film id>.json: a round asked for, not yet over
 HAND = os.path.join(ROOT, "_hand")  # <film id>/: files changed by hand, sent to be a version
+# <film id>/<upload id>.<ext> + .json: the pictures its maker attached to notes, the studio's own
+# copy from the moment the round is asked for, so a round that fails, is stopped or goes to
+# another server still has them, and the same notes sent again need no new upload. Gone once a
+# version is made from them, or after PICTURES_KEEP_S.
+PICTURES = os.path.join(ROOT, "_pictures")
+NOTE_PICTURES = 3  # pictures one note may bring
+ROUND_PICTURES = 12  # and a round
+PICTURES_KEEP_S = 14 * 24 * 3600
+UPLOAD_ID = re.compile(r"^up-[a-z2-7]{12}$")  # uploads.ID
+PICTURE_STEM = "edit_"  # in the round's copy: inputs/edit_<upload id's own part>.<ext>
 KEPT = "versions"  # in the film: v<n>/, the files of a version that is not the film now
 SWAP = ".swap.json"  # in versions/: a swap under way, for heal()
 # what is the film's own whatever version it shows: never copied for a round, never swapped
@@ -205,9 +216,9 @@ def plain(text):
 
 
 class RoundError(Exception):
-    def __init__(self, status, text, reason=None):
+    def __init__(self, status, text, reason=None, note=None):
         super().__init__(text)
-        self.status, self.text, self.reason = status, text, reason
+        self.status, self.text, self.reason, self.note = status, text, reason, note
 
 
 def _now():
@@ -548,10 +559,201 @@ def clean_notes(film, notes, fresh=False):
                 raise RoundError(
                     409, "The words of this film cannot be changed in a round yet.", "words"
                 )
+        pics = raw.get("pictures")
+        if pics is not None:
+            if not isinstance(pics, list) or not all(
+                isinstance(u, str) and UPLOAD_ID.match(u) for u in pics
+            ):
+                raise RoundError(400, "A note's pictures are a list of upload ids.", note=nid)
+            pics = list(dict.fromkeys(pics))
+            if len(pics) > NOTE_PICTURES:
+                raise RoundError(
+                    400, "A note brings up to %d pictures." % NOTE_PICTURES, "pictures", nid
+                )
+            if pics:
+                n["pictures"] = pics
         if not n["text"] and not n.get("words"):
             raise RoundError(400, "A note says what should change.")
         out.append(n)
+    if sum(len(n.get("pictures") or ()) for n in out) > ROUND_PICTURES:
+        raise RoundError(400, "A round brings up to %d pictures." % ROUND_PICTURES, "pictures")
     return out
+
+
+# ------------------------------------------------------------------ pictures a note brings
+def _pictures_dir(fid):
+    return os.path.join(PICTURES, fid)
+
+
+def kept_picture(fid, uid):
+    """{w, h, ext, kept, file} of a picture this film's notes brought, as the studio keeps it,
+    or None."""
+    try:
+        with open(os.path.join(_pictures_dir(fid), uid + ".json"), encoding="utf-8") as f:
+            meta = json.load(f)
+    except (OSError, ValueError):
+        return None
+    path = os.path.join(_pictures_dir(fid), "%s.%s" % (uid, meta.get("ext")))
+    return {**meta, "file": path} if os.path.isfile(path) else None
+
+
+def keep_pictures(film, notes, uploader):
+    """The pictures the notes name, made the studio's own: each upload of `uploader` (the person
+    who asked) is copied beside the film's other kept pictures, and its upload goes; one kept
+    already (an earlier round of the same notes) stays as it is. Every note's pictures become
+    [{uid, w, h}]. Raises RoundError, naming the note, for a picture that is not here or is not a
+    picture -- before anything is kept, so a refused round leaves the uploads as they were."""
+    import uploads as ups
+
+    found, taken = {}, []
+    for n in notes:
+        for uid in n.get("pictures") or ():
+            if uid in found:
+                continue
+            kept = kept_picture(film.id, uid)
+            meta = None if kept else (ups.get(uploader, uid) if uploader else None)
+            if kept is None and meta is None:
+                raise RoundError(
+                    409,
+                    "A picture on one of your notes is no longer here; add it to the note again.",
+                    "picture",
+                    n["id"],
+                )
+            if meta is not None and (meta.get("kind") != "image" or meta.get("state") == "failed"):
+                raise RoundError(409, "Only a picture can go with a note.", "picture", n["id"])
+            found[uid] = kept or meta
+            if kept is None:
+                taken.append(meta)
+    if taken:
+        d = _pictures_dir(film.id)
+        os.makedirs(d, exist_ok=True)
+        for m in taken:
+            name = "%s.%s" % (m["id"], m["ext"])
+            shutil.copyfile(ups.file_of(uploader, m), os.path.join(d, name))
+            films._write_json(
+                os.path.join(d, m["id"] + ".json"),
+                {"ext": m["ext"], "w": m.get("w"), "h": m.get("h"), "kept": time.time()},
+            )
+        ups.release(uploader, taken)
+    for n in notes:
+        if n.get("pictures"):
+            n["pictures"] = [
+                {"uid": u, "w": found[u].get("w"), "h": found[u].get("h")} for u in n["pictures"]
+            ]
+    return notes
+
+
+def picture_name(uid):
+    """What the film calls a note's picture: SK.image(name), inputs/<name>.<ext>."""
+    return PICTURE_STEM + uid.split("-", 1)[-1]
+
+
+def lay_pictures(work, fid, notes):
+    """The notes' pictures, into the round's copy as inputs/edit_<..>.<ext>, where the film's
+    manifest finds them by name (_sketch: every picture in inputs/ is one of its images). Each
+    note's picture gets its `name` and `file`; one lost since it was asked for is marked `lost`,
+    and its note says so."""
+    for n in notes:
+        out = []
+        for p in n.get("pictures") or ():
+            kept = kept_picture(fid, p["uid"])
+            if kept is None:
+                out.append({**p, "lost": True})
+                continue
+            name = picture_name(p["uid"])
+            rel = "inputs/%s.%s" % (name, kept["ext"])
+            os.makedirs(work.path("inputs"), exist_ok=True)
+            shutil.copyfile(kept["file"], work.path(*rel.split("/")))
+            out.append({**p, "name": name, "file": rel})
+        if out:
+            n["pictures"] = out
+
+
+# ------------------------------------------------------------------ a round's own log
+STILL_W = 1600  # a review sheet kept for the round's page: this wide at most, as a JPEG
+LOG_NAME = "r%s.events.jsonl"  # in versions/: a round's events, the way events.jsonl is a film's
+
+
+def round_k(rid):
+    """The round's number in its film: <film id>.r<k>."""
+    return str(rid).rsplit(".r", 1)[-1]
+
+
+def log_of(film, rid):
+    return film.path(KEPT, LOG_NAME % round_k(rid))
+
+
+def keep_still(film, rid, work, ev):
+    """A review sheet the round showed Claude, kept beside the film as versions/r<k>/sheet-<v>.jpg
+    (the copy it was drawn in goes when the round ends), its event pointing at it as
+    round/r<k>/sheet-<v>.jpg (server.files). The event as it was when the still cannot be kept."""
+    from PIL import Image
+
+    src = work.path("outputs", *str(ev.get("path") or "").split("/"))
+    k, v = round_k(rid), int(ev.get("v") or 0)
+    name = "sheet-%d.jpg" % v
+    d = film.path(KEPT, "r" + k)
+    try:
+        os.makedirs(d, exist_ok=True)
+        with Image.open(src) as im:
+            im = im.convert("RGB")
+            im.thumbnail((STILL_W, STILL_W))
+            im.save(os.path.join(d, name), quality=80)
+    except (OSError, ValueError):
+        return ev
+    return {**ev, "path": "round/r%s/%s" % (k, name)}
+
+
+def round_of_version(rec, n):
+    """The round that makes or made version n: {rid, making} or None (version 1, or a version
+    from before rounds kept their log)."""
+    r = rec.get("round") or {}
+    if r.get("n") == n and r.get("id"):
+        return {"rid": r["id"], "making": r.get("state") in ACTIVE, "state": r.get("state")}
+    for v in rec.get("versions") or []:
+        if v.get("n") == n and v.get("round"):
+            return {"rid": v["round"], "making": False, "state": "done"}
+    return None
+
+
+def drop_pictures(fid, notes):
+    """A version was made from these notes: their pictures are in it, and the kept copies go."""
+    d = _pictures_dir(fid)
+    for n in notes:
+        for p in n.get("pictures") or ():
+            uid = p["uid"] if isinstance(p, dict) else p
+            kept = kept_picture(fid, uid)
+            for name in [uid + ".json"] + ([os.path.basename(kept["file"])] if kept else []):
+                with contextlib.suppress(OSError):
+                    os.remove(os.path.join(d, name))
+    with contextlib.suppress(OSError):
+        os.rmdir(d)  # only when empty
+
+
+def prune_pictures(now=None):
+    """Kept pictures no version took within PICTURES_KEEP_S: their notes were never sent again."""
+    now = now or time.time()
+    try:
+        fids = os.listdir(PICTURES)
+    except OSError:
+        return
+    for fid in fids:
+        d = _pictures_dir(fid)
+        try:
+            names = os.listdir(d)
+        except OSError:
+            continue
+        for name in names:
+            if not name.endswith(".json"):
+                continue
+            meta = kept_picture(fid, name[:-5])
+            if meta is None or now - (meta.get("kept") or 0) > PICTURES_KEEP_S:
+                gone = [name] + ([os.path.basename(meta["file"])] if meta else [])
+                for x in gone:
+                    with contextlib.suppress(OSError):
+                        os.remove(os.path.join(d, x))
+        with contextlib.suppress(OSError):
+            os.rmdir(d)
 
 
 def timeline(film):
@@ -737,6 +939,7 @@ def copy_of(film, rid, notes):
     for name in ("film.srt", "film.vtt"):  # the captions: the narration's, kept when it is
         with contextlib.suppress(OSError):
             shutil.copy2(film.path("outputs", name), os.path.join(d, "outputs", name))
+    lay_pictures(films.Film(d), film.id, notes)
     _ours(d)
     if (film.record().get("round") or {}).get("voice"):  # asked with a pass to its own voice
         with contextlib.suppress(OSError):
@@ -1036,6 +1239,17 @@ def notes_text(notes, lines, frames):
             body.append('   It says now: "%s"' % n["was"])
         if n["text"]:
             body.append("   " + n["text"].replace("\n", "\n   "))
+        for p in n.get("pictures") or ():
+            if p.get("lost"):
+                body.append(
+                    "   (A picture came with this note and is no longer here: say so in its "
+                    "`note`.)"
+                )
+            elif p.get("name"):
+                body.append(
+                    "   A picture came with this note: %s (%sx%s), SK.image(%s). Read it."
+                    % (p["file"], p.get("w"), p.get("h"), json.dumps(p["name"]))
+                )
         if n["kind"] in ("moment", "spot", "stretch"):
             body.append("   " + said_at(lines, n["t"], n.get("t2")))
         elif n["kind"] == "line" and not n.get("words"):
@@ -1117,6 +1331,10 @@ each shot's zoom in order first, change the ones that jump, and read the list ag
   Fix what you find before you answer the note. A change you have not looked at is not done: \
 put it back, or say in its `note` which shots you did not see again.
 %(voice)s- After changing score.json, sfx.json or the narration: `sound`.
+- A picture that came with a note is the maker's own, in inputs/ already: Read it before you \
+plan the change. On screen it is SK.image(name, ...) as it is -- a logo, a product, a photo -- \
+whole, uncropped unless the note says otherwise, at its own proportions; in a painted film \
+it may be a painting's "ref" by its name, when the note asks for something to look like it.
 - Each note gets exactly one `note` call when you are done with it: its number, whether it is \
 done, and one plain sentence for the maker saying what you changed (no file names, no code \
 words). A note you could not or should not do -- unclear, or it would break the film, or the \
@@ -1780,6 +1998,7 @@ def start(
     refresh=None,
     rules=None,
     length=None,
+    uploader=None,
 ):
     """Make this finished film's next version from these notes; the round's job. `length`: the
     whole seconds its maker asked the film to run now (clean_length; None keeps its length). `rules`: its
@@ -1791,7 +2010,8 @@ def start(
     `src`: the version the notes were written on (it must be the film now). `hand`: files
     changed by hand instead of notes (clean_hand), which are not one of its maker's rounds of
     the day. `voice`: a fresh pass to the film's own ElevenLabs voice (server.narrator_of), so the
-    round may record (words): kept in the film's temp/, never in the record."""
+    round may record (words): kept in the film's temp/, never in the record. `uploader`: whose
+    uploads the notes' pictures are (keep_pictures)."""
     rec = film.record()
     if rec.get("state") != "done" or not rec.get("ok"):
         raise RoundError(409, "This film is not finished.", "state")
@@ -1827,6 +2047,7 @@ def start(
         refresh, notes = refresh_notes(film, refresh)
     else:
         notes = clean_notes(film, notes, fresh=voice is not None)
+        keep_pictures(film, notes, uploader)
     if voice is not None:
         keep_pass(film, voice)
     return _begin(
@@ -2056,7 +2277,7 @@ async def _run(job, film, sched):
         model=claude_of(film.record()).get("model"),
         reach=weight(notes),
     )
-    log = film.path(KEPT, "r%s.events.jsonl" % rid.rsplit(".r", 1)[-1])
+    log = log_of(film, rid)
     os.makedirs(os.path.dirname(log), exist_ok=True)
     t0, meter, clock = time.time(), agent.Meter(), Clock()
     said = {"at": 0.0, "now": None}
@@ -2098,6 +2319,10 @@ async def _run(job, film, sched):
 
     def emit(ev):
         ev = {**ev, "t": round(time.time() - t0, 1)}
+        if ev.get("type") == "image" and work is not None:  # a still, kept beside the film
+            ev = keep_still(film, rid, work, ev)
+        elif ev.get("type") == "preview":  # the copy's page, gone with it: nothing to show later
+            return
         with contextlib.suppress(OSError):
             with open(log, "a", encoding="utf-8") as f:
                 f.write(json.dumps(ev, ensure_ascii=False) + "\n")
@@ -2252,9 +2477,14 @@ async def _run(job, film, sched):
                 if rules:
                     theirs = RULES % "\n".join("- " + x for x in rules) + theirs
                 if state.brought:
-                    theirs = BROUGHT % "\n".join(
-                        "- @%s: version %s, was %s" % (b["name"], b["now"], b["have"]) for b in state.brought
-                    ) + theirs
+                    theirs = (
+                        BROUGHT
+                        % "\n".join(
+                            "- @%s: version %s, was %s" % (b["name"], b["now"], b["have"])
+                            for b in state.brought
+                        )
+                        + theirs
+                    )
                 import library  # noqa: PLC0415
 
                 shared = await asyncio.to_thread(library.body_rules, work)
@@ -2538,10 +2768,14 @@ async def _run(job, film, sched):
         )
         print("film %s: version %d (%s)" % (fid, n, rid), flush=True)
         _after(film)
+        with contextlib.suppress(Exception):  # the version has the notes' pictures now
+            drop_pictures(fid, notes)
         # what the round changed in the cast is the series' now, as a film's is when it finishes:
         # until 2026-11 it stayed in this episode's copy, and no other episode ever had it
         with contextlib.suppress(Exception):
-            await agent.keep_cast(film, toolbox.Tools(film, sched, lambda ev: None), lambda ev: None)
+            await agent.keep_cast(
+                film, toolbox.Tools(film, sched, lambda ev: None), lambda ev: None
+            )
         import who  # noqa: PLC0415
 
         who.ensure(film, sched)  # who is on screen and speaking in it, for its notes page

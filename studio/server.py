@@ -122,9 +122,12 @@ the day's budget still holds.
                                  filmstrip and narration), how a round of changes stands, whether
                                  its words may change, the rounds it has left today (rounds.py)
     POST /api/films/{id}/versions            {"key", "from", "notes": [...]}: its maker's notes
-                                 made into the film's next version; 202 {"round": {id, n, state}}
+                                 made into the film's next version; 202 {"round": {id, n, state}}.
+                                 A note may bring "pictures": [upload id] (rounds.keep_pictures)
     POST /api/films/{id}/versions/stop       stop the round being made
     POST /api/films/{id}/versions/{n}/current  version n is the film again (nothing is rendered)
+    GET  /api/films/{id}/versions/{n}/events?since=N  how version n is being made, or was: its
+                                 round's log, as GET /api/films/{id} gives a film's (stills signed)
     GET  /api/uploads            the asker's pictures, voice notes and documents no film has taken
     POST /api/films/{id}/youtube {"to": <YouTube upload session>, "key"}: the film's own client
                                  sends the finished film into a session the site opened (youtube.py)
@@ -476,6 +479,7 @@ def prune():
     for jid in [k for k, j in JOBS.items() if j.get("ended") and now - j["ended"] > KEEP_S]:
         JOBS.pop(jid, None)
     uploads.prune(now)
+    rounds.prune_pictures(now)
 
 
 # ------------------------------------------------------------------ the other servers
@@ -1110,6 +1114,8 @@ def limits_doc():
             "notes": rounds.MAX_NOTES,
             "note_chars": rounds.NOTE_MAX,
             "versions_kept": rounds.KEEP,
+            "pictures_per_note": rounds.NOTE_PICTURES,
+            "pictures_per_round": rounds.ROUND_PICTURES,
         },
         "attachments": {
             "pictures_per_film": uploads.MAX_IMAGES,
@@ -3205,6 +3211,8 @@ def _round_error(e):
     body = {"error": e.text}
     if e.reason:
         body["reason"] = e.reason
+    if getattr(e, "note", None):  # the note it is about (a picture no longer here)
+        body["note"] = e.note
     return web.json_response(body, status=e.status)
 
 
@@ -3248,6 +3256,62 @@ async def versions(req):
         )
         return web.json_response({"error": "This film's versions could not be read."}, status=500)
     return web.json_response({"id": f.id, **rounds.public(rec)})
+
+
+def _plain_log(req, f, events):
+    """A round's events as its film's maker reads them: a still signed, a tool's line in plain
+    words (rounds.plain: "edited film.js" is "Changing the picture"), and the same plain line
+    twice in a row said once."""
+    out, last = [], None
+    for ev in events:
+        if ev.get("type") == "image" and str(ev.get("path") or "").startswith("round/"):
+            out.append(ev | {"url": signed(req, f.id, ev["path"])})
+            continue
+        ev = {k: v for k, v in ev.items() if k != "path"}
+        if ev.get("type") == "tool":
+            said = rounds.plain(ev.get("text"))
+            if not said or said == last:
+                continue
+            ev["text"], last = said, said
+        out.append(ev)
+    return out
+
+
+async def version_events(req):
+    """How version n of a finished film is being made, or was: its round's log from event
+    `since` on, as a film's own is (status): {n, state, now, elapsed_s, events, next}, each
+    still with a signed URL. The film's own client only; 404 for a version no round made."""
+    f, no = _own_done(req)
+    if no is not None:
+        return no
+    try:
+        n = int(req.match_info["n"])
+        since = max(0, int(req.query.get("since") or 0))
+    except ValueError:
+        return web.json_response({"error": "n and since are numbers"}, status=400)
+    rec = f.record()
+    got = rounds.round_of_version(rec, n)
+    if got is None:
+        return web.json_response({"error": "no round made this version"}, status=404)
+    rid = got["rid"]
+    events, total, c = await asyncio.to_thread(
+        read_log, f, since, rounds.log_of(f, rid), "round:" + rid
+    )
+    r = rec.get("round") or {}
+    mine_now = r.get("id") == rid
+    out = {
+        "n": n,
+        "round": rid,
+        "state": (r.get("state") if mine_now else None) or got["state"],
+        "now": r.get("now") if mine_now and got["making"] else None,
+        "elapsed_s": c.get("t") or 0,
+        "stage": c.get("stage"),
+        "events": _plain_log(req, f, events),
+        "next": total,
+    }
+    if mine_now and got["making"] and r.get("started_at"):
+        out["started_at"] = r["started_at"]
+    return web.json_response(out)
 
 
 async def versions_make(req):
@@ -3390,6 +3454,8 @@ async def versions_make(req):
                 refresh=refresh,
                 rules=films.clean_rules(body.get("rules")),
                 length=length,
+                # the notes' pictures are uploads of whoever asked, as a film's are (make)
+                uploader=clients.member_of(req.headers) or client,
             )
         except rounds.RoundError as e:
             return _round_error(e)
@@ -3482,14 +3548,16 @@ LOGS = OrderedDict()
 LOGS_MAX = 64
 
 
-def read_log(film, since=0):
+def read_log(film, since=0, path=None, key=None):
     """A film's events from its events.jsonl, from event number `since` on: (events, how many
     there are, what they said: stage, wait, ahead (in the queue for Claude), cost, t -- the last
     event's time into the run -- and mtime, the file's). Whole lines only: the server making the
     film may be half-way through writing one. Kept in step with what start()'s emit() does, so a
-    page moving from one server to another sees the same numbers."""
-    path = film.path("events.jsonl")
-    c = LOGS.pop(film.id, None)
+    page moving from one server to another sees the same numbers. `path` and `key`: another
+    log of the film's (a round's, rounds.log_of) and its place in the cache."""
+    path = path or film.path("events.jsonl")
+    key = key or film.id
+    c = LOGS.pop(key, None)
     try:
         st = os.stat(path)
         size, mtime = st.st_size, st.st_mtime
@@ -3498,7 +3566,7 @@ def read_log(film, since=0):
     if c is None or size < c["end"]:
         c = {"end": 0, "at": [], "stage": None, "wait": None, "ahead": None, "cost": None}
         c["t"] = 0.0
-    LOGS[film.id] = c
+    LOGS[key] = c
     while len(LOGS) > LOGS_MAX:
         LOGS.popitem(last=False)
     c["mtime"] = mtime
@@ -3678,6 +3746,16 @@ async def status(req):
 
 async def files(req):
     d = os.path.join(film_of(req.match_info["id"]).dir, "outputs")
+    if req.match_info["path"].startswith("round/"):  # a round's still (rounds.keep_still)
+        rest = req.match_info["path"].split("/")
+        if len(rest) != 3 or not re.match(r"^r\d{1,4}$", rest[1]):
+            raise web.HTTPNotFound()
+        if not re.match(r"^sheet-\d{1,5}\.jpg$", rest[2]):
+            raise web.HTTPNotFound()
+        p = os.path.join(film_of(req.match_info["id"]).dir, rounds.KEPT, rest[1], rest[2])
+        if not os.path.isfile(p):
+            raise web.HTTPNotFound()
+        return web.FileResponse(p, headers={"Cache-Control": "private, max-age=86400"})
     p = os.path.normcase(os.path.realpath(os.path.join(d, req.match_info["path"])))
     if not p.startswith(os.path.normcase(os.path.realpath(d)) + os.sep):
         raise web.HTTPNotFound()
@@ -3892,6 +3970,7 @@ def make_app(token):
             web.post("/api/films/{id}/versions", versions_make),
             web.post("/api/films/{id}/versions/stop", versions_stop),
             web.post("/api/films/{id}/versions/{n}/current", versions_use),
+            web.get("/api/films/{id}/versions/{n}/events", version_events),
             web.post("/api/films/{id}/youtube", youtube_send),
             web.post("/api/films/{id}/youtube/draft", youtube_draft),
             web.get("/api/films/{id}/youtube/draft/{channel}", youtube_drafted),

@@ -25,6 +25,8 @@ import types
 import shutil
 import asyncio
 import tempfile
+import io
+from urllib.parse import urlsplit
 
 HOME = tempfile.mkdtemp(prefix="studio-rounds-")
 os.environ["STUDIO_HOME"] = HOME
@@ -36,6 +38,7 @@ import rounds  # noqa: E402
 import store  # noqa: E402
 
 from aiohttp.test_utils import TestClient, TestServer  # noqa: E402
+from PIL import Image  # noqa: E402
 
 os.environ.pop("STUDIO_MEDIA_BASE", None)  # no copy online (test_media.py has its own stand-in)
 # what follows a finished film in the background (its share words and pictures, its moments
@@ -50,6 +53,8 @@ server.procs.SECRETS.pop("STUDIO_R2_KEY_ID", None)
 server.procs.SECRETS.pop("STUDIO_R2_SECRET", None)
 
 TOKEN = "test-token"
+GONE = "up-zzzzzzzzzzzz"  # an upload no one made
+FOUR = ["up-aaaaaaaaaaaa", "up-bbbbbbbbbbbb", "up-cccccccccccc", "up-dddddddddddd"]
 USAGE = {"input_tokens": 1000, "output_tokens": 2000, "cache_read_input_tokens": 100000}
 SEEN = []  # what each round's stand-in found: {"notes", "frames", "tools", "prompt"}
 PLAN = {"do": "change"}  # what the next round's stand-in does: change | nothing | fail | slow
@@ -93,6 +98,9 @@ async def fake_claude(
             "tail": "tail" in json.load(open(film.manifest, encoding="utf-8")),
             "pins": film.record().get("pins"),
             "resume": resume,
+            "inputs": sorted(os.listdir(film.path("inputs")))
+            if os.path.isdir(film.path("inputs"))
+            else [],
         }
     )
     meter.add("msg_round_%s_%d" % (film.id, len(SEEN)), USAGE)
@@ -116,7 +124,7 @@ async def fake_claude(
     with open(film.path("film.js"), "a", encoding="utf-8") as f:
         f.write("\n// changed in round %d\n" % len(SEEN))
     await tools.check()
-    await tools.stills([1.0], False)
+    await tools.stills([1.0], len(SEEN) == 1)  # the first round's sheet: kept for its page
     emit({"type": "tool", "text": "changed film.js (stub)"})
     await r.note(1, True, "The label is bigger now.")
     if do != "forgets" and len(r.notes) > 1:
@@ -295,6 +303,48 @@ async def main():
         == [0, 200, 300, 300],
         "a box that runs past the picture's edge is drawn inside it",
     )
+    told = rounds.notes_text(
+        [
+            {
+                "id": "p",
+                "kind": "film",
+                "text": "Put our logo on the last card.",
+                "pictures": [
+                    {"uid": "up-abcdefgh2345", "w": 640, "h": 360},
+                    {"uid": "up-zzzzzzzzzzzz", "lost": True},
+                ],
+            }
+        ],
+        lines,
+        {},
+    )
+    check(
+        "Put our logo on the last card." in told
+        and "inputs/" not in told  # not laid yet: no name, no file
+        and "is no longer here" in told,
+        "a note's picture lost on the way is told as lost, never as a file to read",
+    )
+    lay = types.SimpleNamespace(path=lambda *a: os.path.join(HOME, "lay", *a))
+    kept = os.path.join(rounds.PICTURES, "f-lay")
+    os.makedirs(kept, exist_ok=True)
+    Image.new("RGB", (64, 32), "blue").save(os.path.join(kept, "up-abcdefgh2345.png"))
+    films._write_json(
+        os.path.join(kept, "up-abcdefgh2345.json"), {"ext": "png", "w": 64, "h": 32, "kept": 1}
+    )
+    laid = [{"id": "p", "kind": "film", "text": "x", "pictures": [{"uid": "up-abcdefgh2345"}]}]
+    rounds.lay_pictures(lay, "f-lay", laid)
+    sys.path.insert(0, os.path.join(films.KIT, "scripts"))
+    import _sketch  # noqa: PLC0415
+
+    check(
+        laid[0]["pictures"][0]["file"] == "inputs/edit_abcdefgh2345.png"
+        and os.path.isfile(lay.path("inputs", "edit_abcdefgh2345.png"))
+        and _sketch.project_picture(lay.path(), "edit_abcdefgh2345")
+        and not _sketch.project_picture(lay.path(), "edit_../x"),
+        "a note's picture is laid in the copy's inputs/ under its name, and may be a painting's ref",
+    )
+    rounds.prune_pictures(now=time.time())
+    check(not os.path.isdir(kept), "a kept picture no version took goes after a fortnight")
     lim = rounds.limits(30, 3)
     check(
         lim["claude_s"] == 14 * 60 and lim["budget_usd"] < films.limits(30)["budget_usd"],
@@ -402,8 +452,6 @@ async def main():
         and os.path.isfile(kept.path("notes", "earlier.md")),
         "a round is told the rounds before it: what was asked, and what was answered",
     )
-
-    from PIL import Image
 
     class Stills:  # the film's tools, as far as the second look goes: frames drawn "now"
         calls = []
@@ -622,9 +670,33 @@ async def main():
                 "a line the film has not",
             ),
             ({"notes": NOTES, "from": 3}, 409, "notes written on another version"),
+            (
+                {"notes": [{"id": "a", "kind": "film", "text": "x", "pictures": ["logo.png"]}]},
+                400,
+                "a note's picture that is not an upload",
+            ),
+            (
+                {"notes": [{"id": "a", "kind": "film", "text": "x", "pictures": [GONE]}]},
+                409,
+                "a note's picture that is not here",
+            ),
+            (
+                {"notes": [{"id": "a", "kind": "film", "text": "x", "pictures": FOUR}]},
+                400,
+                "a note with more pictures than a note brings",
+            ),
         ):
             r = await c.post(url, json=body, headers=me)
             check(r.status == status, "refused: %s (%d)" % (why, r.status))
+        r = await c.post(
+            url,
+            json={"notes": [{"id": "a", "kind": "film", "text": "x", "pictures": [GONE]}]},
+            headers=me,
+        )
+        check(
+            (await r.json()).get("note") == "a",
+            "a picture that is not here is refused naming its note",
+        )
         r = await c.post(url, json={"notes": NOTES}, headers=other)
         check(r.status == 403, "a stranger cannot change a film")
         check(
@@ -634,9 +706,18 @@ async def main():
 
         # ------------------------------------------------ a round: version 2
         before, old_mp4 = tree(f), os.path.getsize(f.path("outputs", "film.mp4"))
+        # its first note brings a picture its maker uploaded (a logo to put on the label)
+        buf = io.BytesIO()
+        Image.new("RGB", (320, 180), (200, 60, 30)).save(buf, "PNG")
+        r = await c.post(
+            "/api/uploads", data=buf.getvalue(), headers=me | {"Content-Type": "image/png"}
+        )
+        pic = (await r.json()).get("id")
+        check(r.status == 201 and pic, "a picture uploaded for a note")
+        with_pic = [dict(NOTES[0], pictures=[pic]), *NOTES[1:]]
         per_day, server.PER_CLIENT_DAILY = server.PER_CLIENT_DAILY, 0  # the day's films are used up
         try:
-            r = await c.post(url, json={"key": "k1", "from": 1, "notes": NOTES}, headers=me)
+            r = await c.post(url, json={"key": "k1", "from": 1, "notes": with_pic}, headers=me)
         finally:
             server.PER_CLIENT_DAILY = per_day
         b = await r.json()
@@ -688,6 +769,56 @@ async def main():
             and "the whole film" in seen.get("prompt", ""),
             "Claude was given the notes, and the frame of the one at a moment (%s)"
             % seen.get("frames"),
+        )
+        name = rounds.picture_name(pic)
+        check(
+            seen.get("inputs") == [name + ".png"]
+            and 'A picture came with this note: inputs/%s.png (320x180), SK.image("%s")'
+            % (name, name)
+            in seen.get("prompt", ""),
+            "the note's picture was in the copy's inputs/, and Claude was told it came with the "
+            "note (%s)" % seen.get("inputs"),
+        )
+        log = await c.get("/api/films/%s/versions/2/events?since=0" % fid, headers=me)
+        lb = await log.json()
+        kinds = [e.get("type") for e in lb.get("events", [])]
+        stills = [e for e in lb.get("events", []) if e.get("type") == "image"]
+        check(
+            log.status == 200
+            and lb.get("state") == "done"
+            and "stage" in kinds
+            and "done" in kinds
+            and lb.get("next") >= len(kinds)
+            and not any(
+                ".js" in (e.get("text") or "") for e in lb["events"] if e["type"] == "tool"
+            ),
+            "how version 2 was made: its round's log, as a film's is (%s)" % kinds[:12],
+        )
+        u = urlsplit(stills[-1]["url"]) if stills else None
+        sheet = await c.get(u.path + "?" + u.query) if u else types.SimpleNamespace(status=0)
+        check(
+            stills
+            and stills[-1].get("url")
+            and "/round/r1/sheet-" in stills[-1]["url"]
+            and sheet.status == 200
+            and sheet.headers.get("Content-Type") == "image/jpeg",
+            "and the stills Claude looked at, kept beside the film after the round's copy went",
+        )
+        more = await (
+            await c.get("/api/films/%s/versions/2/events?since=%d" % (fid, lb["next"]), headers=me)
+        ).json()
+        none = await c.get("/api/films/%s/versions/9/events" % fid, headers=me)
+        theirs = await c.get("/api/films/%s/versions/2/events" % fid, headers=other)
+        check(
+            more.get("events") == [] and none.status == 404 and theirs.status == 403,
+            "read on from where it was; no log for a version no round made; nobody else's",
+        )
+        listed = await (await c.get("/api/uploads", headers=me)).json()
+        check(
+            pic not in [u["id"] for u in listed.get("uploads", [])]
+            and rounds.kept_picture(fid, pic) is None
+            and os.path.isfile(f.path("inputs", name + ".png")),
+            "once the version is made the picture is the film's: no upload, no kept copy",
         )
         check(
             seen.get("tail") is False and os.path.dirname(seen.get("dir", "")) == rounds.ROOT,

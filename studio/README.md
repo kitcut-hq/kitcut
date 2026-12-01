@@ -834,6 +834,26 @@ ROUND makes all of it into the film's next VERSION -- the same film, page and li
   still changes the picture, the timing and the music, and answers a note on the words not done.
 - **A line taken again with the same words** (bad sound, a slip, the wrong tone): `voice` with
   `retake_line` and vo.json left as it is (`rounds.VOICE` tells Claude so).
+- **A note can bring pictures** (2026-12-01): `"pictures": [upload id, ...]` on a note, up to
+  `rounds.NOTE_PICTURES` (3) a note and `ROUND_PICTURES` (12) a round, uploads of whoever asked
+  (`X-Member`, else the client, as a film's are). `rounds.keep_pictures` makes each the studio's
+  own when the round is asked for -- `<home>/rounds/_pictures/<film id>/<upload id>.<ext>` and a
+  `.json` with its size -- and lets the upload go, so a round that fails, is stopped or moves
+  server still has them and the same notes sent again need no new upload; one gone is refused
+  409 `picture` naming its `note`. `copy_of` lays each into the copy as
+  `inputs/edit_<id>.<ext>`, where the manifest finds it by name (`SK.image("edit_<id>")`), and
+  the note tells Claude its file and size (`rounds.notes_text`, `ASK`). `_sketch.project_picture`
+  takes `edit_<id>` as a painting's `ref`, for "make the dog look like this". The kept copies go
+  once a version is made from them (`drop_pictures`), or after `PICTURES_KEEP_S` (two weeks,
+  `prune_pictures`).
+- **How a version is made, and was** (`GET /api/films/<id>/versions/<n>/events?since=N`,
+  2026-12-01): the round's log, `versions/r<k>.events.jsonl` (written beside the film from the
+  start, read with `server.read_log` like a film's own `events.jsonl`), as `{n, round, state,
+  now, elapsed_s, stage, events, next}`. Each review sheet the round shows Claude is kept beside
+  the film as `versions/r<k>/sheet-<v>.jpg` (`rounds.keep_still`; the copy it was drawn in goes
+  with the round) and served signed as `/files/<id>/round/r<k>/sheet-<v>.jpg`; a tool's line is
+  in plain words (`rounds.plain`); previews are not kept. kitcut.ai shows it in Edit film, live
+  while the version is made, and at `/film/<id>/v<n>`.
 - **What it cannot do yet:** change a film made in scenes.
 - **Limits.** A round takes one of its maker's films-at-once places and holds its reserve of the
   day's budget (`rounds.mine`, `rounds.reserve`), but is not one of the day's films. A film may
@@ -864,7 +884,9 @@ ROUND makes all of it into the film's next VERSION -- the same film, page and li
 - `test_rounds.py` covers it on a Free-plan film it makes: a version made and the one before
   kept, the film done and playable throughout, a failed, a stopped and an unchanged round each
   leaving it byte for byte as it was, back to version 1 and forward again, a swap cut short
-  undone, a round whose server went away made again once, and the limits.
+  undone, a round whose server went away made again once, the limits, a note's picture
+  uploaded, laid in the copy, told to Claude and the film's afterwards, and the version's log
+  with its kept stills.
 
 **What a run is doing, in the database** (`live.py`, 2026-10-05). A film being made and a round
 each keep one line in their document in `kitcut.studio_runs`: `now` (the sentence the page
