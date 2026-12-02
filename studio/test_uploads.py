@@ -307,6 +307,56 @@ async def main():
         )
         check(r.status == 400, "too many documents for one film")
 
+        # a song: a recording sent as the film's music (?as=music), kept as it is, never written
+        # out, and told to Claude as a track of score.json
+        tune = webm(2)
+        r = await c.post(
+            "/api/uploads?as=music", data=tune, headers={**me, "Content-Type": "audio/webm"}
+        )
+        song = await r.json()
+        check(
+            r.status == 201
+            and song["kind"] == "music"
+            and song["state"] == "ready"
+            and 1.5 < song["secs"] < 2.5
+            and "transcript" not in song,
+            "a song is kept ready, with its length and no words",
+            song,
+        )
+        check(
+            not any(
+                n.startswith(song["id"]) and n.endswith(".flac")
+                for n in os.listdir(uploads.client_dir("u:alice"))
+            ),
+            "its measuring copy is gone",
+        )
+        r = await c.post("/api/uploads?as=music", data=png(8, 8), headers=me)
+        check(r.status == 415, "a picture is no song", await r.json())
+        body = {"prompt": "A calm film about bread", "seconds": 10, "attachments": [song["id"]]}
+        r = await c.post("/api/films", json=body, headers=me)
+        j = await r.json()
+        check(r.status == 202 and j.get("attachments") == ["music"], "a film with a song", j)
+        f4 = Film.open(j.get("id"))
+        check(os.path.isfile(f4.path("inputs", "music1.webm")), "the song in inputs/, as sent")
+        brief = agent.ask(f4)
+        check(
+            "A song, inputs/music1.webm (0:02 long)" in brief
+            and '"tracks"' in brief
+            and "Voice note" not in brief,
+            "Claude is told where it is and how the score plays it",
+            brief[-1200:],
+        )
+        two = []
+        for _ in range(2):
+            r = await c.post(
+                "/api/uploads?as=music", data=tune, headers={**me, "Content-Type": "audio/webm"}
+            )
+            two.append((await r.json())["id"])
+        r = await c.post(
+            "/api/films", json={"prompt": "x" * 10, "seconds": 10, "attachments": two}, headers=me
+        )
+        check(r.status == 400, "one song a film", await r.json())
+
         # a day later, what no film took is gone
         st, stale = await up(png(50, 50))
         meta = uploads._meta_path("u:alice", stale["id"])

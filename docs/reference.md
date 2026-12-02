@@ -4273,10 +4273,17 @@ where a sampled score's loud passages sit), faded at both ends so a cut out of t
 song does not click, and added to the music before the ducker and the voice gate, so it is
 held under the narration like the score. Leave the score's own events out of the stretch a
 recording covers. `check_tracks` refuses a missing file, a path outside the folder and a
-volume outside 0..1.5; `audio.music: false` drops tracks with the rest of the music. The
-studio's Claude is not told about it: a recording goes in by hand (`ops.sh take`, `put`),
-because whether a recording may be used is its owner's call. First film: the school's
-Mykolai trailer, which opens and closes on a choir's «Щедрик».
+volume outside 0..1.5; `audio.music: false` drops tracks with the rest of the music. First
+film: the school's Mykolai trailer, which opens and closes on a choir's «Щедрик», put in by
+hand (`ops.sh take`, `put`).
+
+On kitcut.ai a person sends the recording themselves (2026-12-02): an upload made as music
+(`POST /api/uploads?as=music`: up to 25 MB and 10 minutes, kept as it is, never written out as
+a voice note is) is one of a film's attachments (`inputs/music1.<ext>`, one a film) or comes
+with a note on a finished film (`"music"` on the note, laid as `inputs/edit_<id>.<ext>`). Either
+way Claude is told where it is, how long it runs and how `"tracks"` plays it
+(`film.song_words`), and that it cannot hear it: it uses the moments the person names and
+claims nothing about verses or beats. Sending a recording is its owner saying it may be used.
 
 Measured on the 60 s film: samples 45 s the first time (69 notes), 0.5 s after; music 16.7 s;
 sfx 4.1 s; voice 3.5 s; mix 1.5 s; master 8.1 s.

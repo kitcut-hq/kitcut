@@ -575,6 +575,11 @@ def clean_notes(film, notes, fresh=False):
                 )
             if pics:
                 n["pictures"] = pics
+        song = raw.get("music")  # a recording to play in the film (uploads.py, kind "music")
+        if song is not None:
+            if not isinstance(song, str) or not UPLOAD_ID.match(song):
+                raise RoundError(400, "A note's song is an upload id.", note=nid)
+            n["music"] = song
         if not n["text"] and not n.get("words"):
             raise RoundError(400, "A note says what should change.")
         out.append(n)
@@ -609,6 +614,24 @@ def keep_pictures(film, notes, uploader):
     import uploads as ups
 
     found, taken = {}, []
+    for n in notes:  # a song first: a recording, kept and laid as a picture is
+        uid = n.get("music")
+        if not uid or uid in found:
+            continue
+        kept = kept_picture(film.id, uid)
+        meta = None if kept else (ups.get(uploader, uid) if uploader else None)
+        if kept is None and meta is None:
+            raise RoundError(
+                409,
+                "A song on one of your notes is no longer here; add it to the note again.",
+                "picture",
+                n["id"],
+            )
+        if meta is not None and meta.get("kind") != "music":
+            raise RoundError(409, "A note's song is a recording sent as music.", "picture", n["id"])
+        found[uid] = kept or meta
+        if kept is None:
+            taken.append(meta)
     for n in notes:
         for uid in n.get("pictures") or ():
             if uid in found:
@@ -635,7 +658,13 @@ def keep_pictures(film, notes, uploader):
             shutil.copyfile(ups.file_of(uploader, m), os.path.join(d, name))
             films._write_json(
                 os.path.join(d, m["id"] + ".json"),
-                {"ext": m["ext"], "w": m.get("w"), "h": m.get("h"), "kept": time.time()},
+                {
+                    "ext": m["ext"],
+                    "w": m.get("w"),
+                    "h": m.get("h"),
+                    "secs": m.get("secs"),
+                    "kept": time.time(),
+                },
             )
         ups.release(uploader, taken)
     for n in notes:
@@ -643,6 +672,8 @@ def keep_pictures(film, notes, uploader):
             n["pictures"] = [
                 {"uid": u, "w": found[u].get("w"), "h": found[u].get("h")} for u in n["pictures"]
             ]
+        if n.get("music"):
+            n["music"] = {"uid": n["music"], "secs": found[n["music"]].get("secs")}
     return notes
 
 
@@ -670,6 +701,16 @@ def lay_pictures(work, fid, notes):
             out.append({**p, "name": name, "file": rel})
         if out:
             n["pictures"] = out
+        song = n.get("music")
+        if song:
+            kept = kept_picture(fid, song["uid"])
+            if kept is None:
+                n["music"] = {**song, "lost": True}
+            else:
+                rel = "inputs/%s.%s" % (picture_name(song["uid"]), kept["ext"])
+                os.makedirs(work.path("inputs"), exist_ok=True)
+                shutil.copyfile(kept["file"], work.path(*rel.split("/")))
+                n["music"] = {**song, "file": rel}
 
 
 # ------------------------------------------------------------------ a round's own log
@@ -723,7 +764,8 @@ def drop_pictures(fid, notes):
     """A version was made from these notes: their pictures are in it, and the kept copies go."""
     d = _pictures_dir(fid)
     for n in notes:
-        for p in n.get("pictures") or ():
+        song = n.get("music")
+        for p in list(n.get("pictures") or ()) + ([song] if song else []):
             uid = p["uid"] if isinstance(p, dict) else p
             kept = kept_picture(fid, uid)
             for name in [uid + ".json"] + ([os.path.basename(kept["file"])] if kept else []):
@@ -1256,6 +1298,15 @@ def notes_text(notes, lines, frames):
                     "   A picture came with this note: %s (%sx%s), SK.image(%s). Read it."
                     % (p["file"], p.get("w"), p.get("h"), json.dumps(p["name"]))
                 )
+        song = n.get("music") or {}
+        if song.get("lost"):
+            body.append(
+                "   (A song came with this note and is no longer here: say so in its `note`.)"
+            )
+        elif song.get("file"):
+            body.append(
+                "   A song came with this note: " + films.song_words(song["file"], song.get("secs"))
+            )
         if n["kind"] in ("moment", "spot", "stretch"):
             body.append("   " + said_at(lines, n["t"], n.get("t2")))
         elif n["kind"] == "line" and not n.get("words"):
