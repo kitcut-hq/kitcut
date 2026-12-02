@@ -318,10 +318,16 @@ KIT_FONTS = [
     {"file": "fonts/IBMPlexMono-Bold.ttf", "family": "IBM Plex Mono", "weight": "700"},
 ]
 CAPS["kit"] = {"modules": ("kit",), "fonts": KIT_FONTS, "fills": {"KIT": ("sketch", "kit.js")}}
+# line-drawn 3D (sketch/lines3.js, on space.js's camera): a globe and a route over it, buildings, a
+# product turning, drawn as a pen would with the hidden lines taken out, in the look's own line.
+# Its header is the system prompt's reference ({LINEART_REFERENCE}). Drawn and collage only: over
+# a painting a filled flat object looks pasted on (scripts/check-lines3.py's gallery, 2026-12-02),
+# so a painted film paints its 3D things
+CAPS["lines3"] = {"modules": ("space", "lines3"), "fills": {"LINEART": ("sketch", "lines3.js")}}
 RECIPES = {
-    "drawn": ("kit", "grounds"),
+    "drawn": ("kit", "grounds", "lines3"),
     "painted": ("kit", "paintings"),
-    "collage": ("kit", "cutouts", "collage"),
+    "collage": ("kit", "cutouts", "collage", "lines3"),
 }
 # the voice: Google's Gemini text-to-speech. 3.8 needs the Gemini API enabled in the service
 # account's project; STUDIO_TTS_MODEL overrides it (e.g. gemini-3.1-flash-tts-preview)
@@ -1329,6 +1335,9 @@ class Film:
             # has no kit.js there, and its code never calls one
             if not os.path.exists(os.path.join(template["_dir"], "engine", "kit.js")):
                 caps = tuple(c for c in caps if c != "kit")
+            # and one made before line-drawn 3D has no lines3.js (2026-12-02: every template then)
+            if not os.path.exists(os.path.join(template["_dir"], "engine", "lines3.js")):
+                caps = tuple(c for c in caps if c != "lines3")
         elif captions:
             caps += ("captions",)
         frame = frame if frame in FRAMES else None

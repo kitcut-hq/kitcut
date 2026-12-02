@@ -74,7 +74,7 @@ def main():
     try:
         pack = make_pack(tmp)
         lib = library.owner("u:alice", P1)
-        plain = agent.system_prompt("drawn", ("kit", "grounds"))
+        plain = agent.system_prompt("drawn", ("kit", "grounds", "lines3"))
 
         # ------------------------------------------------ what is refused
         def refused(src, status, **kw):

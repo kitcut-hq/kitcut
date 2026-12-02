@@ -440,7 +440,9 @@ docs/studio-scenes-plan.md.
    Drawn is `grounds`; painted is `paintings` (Muse scenes, `limits()["images"]`); collage is
    `cutouts` (`"cutout": true` images, painted on a transparent background by the pinned
    `cutouts` model, `limits()["cutouts"]` of them) plus `collage` (`sketch/collage.js` and the
-   print faces, `film.COLLAGE_FONTS`). A film's capabilities are fixed in its record when it is
+   print faces, `film.COLLAGE_FONTS`). Drawn and collage also have `lines3` (`sketch/space.js` and
+   `sketch/lines3.js`: line-drawn 3D, its header in the prompt; not painted, where a filled flat
+   object over a painting looks pasted on). A film's capabilities are fixed in its record when it is
    made (`Film.caps`); granting one to another look is a brief change, proven with
    `bakeoff.py` first. The film's length, the prompt and what recent films chose come in the first
    message.

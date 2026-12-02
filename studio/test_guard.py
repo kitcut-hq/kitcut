@@ -32,9 +32,13 @@ def caps_cases(expect, A, B, C):
     expect(
         "caps: each look's recipe",
         (A.caps, B.caps, C.caps),
-        (("kit", "grounds"), ("kit", "paintings"), ("kit", "cutouts", "collage")),
+        (
+            ("kit", "grounds", "lines3"),
+            ("kit", "paintings"),
+            ("kit", "cutouts", "collage", "lines3"),
+        ),
     )
-    expect("caps: in the record", C.record().get("caps"), ["kit", "cutouts", "collage"])
+    expect("caps: in the record", C.record().get("caps"), ["kit", "cutouts", "collage", "lines3"])
     for look, recipe in films.RECIPES.items():
         for c in recipe:
             cap = films.CAPS[c]
@@ -46,13 +50,20 @@ def caps_cases(expect, A, B, C):
     expect(
         "caps: engine files",
         (A.engine_files(), C.engine_files()),
-        (("engine.js", "props.js", "kit.js"), ("engine.js", "props.js", "kit.js", "collage.js")),
+        (
+            ("engine.js", "props.js", "kit.js", "space.js", "lines3.js"),
+            ("engine.js", "props.js", "kit.js", "collage.js", "space.js", "lines3.js"),
+        ),
     )
     mods = []
     for film in (A, B, C):
         with open(film.manifest, encoding="utf-8") as f:
             mods.append(json.load(f).get("modules"))
-    expect("caps: the manifest names its modules", mods, [["kit"], ["kit"], ["kit", "collage"]])
+    expect(
+        "caps: the manifest names its modules",
+        mods,
+        [["kit", "space", "lines3"], ["kit"], ["kit", "collage", "space", "lines3"]],
+    )
     # a film from before looks were recorded: painted if it has a paint.json
     old = films.Film.create("an old painted film", 5, "painted")
     rec = old.record()
