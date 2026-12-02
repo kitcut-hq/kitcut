@@ -2955,7 +2955,6 @@ def commit(film, work, urls, rev, n, summary, rid, asked=None):
     vs = list(rec.get("versions") or [])
     if not any(v.get("n") == cur for v in vs):  # a film whose notes were never opened on the site
         vs.append(entry_of(film, cur))
-    runs = work.record().get("runs") if asked else None  # before the copy's record goes
     if asked:
         vs = [dict(v, asked=v.get("asked") or film.asked) if v.get("n") == cur else v for v in vs]
     # what each tool spent on the film so far goes on in its file, the round's after it
@@ -2987,8 +2986,14 @@ def commit(film, work, urls, rev, n, summary, rid, asked=None):
         entry["asked"] = int(asked)
     vs = sorted([v for v in vs if v.get("n") != n] + [entry], key=lambda v: v["n"])
     fields = {"version": n, "versions": prune(film, vs, n), "direction": film.direction()}
+    # what the film runs to now, when that is not what it was asked for: a version can be longer
+    # or shorter than the one before with nobody naming a length (its narration grew, a hand's
+    # version), and the film's details said the old length for good (a 229 s film read 184 s)
+    base = int(asked) if asked else int(rec.get("length") or 0)
+    real = film.length
+    fields["runs"] = real if base and real != base else None
     if asked:
-        fields.update(length=int(asked), runs=runs)
+        fields["length"] = int(asked)
     if urls:
         fields.update(media={k: v for k, v in urls.items() if k != "strip"}, media_rev=rev)
     film.update(**fields)
@@ -3041,6 +3046,9 @@ def use(film, n):
     if want.get("asked"):  # made at another length than the film is asked for now (commit)
         ran = round(float(want.get("duration") or want["asked"]))
         fields.update(length=int(want["asked"]), runs=ran if ran != int(want["asked"]) else None)
+    else:  # the version's own running length, against what the film is asked for (commit)
+        base, ran = int(rec.get("length") or 0), round(float(want.get("duration") or 0))
+        fields["runs"] = ran if base and ran and ran != base else None
     m = {k: v for k, v in (want.get("media") or {}).items() if k != "strip"}
     if m:
         fields["media"] = m

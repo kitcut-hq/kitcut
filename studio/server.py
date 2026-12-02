@@ -3515,6 +3515,22 @@ async def versions_use(req):
     return web.json_response({"id": f.id, "version": n})
 
 
+def _as_made(f):
+    """A finished film as it is now, read from its own files: "runs", the seconds it runs to
+    (the record's "length" is what it was asked for, and versions change the film's length), and
+    "picture", {"width", "height", "fps"} of its video. {} when its manifest cannot be read."""
+    try:
+        with open(f.manifest, encoding="utf-8") as fh:
+            m = json.load(fh)
+        w, h = (m.get("frame") or [1920, 1080])[:2]
+        return {
+            "runs": round(float(m["duration"])),
+            "picture": {"width": int(w), "height": int(h), "fps": int(m.get("fps") or 60)},
+        }
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
 def film_urls(req, jid, rec):
     """A finished film's video and poster: its copy online (media.py) when there is one --
     lasting, and playing when this machine is off -- else signed URLs through the tunnel."""
@@ -3702,6 +3718,7 @@ async def status(req):
         }
     if out["status"] == "done":
         out.update(film_urls(req, jid, r))
+        out.update(_as_made(f))
         # whether it carries the Free plan's mark and closing, and how removing them stands
         out.update(unbrand.public(f.record()))
     out["listed"] = r.get("listed") is not False  # a film from before the switch was listed
