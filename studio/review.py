@@ -539,8 +539,10 @@ MEASURED_S, MAX_MEASURED = 3.0, 2
 # sliver of a page), held EDGE_MEASURED_S or more. The reader's own `cutoff` stays soft -- told to
 # fix a composition it judged, a fix turn moved a crown off a name plate -- but these are measured,
 # each with its one local fix, and an owner named them first (umbrella, 2026-12-02). They go to the
-# fix turn after the musts, as the EASY kinds do.
-EDGE_MEASURED_S, MAX_EDGES = 1.5, 3
+# fix turn after the musts, as the EASY kinds do. Where the reader saw the same thing and called it a
+# cutoff, its own words go, marked measured, rather than the machine's beside them (umbrella's house
+# sliver, 2026-12-02: seen by both, fixed by neither).
+EDGE_MEASURED_S, MAX_EDGES = motion.EDGE_S, 3
 
 
 def measured(findings, events):
@@ -568,16 +570,16 @@ def measured(findings, events):
             }
         )
     out = out[:MAX_MEASURED]
-    edges = [
-        e
-        for e in events or ()
-        if e.get("kind") == "edge"
-        and e["t1"] - e["t0"] >= EDGE_MEASURED_S
-        and not any(
-            f["kind"] == "cutoff" and f.get("must") and f["t0"] <= e["t1"] and f["t1"] >= e["t0"]
-            for f in findings
-        )
-    ]
+    edges = []
+    for e in events or ():
+        # an event's span runs first frame to last: a run of EDGE_S reads a probe step shorter
+        if e.get("kind") != "edge" or e["t1"] - e["t0"] < EDGE_MEASURED_S - 0.15:
+            continue
+        seen = [f for f in findings if f["kind"] == "cutoff" and f["t0"] <= e["t1"] and f["t1"] >= e["t0"]]
+        for f in seen:
+            f["measured"] = True  # the reader saw it too: its words, taken as measured
+        if not seen:
+            edges.append(e)
     for e in sorted(edges, key=lambda e: e["t0"] - e["t1"])[:MAX_EDGES]:
         what, _, fix_ = e["text"].partition(": ")
         out.append(

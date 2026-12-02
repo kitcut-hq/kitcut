@@ -424,6 +424,13 @@ def main():
         == [got[0]["what"]],
         got,
     )
+    mine = [{"t0": 12.5, "t1": 14.0, "kind": "cutoff", "must": False, "what": "the sign is sliced"}]
+    expect(
+        "the gate: ... and where the reader called the same edge a cutoff, its own words go instead",
+        review.measured(mine, ev) == []
+        and [f["what"] for f in review.to_fix(mine)] == ["the sign is sliced"],
+        mine,
+    )
 
     # ---- the probe, in a real browser
     d = os.path.join(HOME, "probed")
