@@ -52,6 +52,10 @@ EXCEPTIONS = {
         "record": "its loops are a website's assets (kitcut.ai's style tiles), committed in that "
         "repo; the film it cuts them from is recorded where it was rendered",
     },
+    "sketch-ab.py": {
+        "record": "a measurement, not a deliverable: side-by-sides of an engine change, before and "
+        "after, go under temp/ to be watched, and what they showed goes in docs/reference.md",
+    },
     "stt-compare.py": {
         "record": "a measurement, not a deliverable: its table and test clips go under temp/, "
         "and the numbers that matter are in docs/reference.md",

@@ -5374,7 +5374,7 @@ each a pure function of t. The file's header comment is the API, and it is all t
 in the system prompt (`agent.KIT_SECTION`; the code below `// studio: cut` stays in the film's
 `engine/kit.js`). Run `python scripts/check-kit.py` after touching it: every piece the header
 names is defined, the prompt carries the header and not the code, and the gallery
-(`config/sketch/kit-example`, every piece on one clock, clean for 24 s then crayon) renders with
+(`config/sketch/kit-example`, every piece on one clock, clean for 33 s then crayon) renders with
 no page error.
 
 **What is in it, and why each.** `studio/harvest.py` read 172 films and 234 Claude sessions of
@@ -5394,6 +5394,7 @@ and listed 1,476 hand-built components; the ones that recur across unrelated fil
 | light | `glow`, `particles`, `pulse`, `flash`, `dim`, `spotlight` | glows 21, particle systems 29 |
 | scenes, camera | `pages` (slide push wipe iris whip fade cut), `shots` (paintings under their own camera, kept inside the picture), `breath`, `read` (a real page read under its own camera), `screen`, `safe` | SK.scene used by none: every collage film rebuilt the same page carousel; every painted film the same shot list |
 | paths | `S.len`, `S.at`, `S.cut` | 5 films re-derived arc length |
+| magic move | `magic`, `tokens`, `morph` (2026-11-28, below) | every explainer turned one picture into the next by fading out and popping in |
 
 **Faces.** Crisp text defaults to Inter, which has no Cyrillic: the kit's font string falls back to
 Sofia Sans, then Balsamiq Sans, so a Ukrainian label sets in a sans and not the browser's serif
@@ -5421,6 +5422,43 @@ world units a picture px, where it would blur) -- marks it (underline, circle, h
 holds with a slow pull and eases back. The window is centred on the page where the page is the
 bigger, so no edge of the page shows while it is read. The boxes come from the page tool's
 `blocks`. The gallery's tenth page reads a made-up page (`doc_page.png`).
+
+**`SK.magic`: one picture becomes the next** (2026-11-28). An explainer's beats are pictures that
+turn into each other -- a sum into its answer, a price into its parts, bars into a pie -- and
+every film made that turn as a fade out and a pop in, so the viewer had to find each thing again.
+The idea is Keynote's Magic Move, Motion's layout animations and Manim's Transform; the code is
+our own, a pure function of t like the rest. `SK.magic(layouts, o)` takes whole pictures in turn,
+each `{t, items}` with items by key: a key in two layouts moves (numbers ease, colours blend,
+point lists morph, changed words cross-fade), a key only in the new one arrives once the movers
+are most of the way (words write on with `SK.txt`, so they boil on crayon; the rest pops), a key
+only in the old one fades. `from` names what a new key comes from: several keys flying into one
+merge, and it pops where they meet (3 + 4 becomes 7); one key giving several splits, shapes
+coming out of it and words writing on in their places (words flying apart lie on each other on
+the way). `SK.tokens` lays a line of words out as items keyed by their text, measured as `SK.txt`
+draws them, so the same word in two lines glides; layouts that use it go in a function, run at the
+first frame once the fonts are in (film.js runs before they load). `SK.morph(a, b, u)` resamples
+two closed shapes to the same number of points, matches their winding and the start point that
+travels least (both centred), and blends them: a circle becomes a heart without a twist.
+
+Two rules came out of the bake-off and are in the header: never stagger things that move as one
+(a pie mid-move tore apart), and anchor a shape where it is, not at a shared centre (four pie
+slices anchored at the pie's centre gathered at one point on the way). In / out times run on the
+film's clock (`SK.motion`), so a layout played on a scene's own clock (`show(t - t0)`) arrives and
+leaves at the right moment. The gallery's eleventh page has a merge, a morph, a split and an eased
+count in both looks; `check-kit.py` runs the rules under node (what moves, merges, splits,
+arrives and leaves, and when; the morph's winding and start; every frame the same forwards and
+backwards). Existing pieces are untouched: the gallery's old pages and both studio examples
+render byte-identical with the new kit.js.
+
+**Proving it: `scripts/sketch-ab.py`.** The same beat made both ways at the same length and
+times, side by side: `python scripts/sketch-ab.py --set config/sketch/magic-bakeoff --out
+temp/sketch-ab/magic` renders each `<beat>-before` / `<beat>-after` pair in
+`config/sketch/magic-bakeoff/` (sum: three dots and four become seven; price: a $10 tag splits into
+cost and margin and the words line up as the sentence; chart: bars stack into one column, the
+column curls into a pie, the biggest slice steps out) and writes `<beat>-ab-vN.mp4` and a contact
+sheet `<beat>-sheet-vN.png`, never overwriting an earlier N. The before films use today's engine
+only (`SK.place` pops and fades, `SK.txt` write-ons), drawing the same shapes and words at the
+same layouts and times. `--plan` renders nothing.
 
 The glitch reader is told about it twice: probe.js now records the film's large pictures (`p`:
 upload*, web_*, pic_*, 900 px or more, not a logo, what shows of each on the frame), and

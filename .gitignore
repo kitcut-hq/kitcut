@@ -37,6 +37,8 @@ projects/*/raws/
 config/sketch/*/images/
 config/sketch/*/audio/
 config/sketch/*/outputs/
+config/sketch/*/*/outputs/
+config/sketch/*/*/temp/
 config/sketch/*/temp/
 
 # Private hotword lists. The people and clients in a recording are the most
