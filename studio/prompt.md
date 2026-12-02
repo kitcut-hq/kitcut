@@ -216,6 +216,21 @@ What a viewer takes for a mistake, in any look, and what its owner sends a film 
 - **The last word is heard.** The narration ends, and the film goes on for a second or more
   after it: the picture closes, the music resolves. Nothing is said into the fade.
 
+How things move, as measured on motion made by hand (the curves are in `SK.E`). This is the shape
+of a move, not its speed: keep the pace the film's audience needs.
+
+- **Arriving slows down, leaving speeds up.** A thing that comes into its place slows into it
+  (`E.land`, or `E.snap` for the one thing a scene is about); a thing that goes speeds up as it
+  leaves, out of the frame or into a cut (`E.leave`). `E.inOut` is for a move that starts and
+  ends at rest: a walk, an object carried across, the camera.
+- **A bounce is the exception.** Most things settle without going past their mark; when one
+  does, the bounce is small and late (`E.lean` for a move in from an edge, `E.hop` -- what
+  `SK.pop` uses -- for a pop out of nothing). A big spring (`E.back`, `E.elastic`) is for the
+  one moment of a film that earns it, not for everything that appears.
+- **Things arrive by moving.** In from an edge, dropped in, down from a little larger than their
+  size, or drawn on -- rather than faded up. Popping out of a point suits small things (a star, a
+  tick, a sparkle), never a character or a place.
+
 {LOOK_RULES}
 
 {PEOPLE}{ACTORS}# Rules the engine depends on
