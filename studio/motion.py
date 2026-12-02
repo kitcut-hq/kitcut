@@ -755,16 +755,17 @@ FAST_ZOOM = 0.8  # log-zoom a second: the picture doubling in under 0.9 s
 FAST_PAN = 0.6  # of the view's width a second
 
 
-def _fast(report, t_of, step):
-    """Events for camera moves too fast for most films (action and a gag's snap excepted)."""
+def _fast(report, frames, t_of, step):
+    """Events for camera moves too fast for most films (action and a gag's snap excepted). A step
+    _cam_cuts calls a cut is not a move either (a film made before probe.js recorded its shots)."""
     fs, W, H = report["frames"], report.get("w") or 1920, report.get("h") or 1080
-    n, k = len(fs), max(1, round(FAST_S / step))
+    n, k, cuts = len(fs), max(1, round(FAST_S / step)), _cam_cuts(frames, W)
     hot = {}
     for i in range(n - k):
         a, b = fs[i], fs[i + k]
         if not a.get("cam") or not b.get("cam") or a.get("sh") != b.get("sh"):
             continue
-        if any(fs[j].get("d") for j in range(i, i + k + 1)):
+        if any(fs[j].get("d") for j in range(i, i + k + 1)) or any(j in cuts for j in range(i + 1, i + k + 1)):
             continue
         (sa, xa, ya), (sb, xb, yb) = a["cam"][:3], b["cam"][:3]
         if sa <= 0 or sb <= 0:
@@ -1033,7 +1034,7 @@ def events(report, step=None):
     out += _apart(report, t_of, step) + _small(report, t_of, step)
     out += _small_pictures(report, t_of, step)
     out += _edges(report, frames, people, t_of, step)
-    out += _fast(report, t_of, step)
+    out += _fast(report, frames, t_of, step)
     # one event for one thing: a spin that passes through flat five times is one spin
     out.sort(key=lambda e: (e["kind"], e["who"], e["t0"]))
     merged = []
