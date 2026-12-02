@@ -1,5 +1,5 @@
 {
- "about": "Does the magic move (sketch/kit.js SK.magic, SK.tokens, SK.morph: one picture becoming the next, each thing travelling to its new place) make explainers easier to follow without costing Claude time? Four 30-second explainers whose beats are pictures turning into each other: a sum into its answer, a price into its parts, a chart into another chart, a list into a ranking. Arms: 'before' is main fa08553, 'magic' the magic-move worktree. Compare how many after-films use SK.magic and where, the blind grade, Claude's time and tokens, and, by eye on the side-by-side, whether a viewer can follow each thing from one picture to the next. The hand-made A/B of the same idea is config/sketch/magic-bakeoff (scripts/sketch-ab.py).",
+ "about": "Does the magic move (sketch/kit.js SK.magic, SK.tokens, SK.morph: one picture becoming the next, each thing travelling to its new place) make explainers easier to follow without costing Claude time? Four 30-second explainers whose beats are pictures turning into each other: a sum into its answer, a price into its parts, a chart into another chart, a list into a ranking. Arms: 'before' is main fa08553, 'magic' the magic-move worktree. Compare how many after-films use SK.magic and where, the blind grade, Claude's time and tokens, and, by eye on the side-by-side, whether a viewer can follow each thing from one picture to the next. The hand-made A/B of the same idea is config/sketch/magic-bakeoff (scripts/sketch-ab.py). Round 2 (2026-12-01): the kit step names the beats where one picture becomes the next and asks for SK.magic there (an item's draw for the film's own things), and every prompt is made twice per arm (id-2), so the spread between two runs of one prompt shows next to the gap between the arms; the magic arm is made again with --redo.",
  "seconds": 30,
  "prompts": [
   {
@@ -22,6 +22,30 @@
   },
   {
    "id": "ranking",
+   "look": "collage",
+   "audience": "adults: a general audience, a news explainer",
+   "prompt": "A 30-second explainer: the five most visited countries in the world in the latest year with figures. First list them in alphabetical order, then reorder the same five into their real ranking by visitors, with the number of visitors beside each. Newspaper look."
+  },
+  {
+   "id": "sum-2",
+   "look": "drawn",
+   "audience": "families: children 5-8 and their grown-ups",
+   "prompt": "A 30-second maths cartoon for kids: three apples and four apples make seven. Show three red apples and four green ones with the sum 3 + 4 under them, then the apples come together into one row of seven and the sum becomes 7, then the two groups and the whole sum 3 + 4 = 7 once more. Slow and clear, one idea at a time, every number said and shown."
+  },
+  {
+   "id": "price-2",
+   "look": "drawn",
+   "audience": "children 9-12, a school economics series",
+   "prompt": "A 30-second explainer for kids: where the money from a 10-dollar ice cream goes. The price tag splits into what the ice cream cost the shop to make (7 dollars) and what the shop keeps (3 dollars), and then the cost splits again into milk, the freezer's electricity and the seller's pay. End on the sentence price = cost + margin."
+  },
+  {
+   "id": "budget-2",
+   "look": "drawn",
+   "audience": "adults: a personal finance channel",
+   "prompt": "A 30-second explainer: a month's spending of 2,000 dollars, rent 800, food 600, travel 400, fun 200. Show it as bars, then the same four as one whole, then as a pie, and then bring the biggest slice forward: rent is 40 percent. Clean editorial look."
+  },
+  {
+   "id": "ranking-2",
    "look": "collage",
    "audience": "adults: a general audience, a news explainer",
    "prompt": "A 30-second explainer: the five most visited countries in the world in the latest year with figures. First list them in alphabetical order, then reorder the same five into their real ranking by visitors, with the number of visitors beside each. Newspaper look."

@@ -244,7 +244,14 @@ KIT_STEP = """ Every piece the kit has comes from the kit (see "Reference: the k
    pills, counters, checklists, callouts, charts, screens, phones, chats, cursors and buttons,
    icons, logos and end cards, arrows and marks, glows and particles, page transitions, one
    picture becoming the next (`SK.magic`) -- with the film's own colours and type passed in. Draw by hand only what is this film's own: its
-   people, its places, its objects."""
+   people, its places, its objects.
+   Before you write it, name each beat where the next picture is made of what is already on
+   screen -- a sum becoming its answer, a whole splitting into its parts, a list re-sorted, bars
+   becoming a pie, things joining one row -- and make each of those one `SK.magic`: a layout
+   per picture, one key per thing, so every thing travels to its new place and the eye follows
+   it. An item's `draw(c, it)` draws the film's own things in it (an apple, a coin, a person), so
+   they move the same way. Cut, or fade one picture out and the next in, only for a new place or
+   a new idea."""
 
 
 def system_prompt(look, caps=None):
