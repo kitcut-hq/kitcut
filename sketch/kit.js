@@ -167,6 +167,13 @@
                                       on crayon); pts (points around x, y; fill, stroke -- null for
                                       none -- lw, open: a line, n: 96); draw(c, it) in the item's own
                                       frame, it with every number eased (a bar's h, a count's v).
+                                      A number being introduced (a total, a price) counts up in full
+                                      view first -- SK.counter, at full strength, for as long as it
+                                      is said (1.5-3 s) -- and only then becomes a mover. A count
+                                      inside a fade-in or a quick move is lost: it looks like the
+                                      number just appeared.
+                                      Keys that are numbers ('3', '7') are drawn first, whatever
+                                      their place: name them n3, n7.
      SK.tokens(text, x, y, o) -> items   a line of words as items keyed by their text ('+#2' is the
                                       second '+'), centred on x (o.align 'left'); o: size, font, wt,
                                       col, gap. text 'cost + margin', or [['p', 'price'], '=', ...]

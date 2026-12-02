@@ -251,7 +251,11 @@ KIT_STEP = """ Every piece the kit has comes from the kit (see "Reference: the k
    per picture, one key per thing, so every thing travels to its new place and the eye follows
    it. An item's `draw(c, it)` draws the film's own things in it (an apple, a coin, a person), so
    they move the same way. Cut, or fade one picture out and the next in, only for a new place or
-   a new idea."""
+   a new idea.
+   A number the film introduces -- a total, a price, a count -- counts up in full view first:
+   `SK.counter`, at full strength, for as long as the narrator says it, and only then travels to
+   its place. Never count it inside a fade-in or a quick move, where it looks like it just
+   appeared."""
 
 
 def system_prompt(look, caps=None):
