@@ -327,6 +327,7 @@ KINDS = (
     "jump",
     "squash",
     "reframe",
+    "fast",
     "choppy",
     "edge",
     "small",
@@ -745,6 +746,55 @@ def _edges(report, frames, people, t_of, step):
     return sorted(out[:EDGE_MAX], key=lambda e: e["t0"])
 
 
+# A camera move faster than the film. Star, the directing bakeoff (2026-12-02): a push from a
+# two-shot to the star more than doubled the picture in 0.6 s, with speed lines, over a calm line
+# of a bedtime story -- "too fast for the voice over, and overall video pace", said its owner. Measured
+# over FAST_S, within one shot (probe.js `sh`) and outside a dissolve (`d`): a cut is not a move.
+FAST_S = 0.3
+FAST_ZOOM = 0.8  # log-zoom a second: the picture doubling in under 0.9 s
+FAST_PAN = 0.6  # of the view's width a second
+
+
+def _fast(report, t_of, step):
+    """Events for camera moves too fast for most films (action and a gag's snap excepted)."""
+    fs, W, H = report["frames"], report.get("w") or 1920, report.get("h") or 1080
+    n, k = len(fs), max(1, round(FAST_S / step))
+    hot = {}
+    for i in range(n - k):
+        a, b = fs[i], fs[i + k]
+        if not a.get("cam") or not b.get("cam") or a.get("sh") != b.get("sh"):
+            continue
+        if any(fs[j].get("d") for j in range(i, i + k + 1)):
+            continue
+        (sa, xa, ya), (sb, xb, yb) = a["cam"][:3], b["cam"][:3]
+        if sa <= 0 or sb <= 0:
+            continue
+        dt = b["t"] - a["t"]
+        zr = abs(math.log(sb / sa)) / dt
+        view = W / max(sa, sb)
+        pr = math.hypot((W / 2 - xa) / sa - (W / 2 - xb) / sb, (H / 2 - ya) / sa - (H / 2 - yb) / sb) / view / dt
+        if zr > FAST_ZOOM or pr > FAST_PAN:
+            for j in range(i, i + k + 1):
+                hot[j] = max(hot.get(j, 0), zr / FAST_ZOOM, pr / FAST_PAN)
+    out = []
+    for i0, i1 in _index_runs(hot):
+        a, b = fs[i0]["cam"][0], fs[i1]["cam"][0]
+        what = "a push in" if b > a * 1.1 else "a pull back" if a > b * 1.1 else "a pan"
+        out.append(
+            {
+                "t0": round(t_of[i0], 2),
+                "t1": round(t_of[i1], 2),
+                "kind": "fast",
+                "who": "the camera",
+                "text": "the camera makes %s in %.1f s from %s to %s (zoom %.2f to %.2f): fast enough "
+                "to blur, quicker than the words over it -- unless this moment is action or a gag's "
+                "snap, give the move two or three seconds, landing on its word"
+                % (what, t_of[i1] - t_of[i0], _clock2(t_of[i0]), _clock2(t_of[i1]), a, b),
+            }
+        )
+    return out
+
+
 def events(report, step=None):
     """probe.js's report -> [{t0, t1, kind, who, text}], most telling first. kind: double (the same
     character twice for a moment), cut (it is cut by the edge of the thing it is in), into (it goes
@@ -983,6 +1033,7 @@ def events(report, step=None):
     out += _apart(report, t_of, step) + _small(report, t_of, step)
     out += _small_pictures(report, t_of, step)
     out += _edges(report, frames, people, t_of, step)
+    out += _fast(report, t_of, step)
     # one event for one thing: a spin that passes through flat five times is one spin
     out.sort(key=lambda e: (e["kind"], e["who"], e["t0"]))
     merged = []

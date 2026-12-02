@@ -47,7 +47,9 @@
    frame, ['p', x0, y0, x1, y1, name] for one of the film's own pictures (SK.IMG: a cut-out, a page,
    a painted figure; not one larger than the frame) partly off it; the whole box, in thousandths,
    running past 0..1000 where it is cut. studio/motion.py turns those held for a while into "edge"
-   findings: a word sliced, a sliver of a page, a girl cut off at the knees (2026-12-02). */
+   findings: a word sliced, a sliver of a page, a girl cut off at the knees (2026-12-02).
+   sh: when the camera's shot on screen began (SK.camera's start: its last cut), so a fast move is
+   told from a cut; d: 1 inside a dissolve between two shots. */
 (function () {
   'use strict';
   const SK = window.SK;
@@ -365,6 +367,9 @@
           if (texts.length) row.x = texts;
           if (pics.length) row.p = pics;
           if (edge.length) row.e = edge;
+          const fc = F.camera;
+          if (fc && fc.start) row.sh = Math.round(fc.start(t) * 1000) / 1000;
+          if (fc && fc.cut && fc.cut(t)) row.d = 1;
           part.push([i, row]);
         }
         spent += performance.now() - p0; done += part.length;

@@ -184,6 +184,10 @@ Then make the film to it. What a beat's feeling asks for:
   as a feeling grows. One move at a time, timed to land on its word; still when a joke or a
   number has to be read. `SK.depth` puts the near and the far on layers of their own, so a move
   shows the depth.
+- **The camera keeps the film's pace.** A move lasts at least as long as the words it lands on.
+  In a calm or tender film, a push in or a pull back takes two or three seconds, never one;
+  quick moves -- fast enough for the engine's speed lines -- are for action, a chase, the snap
+  of a gag. When the idea or the brief says how the camera should move, that wins.
 - **From one shot to the next.** In the same place, the camera travels to the new shot: a push
   in or a pull back of about a second, eased, landing on its word, so the eye goes with it. Cut
   (two camera keys a moment apart) only to somewhere the camera cannot travel, or to a face for

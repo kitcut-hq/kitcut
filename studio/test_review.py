@@ -432,6 +432,44 @@ def main():
         mine,
     )
 
+    # ---- a camera move faster than the film (probe.js `cam`, `sh`, `d`): star's push at 0:21
+    def moved(z, n=60, sh=None, d=None):
+        r = film(still, n=n)
+        for i, f in enumerate(r["frames"]):
+            s = z(f["t"])
+            f["cam"] = [s, round(960 - 300 * s), round(540 - 100 * s)]  # the view on (300, 100)
+            if sh:
+                f["sh"] = sh(f["t"])
+            if d and d(f["t"]):
+                f["d"] = 1
+        return r
+
+    def ramp(t0, t1, a=1.18, b=2.6):
+        return lambda t: a * (b / a) ** min(1.0, max(0.0, (t - t0) / (t1 - t0)))
+
+    got = [e for e in motion.events(moved(ramp(2.0, 2.6))) if e["kind"] == "fast"]
+    expect(
+        "fast: a push that more than doubles the picture in 0.6 s is told, when and how much",
+        len(got) == 1 and got[0]["text"].startswith("the camera makes a push in")
+        and 1.6 <= got[0]["t0"] <= 2.1 and "1.18 to 2.6" in got[0]["text"],
+        got,
+    )
+    expect(
+        "fast: ... but not the same push over three seconds, nor a cut, nor a dissolve",
+        [e for e in motion.events(moved(ramp(1.0, 4.0))) if e["kind"] == "fast"] == []
+        and [e for e in motion.events(moved(ramp(2.0, 2.05), sh=lambda t: 0 if t < 2.05 else 2.05)) if e["kind"] == "fast"] == []
+        and [e for e in motion.events(moved(ramp(2.0, 2.6), d=lambda t: 1.8 <= t <= 2.8)) if e["kind"] == "fast"] == [],
+    )
+    fast = [{"t0": 21.3, "t1": 21.9, "kind": "fast", "who": "the camera", "text": "the camera makes a push in in 0.6 s -- unless this moment is action, give it two or three seconds"}]
+    got = review.measured([], fast)
+    expect(
+        "the gate: a fast move goes to the fix turn as a camera finding, unless the reader saw it",
+        [(f["kind"], f["must"]) for f in got] == [("camera", False)]
+        and [f["what"] for f in review.to_fix(got)] == [got[0]["what"]]
+        and review.measured([{"kind": "camera", "t0": 21.0, "t1": 21.5, "must": False}], fast) == [],
+        got,
+    )
+
     # ---- the probe, in a real browser
     d = os.path.join(HOME, "probed")
     os.makedirs(os.path.join(d, "cast"))
