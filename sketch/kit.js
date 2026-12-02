@@ -795,8 +795,8 @@
     return {
       ...cam,
       at: (t) => {
-        const [x, y, z] = cam.at(t), w = TAU / P;
-        return [x + A * Math.sin(t * w + ph) / z, y + A * .6 * Math.sin(t * w * .77 + ph * 2) / z, z * (1 + Z * (.5 - .5 * Math.cos(t * w * .5 + ph)))];
+        const [x, y, z, r = 0] = cam.at(t), w = TAU / P;
+        return [x + A * Math.sin(t * w + ph) / z, y + A * .6 * Math.sin(t * w * .77 + ph * 2) / z, z * (1 + Z * (.5 - .5 * Math.cos(t * w * .5 + ph))), r];
       },
     };
   };

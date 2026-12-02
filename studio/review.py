@@ -87,7 +87,7 @@ MAX_STRIPS = 12  # ... and all the studio renders: its own moments first come fi
 SHEET_W = 1568  # what a sheet is sent at: the model sees no more of a wider one
 # which of the machine's moments get a close-up, most telling first (a wash shows on the sheets;
 # a pop is usually a thing meant: a character coming out from behind something)
-STRIP_KINDS = ("double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe")
+STRIP_KINDS = ("double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "edge", "fast")
 
 
 def system():
@@ -535,6 +535,15 @@ def fix_s(todo):
 # machine's note and its close-up in front of it. So an `apart` the machine measured for MEASURED_S
 # or more that the reader did not report goes to the fix turn as it is, said as a measurement.
 MEASURED_S, MAX_MEASURED = 3.0, 2
+# ... and what the frame's edge cuts (motion.py `edge`: words sliced, a figure cut at the knees, a
+# sliver of a page), held EDGE_MEASURED_S or more. The reader's own `cutoff` stays soft -- told to
+# fix a composition it judged, a fix turn moved a crown off a name plate -- but these are measured,
+# each with its one local fix, and an owner named them first (umbrella, 2026-12-02). They go to the
+# fix turn after the musts, as the EASY kinds do. Where the reader saw the same thing and called it a
+# cutoff, its own words go, marked measured, rather than the machine's beside them (umbrella's house
+# sliver, 2026-12-02: seen by both, fixed by neither).
+EDGE_MEASURED_S, MAX_EDGES = motion.EDGE_S, 3
+MAX_FAST = 2  # camera moves measured faster than the film (motion.py `fast`), told as `camera`
 
 
 def measured(findings, events):
@@ -561,17 +570,63 @@ def measured(findings, events):
                 "measured": True,
             }
         )
-    return out[:MAX_MEASURED]
+    out = out[:MAX_MEASURED]
+    edges = []
+    for e in events or ():
+        # an event's span runs first frame to last: a run of EDGE_S reads a probe step shorter
+        if e.get("kind") != "edge" or e["t1"] - e["t0"] < EDGE_MEASURED_S - 0.15:
+            continue
+        seen = [f for f in findings if f["kind"] == "cutoff" and f["t0"] <= e["t1"] and f["t1"] >= e["t0"]]
+        for f in seen:
+            f["measured"] = True  # the reader saw it too: its words, taken as measured
+        if not seen:
+            edges.append(e)
+    # a camera move faster than the film (motion.py `fast`), unless the reader already called that
+    # moment a camera finding: a `camera` could-be-better, which the fix turn takes as an EASY kind
+    for e in [e for e in events or () if e.get("kind") == "fast"][:MAX_FAST]:
+        if any(f["kind"] == "camera" and f["t0"] <= e["t1"] + 0.5 and f["t1"] >= e["t0"] - 0.5 for f in findings):
+            continue
+        what, _, fix_ = e["text"].partition(" -- ")
+        out.append(
+            {
+                "t0": round(e["t0"], 1),
+                "t1": round(e["t1"], 1),
+                "kind": "camera",
+                "what": "Measured in the drawing code: " + what + ".",
+                "fix": fix_[:1].upper() + fix_[1:] + ".",
+                "must": False,
+                "measured": True,
+            }
+        )
+    for e in sorted(edges, key=lambda e: e["t0"] - e["t1"])[:MAX_EDGES]:
+        what, _, fix_ = e["text"].partition(": ")
+        out.append(
+            {
+                "t0": round(e["t0"], 1),
+                "t1": round(e["t1"], 1),
+                "kind": "cutoff",
+                "what": "Measured in the drawing code: " + what + ".",
+                "fix": fix_[:1].upper() + fix_[1:] + "." if fix_ else "Frame it whole, or cut it boldly.",
+                "must": False,
+                "measured": True,
+            }
+        )
+    return out
 
 
 def to_fix(findings):
     """What the fix turn is given, in the film's order: what must be fixed (MAX_MUST at most),
-    then the small things of an EASY kind that could be better (MAX_EASY at most)."""
+    then the small things of an EASY kind that could be better (MAX_EASY at most), then what the
+    frame's edge was measured to cut (MAX_EDGES at most)."""
     musts = sorted([f for f in findings if f["must"]], key=lambda f: f["t0"])[:MAX_MUST]
     easy = sorted(
         [f for f in findings if not f["must"] and f["kind"] in EASY], key=lambda f: f["t0"]
     )[:MAX_EASY]
-    return musts + easy
+    edges = sorted(
+        [f for f in findings if not f["must"] and f["kind"] == "cutoff" and f.get("measured")],
+        key=lambda f: f["t0"],
+    )[:MAX_EDGES]
+    return musts + easy + edges
 
 
 async def fix(film, emit, meter, tools, auth, musts, ask):

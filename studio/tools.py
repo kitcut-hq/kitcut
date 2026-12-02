@@ -82,6 +82,8 @@ EVENTS_TOLD, EVENTS_MAX = (
         "wash",
         "jump",
         "squash",
+        "fast",
+        "edge",
         "small",
     ),
     12,

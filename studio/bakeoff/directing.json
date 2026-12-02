@@ -1,0 +1,14 @@
+{
+ "about": "Does the directing section (shot list, beat-to-shot table, three sizes, light that changes; SK.camera roll, SK.depth) give films a director's touch? Two recent films were one framing throughout. Arms: before = main 991fe2f, directing = branch directing a8964bb. Compare by eye: shot sizes per film, a close-up on the key line, camera moves with a reason, light changing at the turn; and that the explainer is no worse.",
+ "seconds": 30,
+ "prompts": [
+  {"id": "star", "look": "drawn", "audience": "families: children 4-10 and their grown-ups",
+   "prompt": "A 30-second story for families. Two brothers finish decorating the Christmas tree. Only the star is left, and the little one cannot reach the top. The big brother lifts him onto his shoulders, and the star goes on a little crooked. Then the tree lights come on."},
+  {"id": "keeper", "look": "painted", "audience": "grown-ups",
+   "prompt": "A 30-second short story for grown-ups. An old lighthouse keeper on his last night before the light becomes automatic. He climbs the stairs one more time, lights the lamp, and watches a fishing boat find its way home. In the morning he locks the door and leaves the key under the mat."},
+  {"id": "vaccine", "look": "drawn", "audience": "teenagers and adults",
+   "prompt": "How a vaccine teaches your body to fight a virus, explained in 30 seconds."},
+  {"id": "umbrella", "look": "collage", "audience": "grown-ups",
+   "prompt": "A 30-second film about a lost umbrella crossing a rainy city on its own: blown off a bus stop, through a market, onto a tram, and back into the hand of the girl who lost it. A wry narrator."}
+ ]
+}

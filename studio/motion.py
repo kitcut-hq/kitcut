@@ -327,7 +327,9 @@ KINDS = (
     "jump",
     "squash",
     "reframe",
+    "fast",
     "choppy",
+    "edge",
     "small",
     "pop",
 )
@@ -638,6 +640,163 @@ def _small_pictures(report, t_of, step):
     return out[:PIC_MAX]
 
 
+# What the frame's edge cuts, held long enough to be a choice and not a thing passing (probe.js `e`,
+# and the cast's own boxes). Umbrella, the directing bakeoff (2026-12-02): a girl cut just below the
+# knees, "MARKET DAY" short of its first letters, a strip of a page and a sliver of a tram at the
+# edges -- "objects were cut, not considering the rules of cutting the frames", said its owner. Each
+# is measured, not judged: words are never cut; a thing is whole in frame, or cut boldly (between
+# EDGE_SLIVER and EDGE_NICK of it showing), never a sliver nor a nick; a standing figure is never
+# cut through the legs nor at the neck while its body is in.
+EDGE_S = 1.2  # cut this long: held, not passing through the edge in a move
+EDGE_SLIVER, EDGE_NICK = 0.15, 0.85  # of a thing's own area on the frame
+EDGE_BACKDROP = 0.45  # of the frame: a picture this big is a backdrop or a page to move across
+EDGE_TINY = 0.003  # ... and this small, a raindrop
+EDGE_TALL = 1.5  # a picture this many times taller than wide is a standing figure
+EDGE_LEGS = (0.55, 0.97)  # of a figure's height on the frame when the bottom edge cuts it: its legs
+EDGE_MAX = 6
+
+
+def _side(x0, y0, x1, y1):
+    """Which edge of the frame cuts the box (thousandths) most."""
+    over = {"left": -x0, "right": x1 - 1000, "top": -y0, "bottom": y1 - 1000}
+    return max(over, key=over.get)
+
+
+def _edge_state(x0, y0, x1, y1, figure):
+    """How the frame's edge cuts a thing (thousandths, its whole box): None (whole, or cut boldly),
+    or legs / neck / sliver / nick."""
+    w, h = max(1e-9, x1 - x0), max(1e-9, y1 - y0)
+    vw = max(0.0, min(1000, x1) - max(0, x0))
+    vh = max(0.0, min(1000, y1) - max(0, y0))
+    share = vw * vh / (w * h)
+    if share <= 0 or share >= 0.995:
+        return None
+    if figure and x0 >= -5 and x1 <= 1005:
+        if y1 > 1000 and y0 >= -5 and EDGE_LEGS[0] <= vh / h <= EDGE_LEGS[1]:
+            return "legs"
+        if y0 < -5 and y1 <= 1000 and vh / h >= 0.6:
+            return "neck"
+    if share < EDGE_SLIVER:
+        return "sliver"
+    if share >= EDGE_NICK and not figure:
+        return "nick"
+    return None
+
+
+def _edges(report, frames, people, t_of, step):
+    """Events for words and things the frame's edge cuts, held for EDGE_S or more."""
+    W, H = report.get("w") or 1920, report.get("h") or 1080
+    at = {}  # (who, state) -> {frame index: (box, what)}
+    for i, f in enumerate(report["frames"]):
+        for tag, x0, y0, x1, y1, name in f.get("e") or ():
+            if tag == "w":
+                at.setdefault((name, "words"), {})[i] = ((x0, y0, x1, y1), "words")
+                continue
+            a = (x1 - x0) * (y1 - y0) / 1e6
+            if a >= EDGE_BACKDROP or a < EDGE_TINY:
+                continue
+            tall = (y1 - y0) * H >= EDGE_TALL * (x1 - x0) * W
+            st = _edge_state(x0, y0, x1, y1, tall)
+            if st:
+                at.setdefault((name, st), {})[i] = ((x0, y0, x1, y1), "picture")
+    for i, (_, _, ss) in enumerate(frames):
+        whole = {}
+        for sc in ss:
+            if sc["ov"] or sc["parent"] or sc["key"] not in people:
+                continue
+            b = [v * 1000 for v in sc["box"]]
+            m = whole.get(sc["member"])
+            whole[sc["member"]] = b if not m else [min(m[0], b[0]), min(m[1], b[1]), max(m[2], b[2]), max(m[3], b[3])]
+        for who, b in whole.items():
+            if (b[2] - b[0]) * (b[3] - b[1]) / 1e6 >= EDGE_BACKDROP * 2:
+                continue
+            st = _edge_state(*b, True)
+            if st and st != "nick":
+                at.setdefault((who, st), {})[i] = (tuple(b), "figure")
+    say = {
+        "words": "the words %r are cut by the %s edge of the frame from %s to %s: words are never "
+        "cut -- move the camera or the words so they are whole on screen, with room round them",
+        "legs": "%s is cut through the legs by the %s edge of the frame from %s to %s (at a knee or "
+        "an ankle, which looks like an amputation): show the feet with ground under them, or frame "
+        "higher -- at the hips, or the chest for a close-up",
+        "neck": "%s has the head cut off by the %s edge of the frame from %s to %s while the body is "
+        "in: give the head a little air above it, or go in close",
+        "sliver": "only a sliver of %s shows at the %s edge of the frame from %s to %s: take it out "
+        "of the shot or bring enough of it in to read as itself",
+        "nick": "%s is cut by the %s edge of the frame by a little from %s to %s: bring it whole into "
+        "the frame with room round it, or crop it boldly, on purpose",
+    }
+    out = []
+    for (who, st), fr in at.items():
+        for i0, i1 in _index_runs(fr):
+            if (i1 - i0 + 1) * step < EDGE_S:
+                continue
+            box, what = fr[(i0 + i1) // 2]
+            name = who if what != "picture" else "the picture %s" % who
+            out.append(
+                {
+                    "t0": round(t_of[i0], 2),
+                    "t1": round(t_of[i1], 2),
+                    "kind": "edge",
+                    "who": who,
+                    "text": say[st] % (name, _side(*box), _clock2(t_of[i0]), _clock2(t_of[i1])),
+                }
+            )
+    out.sort(key=lambda e: (e["t0"] - e["t1"], e["t0"]))  # the longest held first
+    return sorted(out[:EDGE_MAX], key=lambda e: e["t0"])
+
+
+# A camera move faster than the film. Star, the directing bakeoff (2026-12-02): a push from a
+# two-shot to the star more than doubled the picture in 0.6 s, with speed lines, over a calm line
+# of a bedtime story -- "too fast for the voice over, and overall video pace", said its owner. Measured
+# over FAST_S, within one shot (probe.js `sh`) and outside a dissolve (`d`): a cut is not a move.
+FAST_S = 0.3
+FAST_ZOOM = 0.8  # log-zoom a second: the picture doubling in under 0.9 s
+FAST_PAN = 0.6  # of the view's width a second
+
+
+def _fast(report, frames, t_of, step):
+    """Events for camera moves too fast for most films (action and a gag's snap excepted). A step
+    _cam_cuts calls a cut is not a move either (a film made before probe.js recorded its shots)."""
+    fs, W, H = report["frames"], report.get("w") or 1920, report.get("h") or 1080
+    known = any("sh" in f for f in fs)  # the shots are recorded: a leap within one is a move
+    n, k, cuts = len(fs), max(1, round(FAST_S / step)), set() if known else _cam_cuts(frames, W)
+    hot = {}
+    for i in range(n - k):
+        a, b = fs[i], fs[i + k]
+        if not a.get("cam") or not b.get("cam") or a.get("sh") != b.get("sh"):
+            continue
+        if any(fs[j].get("d") for j in range(i, i + k + 1)) or any(j in cuts for j in range(i + 1, i + k + 1)):
+            continue
+        (sa, xa, ya), (sb, xb, yb) = a["cam"][:3], b["cam"][:3]
+        if sa <= 0 or sb <= 0:
+            continue
+        dt = b["t"] - a["t"]
+        zr = abs(math.log(sb / sa)) / dt
+        view = W / max(sa, sb)
+        pr = math.hypot((W / 2 - xa) / sa - (W / 2 - xb) / sb, (H / 2 - ya) / sa - (H / 2 - yb) / sb) / view / dt
+        if zr > FAST_ZOOM or pr > FAST_PAN:
+            for j in range(i, i + k + 1):
+                hot[j] = max(hot.get(j, 0), zr / FAST_ZOOM, pr / FAST_PAN)
+    out = []
+    for i0, i1 in _index_runs(hot):
+        a, b = fs[i0]["cam"][0], fs[i1]["cam"][0]
+        what = "a push in" if b > a * 1.1 else "a pull back" if a > b * 1.1 else "a pan"
+        out.append(
+            {
+                "t0": round(t_of[i0], 2),
+                "t1": round(t_of[i1], 2),
+                "kind": "fast",
+                "who": "the camera",
+                "text": "the camera makes %s in %.1f s from %s to %s (zoom %.2f to %.2f): fast enough "
+                "to blur, quicker than the words over it -- unless this moment is action or a gag's "
+                "snap, give the move two or three seconds, landing on its word"
+                % (what, t_of[i1] - t_of[i0], _clock2(t_of[i0]), _clock2(t_of[i1]), a, b),
+            }
+        )
+    return out
+
+
 def events(report, step=None):
     """probe.js's report -> [{t0, t1, kind, who, text}], most telling first. kind: double (the same
     character twice for a moment), cut (it is cut by the edge of the thing it is in), into (it goes
@@ -875,6 +1034,8 @@ def events(report, step=None):
     _camera(frames, on, people, t_of, W, report.get("h") or round(W * 9 / 16), add)
     out += _apart(report, t_of, step) + _small(report, t_of, step)
     out += _small_pictures(report, t_of, step)
+    out += _edges(report, frames, people, t_of, step)
+    out += _fast(report, frames, t_of, step)
     # one event for one thing: a spin that passes through flat five times is one spin
     out.sort(key=lambda e: (e["kind"], e["who"], e["t0"]))
     merged = []

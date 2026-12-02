@@ -30,7 +30,10 @@ editorial line art -- on a ground you choose.
    over a minute -- (always 0, and one just before the end), Read `outputs/review/sheet.png`,
    and call `motion` once and Read `outputs/review/motion.png`. Look first at the sheet as a
    whole, against film.js's `// For:` line: would that audience take this film seriously, and
-   does it look professionally made for them? If not, fix that before anything else. Then look
+   does it look professionally made for them? If not, fix that before anything else. Then hold it against your shot list:
+   three shot sizes or more, the line that matters in close-up, the light changing when the
+   story turns -- frames all from one distance are a film nobody directed. And at every edge:
+   a person cut at a knee, a neck or an ankle, a word or a thing sliced by the frame, is a shot to fix. Then look
    hard at the details: blank or near-empty frame 0, a frame that looks unfinished, the edge of
    a backdrop, things cut off by the frame edge, overlaps, text collisions, text or lines that
    do not read on the ground, elements hidden behind later-drawn ones, faces that read wrong,

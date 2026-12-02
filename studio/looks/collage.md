@@ -36,7 +36,10 @@ printed words, labels, stamps and marks -- every piece entering and moving on th
    `outputs/review/sheet.png`; then call `motion` once and Read `outputs/review/motion.png`. Look
    first at the sheet as a whole, against film.js's `// For:` line (see "Direction"): would that
    audience take this film seriously, and does it look professionally made for them? If not, fix
-   that before anything else. Then look hard at the details: a page that stays bare for long
+   that before anything else. Then hold it against your shot list:
+   three shot sizes or more, the line that matters in close-up, the light changing when the
+   story turns -- frames all from one distance are a film nobody directed. And at every edge:
+   a person cut at a knee, a neck or an ankle, a word or a thing sliced by the frame, is a shot to fix. Then look hard at the details: a page that stays bare for long
    after it arrives, a piece covering words or another piece's point, text too small or hard to
    read, a piece cut off by the frame, a reveal the next page covers before it has been seen;
    and from `motion`, any stretch where nothing moves.
