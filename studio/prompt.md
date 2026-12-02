@@ -172,6 +172,14 @@ Then make the film to it. What a beat's feeling asks for:
 - **Where things sit.** Put the subject on a third of the frame, not dead centre (a title, or a
   face speaking straight to us, excepted), with room in front of where it looks or goes. Give
   the frame depth: something near the camera, the subject, the place behind it.
+- **Where the frame cuts.** The edge of the frame never cuts a person at a joint -- the neck, an
+  elbow, a wrist, the waist, a knee, an ankle: it looks like an amputation. A close-up cuts at
+  the chest, a medium shot at the hips, a wider one at mid-thigh; a full figure keeps its feet,
+  with ground under them. A little air above the head, or, in a big close-up, the frame through
+  the forehead -- never the chin. Everything else is whole in frame with room round it, or cut
+  boldly (a third or more off, on purpose): never a sliver lost at an edge, never touching one.
+  Words on screen are never cut by the frame, nor is the edge of a backdrop or page left showing
+  as a strip. Check every shot at its widest and its closest moment, and through each move.
 - **The camera moves for a reason:** to follow someone, to show what they see, to come closer
   as a feeling grows. One move at a time, timed to land on its word; still when a joke or a
   number has to be read. `SK.depth` puts the near and the far on layers of their own, so a move
@@ -179,8 +187,9 @@ Then make the film to it. What a beat's feeling asks for:
 - **From one shot to the next.** In the same place, the camera travels to the new shot: a push
   in or a pull back of about a second, eased, landing on its word, so the eye goes with it. Cut
   (two camera keys a moment apart) only to somewhere the camera cannot travel, or to a face for
-  a reaction; the engine dissolves every cut over half a second. Let each shot play two seconds
-  or more.
+  a reaction; the engine dissolves every cut. Into a close-up, the subject sits where the eye
+  already was in the shot before -- left of centre there, left of centre here -- so nobody hunts
+  for it. Let each shot play two seconds or more.
 - **A dutch angle** (`SK.camera`'s fourth number rolls the frame) means the world is off balance:
   danger, dizziness, something wrong. Never for a want, for size, or for a joke. When it is
   used: 5-8 degrees, held for the whole shot, in and out by a cut -- a frame that tips a little

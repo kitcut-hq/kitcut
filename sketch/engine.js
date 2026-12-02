@@ -589,8 +589,10 @@
    * zoom interpolates in log space so pushes and pulls feel even. roll (degrees, + clockwise,
    * 0 when left out) tilts the frame: 5-8 degrees for a dutch angle -- unease, a world off
    * balance, never just a want -- held for its whole shot (less than 5 reads as a crooked camera).
-   * A cut is two keys less than .1 s apart: the engine dissolves the one shot into the other over
-   * o.dissolve seconds (.5) centred on it, so a cut never blinks; o.dissolve 0 keeps it hard.
+   * A cut is two keys less than .1 s apart: the engine dissolves the one shot into the other,
+   * centred on it, over o.dissolve seconds (.6) and longer the more the size changes (to 1 s), each
+   * shot travelling a little towards the other as they cross, so a cut never blinks: it reads as
+   * one push in or pull back. o.dissolve 0 keeps cuts hard.
    * shakes: [{t, w, amp, from?}] gaussian bumps (a stamp, a launch).
    */
   SK.camera = function (keys, shakes = [], o = {}) {
@@ -609,14 +611,19 @@
       return keys[keys.length - 1][1].slice();
     };
     const shake = (t) => shakes.reduce((s, k) => s + (k.from !== undefined && t < k.from ? 0 : Math.exp(-Math.pow((t - k.t) / k.w, 2)) * k.amp), 0);
-    const D = o.dissolve ?? .5, cuts = [];
-    for (let i = 1; i < keys.length; i++) if (keys[i][0] - keys[i - 1][0] < .1) cuts.push([keys[i - 1][0], keys[i][0]]);
+    // a dissolve is longer the more the size changes: .6 s between two shots of one size, up to 1 s
+    // from a wide to a close-up
+    const D = o.dissolve ?? .6, cuts = [];
+    for (let i = 1; i < keys.length; i++) {
+      if (keys[i][0] - keys[i - 1][0] >= .1) continue;
+      const za = keys[i - 1][1][2], zb = keys[i][1][2];
+      cuts.push([keys[i - 1][0], keys[i][0], D > 0 ? D + .3 * Math.min(1.3, Math.abs(Math.log2(zb / za))) : 0]);
+    }
     // inside a dissolve: the outgoing shot is seen as at ta, the incoming as at tb, k of the way over
     const cut = (t) => {
-      if (!(D > 0)) return null;
-      for (const [t0, t1] of cuts) {
-        const a = t0 - D / 2, b = t1 + D / 2;
-        if (t > a && t < b) return { ta: Math.min(t, t0), tb: Math.max(t, t1), k: E.inOut((t - a) / (b - a)) };
+      for (const [t0, t1, d] of cuts) {
+        const a = t0 - d / 2, b = t1 + d / 2;
+        if (d > 0 && t > a && t < b) return { ta: Math.min(t, t0), tb: Math.max(t, t1), k: E.inOut((t - a) / (b - a)) };
       }
       return null;
     };
@@ -639,9 +646,9 @@
     const F = SK._film, v = SK.view;
     const world = (x0, y0, x1, y1) => x1 > v.x0 && x0 < v.x1 && y1 > v.y0 && y0 < v.y1;
     if (!F || !v || d === 1) return fn(world);
-    const tc = SHOT_T ?? SK.T; // the camera's time for the shot being drawn (a dissolve draws two)
+    const tc = SHOT ? SHOT.tc : SK.T; // the shot being drawn (a dissolve draws two)
     if (at === undefined) { const sc = SK.scenes.length ? sceneAt(tc) : null; at = Math.max(sc ? sc.start : 0, F.camera.start ? F.camera.start(tc) : 0); }
-    const [cx, cy, z] = F.camera.at(tc), [sx, sy, sz] = F.camera.at(at), k = Math.pow(z / sz, d - 1);
+    const [cx, cy, z] = SHOT ? SHOT.pose : F.camera.at(tc), [sx, sy, sz] = F.camera.at(at), k = Math.pow(z / sz, d - 1);
     // a point p of the layer is drawn at world c + k (p - P), with P = s + d (c - s): at `at` it is
     // p itself, and from there the layer pans d times as far and zooms (z/sz)^d times as much
     const px = sx + d * (cx - sx), py = sy + d * (cy - sy);
@@ -814,7 +821,9 @@
     } else s.def.draw(t, t - s.start, vis);
   }
   SK.init = function (canvas) { canvas.width = W; canvas.height = H; ctx = canvas.getContext('2d'); };
-  let SHOT_T = null, MIX = null; // the camera time of the shot being drawn; a dissolve's spare frame
+  let SHOT = null, MIX = null; // the shot being drawn ({tc: its camera time, pose}); a dissolve's spare frame
+  // a pose u of the way from a to b (zoom in log space), for a shot travelling into a dissolve
+  const towards = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), Math.exp(lerp(Math.log(a[2]), Math.log(b[2]), u)), lerp(a[3] || 0, b[3] || 0, u)];
 
   SK.render = function (t) {
     const F = SK._film;
@@ -824,10 +833,10 @@
     const sh = F.camera.shake(t), hh = F.handheld === false ? 0 : SK.style.handheld;
     const hx = hh * (Math.sin(t * .7) * 4 + Math.sin(t * 1.9) * 2) + (rnd(SK.BOIL * 5 + 1) - .5) * sh * 2;
     const hy = hh * (Math.cos(t * .6) * 3 + Math.sin(t * 2.3) * 1.5) + (rnd(SK.BOIL * 5 + 2) - .5) * sh * 2;
-    // the world at t, as the camera saw it at its own time tc (t itself, except in a dissolve)
-    const shot = (tc) => {
+    // the world at t through the camera at pose (its own at tc: t itself, except in a dissolve)
+    const shot = (tc, pose = F.camera.at(tc)) => {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
-      const [cx, cy, z, roll = 0] = F.camera.at(tc);
+      const [cx, cy, z, roll = 0] = pose;
       const rot = hh * Math.sin(t * .45) * .0025 + roll * Math.PI / 180;
       // paper: screen space so a wide shot never balloons its grain, but it slides with the camera
       const ox = ((-(cx * z) + hx) % 1024 + 1024) % 1024, oy = ((-(cy * z) + hy) % 1024 + 1024) % 1024;
@@ -849,21 +858,29 @@
         for (let gy = Math.floor(view.y0 / st) * st; gy < view.y1; gy += st) { ctx.moveTo(view.x0, gy); ctx.lineTo(view.x1, gy); }
         ctx.stroke(); ctx.restore();
       }
-      SHOT_T = tc;
-      try { F.draw(t, vis); } finally { SHOT_T = null; }
+      SHOT = { tc, pose };
+      try { F.draw(t, vis); } finally { SHOT = null; }
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
     };
     // a cut dissolves: the outgoing shot is drawn and kept, the incoming drawn, the kept one laid
-    // over it fading out. The motion probe sees one shot, whichever holds most of the frame.
+    // over it fading out. As they cross, the outgoing travels a third of the way towards the
+    // incoming and the incoming arrives from a third of the way back, so the eye follows one move
+    // -- unless the two are far apart (another place), where that would be a smear. The motion
+    // probe sees one shot, whichever holds most of the frame.
     const c = F.camera.cut ? F.camera.cut(t) : null;
     if (!c) shot(t);
-    else if (SK.PROBING) shot(c.k < .5 ? c.ta : c.tb);
     else {
-      shot(c.ta);
-      if (!MIX) { MIX = document.createElement('canvas'); MIX.width = W; MIX.height = H; }
-      const m = MIX.getContext('2d'); m.globalCompositeOperation = 'copy'; m.drawImage(ctx.canvas, 0, 0);
-      shot(c.tb);
-      ctx.globalAlpha = 1 - c.k; ctx.drawImage(MIX, 0, 0); ctx.globalAlpha = 1;
+      const A = F.camera.at(c.ta), B = F.camera.at(c.tb);
+      const near = Math.hypot(A[0] - B[0], A[1] - B[1]) * Math.min(A[2], B[2]) < W * .75, f = near ? .35 : 0;
+      const pa = towards(A, B, f * c.k), pb = towards(B, A, f * (1 - c.k));
+      if (SK.PROBING) shot(c.k < .5 ? c.ta : c.tb, c.k < .5 ? pa : pb);
+      else {
+        shot(c.ta, pa);
+        if (!MIX) { MIX = document.createElement('canvas'); MIX.width = W; MIX.height = H; }
+        const m = MIX.getContext('2d'); m.globalCompositeOperation = 'copy'; m.drawImage(ctx.canvas, 0, 0);
+        shot(c.tb, pb);
+        ctx.globalAlpha = 1 - c.k; ctx.drawImage(MIX, 0, 0); ctx.globalAlpha = 1;
+      }
     }
     if (F.speedLines !== false) speedLines(F.camera, t);
     if (F.overlay) F.overlay(t);

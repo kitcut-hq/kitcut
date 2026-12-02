@@ -37,7 +37,8 @@ and hand-drawn marks on top.
    seriously, and does it look professionally made for them? If not, fix that before anything
    else. Then hold it against your shot list:
    three shot sizes or more, the line that matters in close-up, the light changing when the
-   story turns -- frames all from one distance are a film nobody directed. Then look hard at the details: a painting's edge showing inside the frame, words that
+   story turns -- frames all from one distance are a film nobody directed. And at every edge:
+   a person cut at a knee, a neck or an ankle, a word or a thing sliced by the frame, is a shot to fix. Then look hard at the details: a painting's edge showing inside the frame, words that
    are hard to read over the picture, a crossfade landing on the wrong word, text that does not
    match the narration; and from `motion`, any stretch where nothing moves and any change of
    painting where nothing carries over.
@@ -104,7 +105,14 @@ Each painting comes back 1920x1280 (a little taller than the 1920x1080 frame: ro
   painting carries something over -- the same character, a push-in that continues, a match on
   a shape or a colour.
 - Move slowly: a push-in of about 10% over a shot, or a pan of a few hundred units. Crossfade to
-  the next painting over 0.4-0.8 s (`alpha` on `SK.image`), starting on a spoken word.
+  the next painting (`alpha` on `SK.image`) starting on a spoken word: 0.6-0.8 s between two
+  paintings of one size, 1.2-1.5 s when the size changes (wide to close, close to wide).
+- Into a close-up, never a jump: the painting before pushes in towards that subject over its
+  last second, the close-up starts a little wider than it ends and keeps pushing in through the
+  crossfade, so the two moves read as one; and the close-up's subject sits where the eye
+  already was -- his head left of centre on the stairs, his face left of centre in the close-up,
+  not across the frame for the eye to hunt. Go a size at a time where the film has room (wide,
+  medium, close); wide straight to a hand or a key needs the longest crossfade and that match.
 - Words on screen: `SK.txt` on a banner (`SK.card` behind it) or with a thick `stroke`, so they
   read over a busy picture. Marks can be drawn over a painting: an arrow, a circle, sparkles,
   hearts (`SK.ink`, `S.*`, `SK.sparkle`, `SK.heart`).
