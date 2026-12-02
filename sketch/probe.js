@@ -297,7 +297,7 @@
     F.draw = function (...a) { const m = NAT.getTransform.call(main); cam = [r3(Math.hypot(m.a, m.b)), Math.round(m.e), Math.round(m.f)]; inFilm = true; try { return draw.apply(this, a); } finally { inFilm = false; } };
     if (overlay) F.overlay = function (...a) { inOverlay = true; inFilm = true; try { return overlay.apply(this, a); } finally { inOverlay = false; inFilm = false; } };
     wrapCast(); // whatever the film added to the cast itself
-    install(); on = true;
+    install(); on = true; SK.PROBING = true; // a dissolve draws one shot, not two
     try {
       const one = (t) => {
         frame = []; cam = null; stack.length = 0; veiled = 0; figs.length = 0; split = []; texts = []; pics = [];
@@ -338,10 +338,10 @@
       out.frame_ms = done ? r3(spent / done) : 0;
       out.frames = [...got.keys()].sort((a, b) => a - b).map((i) => got.get(i));
     } finally {
-      on = false; remove(); F.draw = draw; if (overlay) F.overlay = overlay; frame = null; split = null; texts = null; pics = null; figs.length = 0;
+      on = false; SK.PROBING = false; remove(); F.draw = draw; if (overlay) F.overlay = overlay; frame = null; split = null; texts = null; pics = null; figs.length = 0;
     }
     out.ms = Math.round(performance.now() - t0);
     return out;
   }
-  SK.REPORT = function () { try { return { probe: run() }; } catch (e) { on = false; try { remove(); } catch (e2) { /* nothing */ } return { probe: { error: String(e && e.stack || e) } }; } };
+  SK.REPORT = function () { try { return { probe: run() }; } catch (e) { on = false; SK.PROBING = false; try { remove(); } catch (e2) { /* nothing */ } return { probe: { error: String(e && e.stack || e) } }; } };
 })();

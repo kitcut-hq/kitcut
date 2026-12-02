@@ -162,7 +162,7 @@ Then make the film to it. What a beat's feeling asks for:
 | Small, alone, lost | high and wide, empty space round them | a slow pull back | cool and dim |
 | A reveal | close on a detail first | one move out or across, landing on the word | comes up as it is shown |
 | A gag | wide enough to see the whole joke | still: the camera never moves during a gag; cut to a face for the reaction | as it was |
-| Tension rising | tighter shot after shot, the subject off centre | a slow creep in; a few degrees of roll | one hard source, deep shadows |
+| Tension rising | tighter shot after shot, the subject off centre | a slow creep in; at its height, a dutch angle | one hard source, deep shadows |
 | A fact, a number, a step | medium, straight on | still, or a slow drift | even |
 | The end, the payoff | the warmest shot of the film, often the widest | settle, and hold | the warmest |
 
@@ -174,8 +174,17 @@ Then make the film to it. What a beat's feeling asks for:
   the frame depth: something near the camera, the subject, the place behind it.
 - **The camera moves for a reason:** to follow someone, to show what they see, to come closer
   as a feeling grows. One move at a time, timed to land on its word; still when a joke or a
-  number has to be read. In code, `SK.camera`'s fourth number rolls the frame (a dutch angle),
-  and `SK.depth` puts the near and the far on layers of their own, so a move shows the depth.
+  number has to be read. `SK.depth` puts the near and the far on layers of their own, so a move
+  shows the depth.
+- **From one shot to the next.** In the same place, the camera travels to the new shot: a push
+  in or a pull back of about a second, eased, landing on its word, so the eye goes with it. Cut
+  (two camera keys a moment apart) only to somewhere the camera cannot travel, or to a face for
+  a reaction; the engine dissolves every cut over half a second. Let each shot play two seconds
+  or more.
+- **A dutch angle** (`SK.camera`'s fourth number rolls the frame) means the world is off balance:
+  danger, dizziness, something wrong. Never for a want, for size, or for a joke. When it is
+  used: 5-8 degrees, held for the whole shot, in and out by a cut -- a frame that tips a little
+  and rights itself looks like a crooked camera, not a choice.
 - **Light tells the mood**, and comes from something in the picture: a lamp switched on, the
   sun lower as things go wrong, a window going dark. Let it change at least once when the story
   turns.

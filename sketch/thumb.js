@@ -301,11 +301,11 @@
     F.camera = {
       ...F.camera,
       at(t) {
-        const [x, y, z] = at0(t), o = cur();
-        if (!o || !o.camera) return [x, y, z];
+        const [x, y, z, r = 0] = at0(t), o = cur();
+        if (!o || !o.camera) return [x, y, z, r];
         const zz = z * (o.camera.zoom || 1), cx = o.camera.cx ?? SK.W / 2, cy = o.camera.cy ?? SK.H / 2;
         const k = 1 - 1 / (o.camera.zoom || 1); // a push keeps the point it pushes toward in place
-        return [x + (cx - SK.W / 2) / z * k - (o.camera.shift || 0) / zz, y + (cy - SK.H / 2) / z * k, zz];
+        return [x + (cx - SK.W / 2) / z * k - (o.camera.shift || 0) / zz, y + (cy - SK.H / 2) / z * k, zz, r];
       },
     };
     const draw0 = F.draw;
