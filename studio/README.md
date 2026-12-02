@@ -857,7 +857,7 @@ ROUND makes all of it into the film's next VERSION -- the same film, page and li
 - **What it cannot do yet:** change a film made in scenes.
 - **Limits.** A round takes one of its maker's films-at-once places and holds its reserve of the
   day's budget (`rounds.mine`, `rounds.reserve`), but is not one of the day's films. A film may
-  have `STUDIO_ROUNDS_PER_DAY` (5) rounds in a day, a round up to 20 notes. A YouTube send and a
+  have `STUDIO_ROUNDS_PER_DAY` (100: in effect no limit; it was 5 until 2026-12-01) rounds in a day, a round up to 20 notes. A YouTube send and a
   redraw without branding each wait for a round, and a round for them.
 - **No sharper versions** (2026-11-17, the owner's call): Draft, Standard and High (2026-10-29
   to 2026-11-17: every film painted as a draft, a film asked for at a quality, a round that

@@ -110,7 +110,10 @@ ACTIVE = ("queued", "running", "finishing")
 KINDS = ("moment", "spot", "stretch", "line", "film")
 MAX_NOTES = None  # a round takes as many notes as its maker has (it took 20 until 2026-11-24)
 NOTE_MAX = None  # a note, and a line as it should be said, as long as its maker writes it (500 until 2026-11-24)
-PER_DAY = int(os.environ.get("STUDIO_ROUNDS_PER_DAY") or 5)  # rounds a film may have in a day
+# rounds a film may have in a day. It was 5, and a film in real production ran out mid-afternoon with
+# its owner waiting (cjn5au, 2026-12-01: "get rid of such limits, it doesn't make sense"). 100 is no
+# limit for a person and still stops a loop gone wrong; every round is paid for in credits anyway.
+PER_DAY = int(os.environ.get("STUDIO_ROUNDS_PER_DAY") or 100)
 # A round asked to make the film another length (`length`, whole seconds): kitcut.ai holds it to
 # the account's longest film; the studio only keeps it a length a film can be.
 LENGTH_MIN, LENGTH_MAX = 5, 1800
