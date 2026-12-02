@@ -385,7 +385,7 @@ def main():
     expect(
         "edges: a sliver of a thing at an edge, and a thing nicked by one",
         len(got) == 2 and any("only a sliver of the picture lamp" in t for t in got)
-        and any("the picture tram is cut by the right edge by a little" in t for t in got),
+        and any("the picture tram is cut by the right edge of the frame by a little" in t for t in got),
         got,
     )
     expect(
