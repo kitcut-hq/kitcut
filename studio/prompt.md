@@ -189,7 +189,7 @@ Then make the film to it. What a beat's feeling asks for:
   quick moves -- fast enough for the engine's speed lines -- are for action, a chase, the snap
   of a gag. When the idea or the brief says how the camera should move, that wins.
 - **From one shot to the next.** In the same place, the camera travels to the new shot: a push
-  in or a pull back of about a second, eased, landing on its word, so the eye goes with it. Cut
+  in or a pull back at the film's pace (above), eased, landing on its word, so the eye goes with it. Cut
   (two camera keys a moment apart) only to somewhere the camera cannot travel, or to a face for
   a reaction; the engine dissolves every cut. Into a close-up, the subject sits where the eye
   already was in the shot before -- left of centre there, left of centre here -- so nobody hunts

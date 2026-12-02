@@ -759,7 +759,8 @@ def _fast(report, frames, t_of, step):
     """Events for camera moves too fast for most films (action and a gag's snap excepted). A step
     _cam_cuts calls a cut is not a move either (a film made before probe.js recorded its shots)."""
     fs, W, H = report["frames"], report.get("w") or 1920, report.get("h") or 1080
-    n, k, cuts = len(fs), max(1, round(FAST_S / step)), _cam_cuts(frames, W)
+    known = any("sh" in f for f in fs)  # the shots are recorded: a leap within one is a move
+    n, k, cuts = len(fs), max(1, round(FAST_S / step)), set() if known else _cam_cuts(frames, W)
     hot = {}
     for i in range(n - k):
         a, b = fs[i], fs[i + k]
