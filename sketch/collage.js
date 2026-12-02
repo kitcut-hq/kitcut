@@ -63,6 +63,9 @@
     }
     return v;
   }
+  // what a prepared canvas shows, for the motion check (sketch/probe.js): a picture's name or the
+  // words on it, and the margin round it (its shadow) that is not the thing itself
+  const tag = (S, t) => { if (S && S.cv && !S.cv.__sk) S.cv.__sk = { pad: S.pad || 0, ...t }; return S; };
   function mkCanvas(w, h) { const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h)); return cv; }
   const shadowOf = (o, def) => (o.shadow === false ? null : { ...def, ...(o.shadow || {}) });
   function rgb(hex) { const n = parseInt(String(hex).replace('#', '').slice(0, 6), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
@@ -99,6 +102,7 @@
       g.drawImage(im, pad, pad);
       return { cv, pad, iw: im.width };
     });
+    tag(S, { name });
     const k = w / S.iw;
     place({ seed: hash(name), ...o, x, y }, w, h, (c) => c.drawImage(S.cv, -w / 2 - S.pad * k, -h / 2 - S.pad * k, S.cv.width * k, S.cv.height * k));
     return { w, h };
@@ -164,6 +168,7 @@
       g.restore();
       return { cv, pad };
     });
+    tag(S, { name: 'a paper sheet' });
     place({ nudge: 0, seed, ...o, x, y }, w, h, (c) => c.drawImage(S.cv, -w / 2 - S.pad, -h / 2 - S.pad));
     return { w, h };
   };
@@ -253,6 +258,7 @@
       distress(g, cv.width, cv.height, o.distress ?? 0, o.seed ?? hash(text));
       return { cv, w, h, pad };
     });
+    tag(S, { text: String(text) });
     const cx = o.align === 'left' ? x + S.w / 2 : o.align === 'right' ? x - S.w / 2 : x;
     place({ seed: hash(text), ...o, x: cx, y }, S.w, S.h, (c) => c.drawImage(S.cv, -S.w / 2 - S.pad, -S.h / 2 - S.pad));
     return { w: S.w, h: S.h };
@@ -307,6 +313,7 @@
       g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(txt, 0, 0);
       return { cv, w, h, pad };
     });
+    tag(S, { text: String(text) });
     const rot = o.rot ?? (mulberry(seed)() - .5) * .07;
     place({ seed, ...o, rot, x, y }, S.w, S.h, (c) => c.drawImage(S.cv, -S.w / 2 - S.pad, -S.h / 2 - S.pad));
     return { w: S.w, h: S.h };
@@ -392,6 +399,7 @@
       return { cv, W, H, pad };
     });
     const I = o.in ?? (o.t !== undefined ? { t: o.t, type: 'thump' } : undefined);
+    tag(S, { text: [o.top, o.text, o.bottom].filter(Boolean).join(' ') });
     place({ seed, rot: -.16, alpha: .9, blend: 'multiply', ...o, in: I, x, y }, S.W, S.H, (c) => c.drawImage(S.cv, -S.W / 2 - S.pad, -S.H / 2 - S.pad));
     return { w: S.W, h: S.H };
   };

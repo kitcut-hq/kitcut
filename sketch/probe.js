@@ -42,7 +42,12 @@
    p: pictures on screen -- [x0, y0, x1, y1, picture index] per draw of one of the film's large pictures
    (an attached or photographed page: upload1, web_site, pic_...; 900 px or more on a side; not a logo),
    what shows of it on the frame, in thousandths; report.pics names them. A page meant to be read and
-   shown small in the middle of empty paper is a fault of research films (2026-10-21). */
+   shown small in the middle of empty paper is a fault of research films (2026-10-21).
+   e: what the frame's edge cuts -- ['w', x0, y0, x1, y1, text] for words (any size) partly off the
+   frame, ['p', x0, y0, x1, y1, name] for one of the film's own pictures (SK.IMG: a cut-out, a page,
+   a painted figure; not one larger than the frame) partly off it; the whole box, in thousandths,
+   running past 0..1000 where it is cut. studio/motion.py turns those held for a while into "edge"
+   findings: a word sliced, a sliver of a page, a girl cut off at the knees (2026-12-02). */
 (function () {
   'use strict';
   const SK = window.SK;
@@ -56,7 +61,7 @@
   // figures: every open cast call (not a place) and SK.at group, each collecting the boxes of what is
   // drawn inside it; `split` and `texts` are what this frame found
   const figs = [], PARTS = 400, FIG_DEPTH = 8, SMALL_TEXT = 0.055;
-  let split = null, texts = null, inText = false, pics = null;
+  let split = null, texts = null, inText = false, pics = null, edge = null, imgName = null;
   const picIx = new Map(), picNames = []; // the film's large pictures (p), by their image
   const PIC = /^(upload\d+|web_[a-z0-9_]+|pic_[a-z0-9_]+|brand_pic_[a-z0-9_]+)$/;
   function openFig(k) { const f = { k, parts: [], over: false, skip: figs.length >= FIG_DEPTH }; if (!f.skip) figs.push(f); return f; }
@@ -201,9 +206,23 @@
     if (area(onFrame(box)) < 0.9 * W * H) return;
     veiled += a;
   }
+  // the box words drawn at x, y really cover, from the context's alignment, baseline and font size
+  function textBox(c, x, y, w) {
+    const px = parseFloat((/(\d+(?:\.\d+)?)px/.exec(c.font) || [0, 0])[1]) || 20, al = c.textAlign, bl = c.textBaseline;
+    const x0 = al === 'center' ? x - w / 2 : al === 'right' || al === 'end' ? x - w : x;
+    const y0 = bl === 'middle' ? y - px / 2 : bl === 'top' || bl === 'hanging' ? y : bl === 'bottom' || bl === 'ideographic' ? y - px : y - px * 0.78;
+    return boxOf(c, () => corners(c, x0, y0, w, px));
+  }
+  const th = (b) => [Math.round(b[0] / W * 1000), Math.round(b[1] / H * 1000), Math.round(b[2] / W * 1000), Math.round(b[3] / H * 1000)];
+  // words the frame's edge cuts: some of them on it, some off (b is where they really are)
+  function cutWords(str, b) {
+    if (!edge || edge.length >= 24 || !b) return;
+    const all = area(b), on = area(onFrame(b));
+    if (all > 0 && on > 0.05 * all && on < 0.98 * all) edge.push(['w', ...th(b), str.slice(0, 48)]);
+  }
   // words drawn small: the type size as it lands on the frame (its px size under the transform in force)
-  let saying = null; // the SK.txt call being drawn: { str, hgt, box, alpha }
-  function words(c, t, box) {
+  let saying = null; // the SK.txt call being drawn: { str, hgt, box, alpha, eb }
+  function words(c, t, box, eb) {
     if (c !== main || !texts || !box) return;
     const px = parseFloat((/(\d+(?:\.\d+)?)px/.exec(c.font) || [0, 0])[1]);
     if (!px) return;
@@ -212,17 +231,20 @@
     if (saying) { // one character of it: the string's size is its smallest, its box all of them
       if (hgt < saying.hgt) saying.hgt = hgt;
       if (a > saying.alpha) saying.alpha = a;
+      if (eb) { const e = saying.eb; if (!e) saying.eb = eb.slice(); else { e[0] = Math.min(e[0], eb[0]); e[1] = Math.min(e[1], eb[1]); e[2] = Math.max(e[2], eb[2]); e[3] = Math.max(e[3], eb[3]); } }
       const b = saying.box;
       if (!b) saying.box = box.slice();
       else { if (box[0] < b[0]) b[0] = box[0]; if (box[1] < b[1]) b[1] = box[1]; if (box[2] > b[2]) b[2] = box[2]; if (box[3] > b[3]) b[3] = box[3]; }
       return;
     }
-    said(String(t), hgt, box, a);
+    said(String(t), hgt, box, a, eb);
   }
-  function said(str, hgt, box, a) {
+  function said(str, hgt, box, a, eb) {
     str = str.trim();
-    if (!texts || texts.length >= 40 || !box || !(a >= 0.5) || !(hgt < SMALL_TEXT)) return;
+    if (!texts || !box || !(a >= 0.5)) return;
     if (str.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return;
+    cutWords(str, eb);
+    if (texts.length >= 40 || !(hgt < SMALL_TEXT)) return;
     if (area(onFrame(box)) < 0.5 * area(box)) return; // mostly off the frame: nobody is asked to read it
     texts.push([Math.round(box[0] / W * 1000), Math.round(box[1] / H * 1000), Math.round(box[2] / W * 1000), Math.round(box[3] / H * 1000), Math.round(hgt * 1000), str.slice(0, 48)]);
   }
@@ -230,8 +252,8 @@
     const txt0 = SK.txt;
     const txt1 = function (str, ...a) {
       if (!on || inOverlay || saying) return txt0.call(this, str, ...a);
-      saying = { str: String(str), hgt: Infinity, box: null, alpha: 0 };
-      try { return txt0.call(this, str, ...a); } finally { const w = saying; saying = null; if (w.box) said(w.str, w.hgt, w.box, w.alpha); }
+      saying = { str: String(str), hgt: Infinity, box: null, alpha: 0, eb: null };
+      try { return txt0.call(this, str, ...a); } finally { const w = saying; saying = null; if (w.box) said(w.str, w.hgt, w.box, w.alpha, w.eb); }
     };
     txt1.__probe = true;
     try { SK.txt = txt1; } catch (e) { /* a frozen SK: left as it is */ }
@@ -274,8 +296,21 @@
         const cb = st(this).clip, v = onFrame(cb ? meet(b, cb) : b);
         if (v[2] - v[0] > 2 && v[3] - v[1] > 2) pics.push([Math.round(v[0] / W * 1000), Math.round(v[1] / H * 1000), Math.round(v[2] / W * 1000), Math.round(v[3] / H * 1000), picIx.get(im)]);
       }
+      // a picture the frame's edge cuts: one of SK.IMG, or a canvas collage.js prepared (its __sk tag
+      // names the picture or the words on it, and the shadow margin that is not part of it)
+      const tg = im && im.__sk, nm = tg ? tg.name : imgName && imgName.get(im);
+      if (edge && b && this === main && inFilm && !inOverlay && (nm || (tg && tg.text)) && this.globalAlpha >= 0.6 && edge.length < 24) {
+        let bb = b;
+        if (tg && tg.pad > 0 && im.width > 2 * tg.pad && im.height > 2 * tg.pad) {
+          const ix = (b[2] - b[0]) * tg.pad / im.width, iy = (b[3] - b[1]) * tg.pad / im.height;
+          bb = [b[0] + ix, b[1] + iy, b[2] - ix, b[3] - iy];
+        }
+        const cb = st(this).clip, f = cb ? meet(bb, cb) : bb, all = area(f), on = area(onFrame(f));
+        if (tg && tg.text) cutWords(tg.text, f);
+        else if (all > 0 && all < 1.5 * W * H && on > 0 && on < 0.995 * all) edge.push(['p', ...th(f), nm]);
+      }
     },
-    fillText(t, x, y) { const w = NAT.measureText.call(this, String(t)).width; const b = boxOf(this, () => corners(this, x - w / 2, y - 20, w * 1.5, 30)); words(this, t, b); inText = true; try { count(this, b); } finally { inText = false; } },
+    fillText(t, x, y) { const w = NAT.measureText.call(this, String(t)).width; const b = boxOf(this, () => corners(this, x - w / 2, y - 20, w * 1.5, 30)); words(this, t, b, textBox(this, x, y, w)); inText = true; try { count(this, b); } finally { inText = false; } },
     strokeText(t, x, y) { const w = NAT.measureText.call(this, String(t)).width; const b = boxOf(this, () => corners(this, x - w / 2, y - 20, w * 1.5, 30)); inText = true; try { count(this, b); } finally { inText = false; } },
   };
   for (const k of [...Object.keys(HOOK), 'getTransform', 'measureText']) NAT[k] = P[k];
@@ -288,6 +323,8 @@
     const F = SK._film, D = F.duration, t0 = performance.now();
     const out = { step: STEP, w: 0, h: 0, keys, frames: [], pics: picNames };
     main = SK.ctx(); W = main.canvas.width; H = main.canvas.height; out.w = W; out.h = H;
+    imgName = new Map();
+    for (const [name, im] of Object.entries(SK.IMG || {})) if (im && !imgName.has(im)) imgName.set(im, name);
     for (const [name, im] of Object.entries(SK.IMG || {})) {
       if (!PIC.test(name) || /logo/.test(name) || !im || Math.max(im.width || 0, im.height || 0) < 900 || picIx.has(im)) continue;
       picIx.set(im, picNames.length); picNames.push(name);
@@ -300,7 +337,7 @@
     install(); on = true; SK.PROBING = true; // a dissolve draws one shot, not two
     try {
       const one = (t) => {
-        frame = []; cam = null; stack.length = 0; veiled = 0; figs.length = 0; split = []; texts = []; pics = [];
+        frame = []; cam = null; stack.length = 0; veiled = 0; figs.length = 0; split = []; texts = []; pics = []; edge = [];
         states.delete(main); // a frame starts from a clean state (SK.render sets the transform itself)
         try { SK.render(t); } catch (e) { if (!out.error) out.error = t + ': ' + String(e && e.message || e); }
       };
@@ -327,6 +364,7 @@
           if (split.length) row.g = split.map((g) => [Math.round(g[0] / W * 1000), Math.round(g[1] / H * 1000), Math.round(g[2] / W * 1000), Math.round(g[3] / H * 1000), Math.round(g[4] * 1000), g[5]]);
           if (texts.length) row.x = texts;
           if (pics.length) row.p = pics;
+          if (edge.length) row.e = edge;
           part.push([i, row]);
         }
         spent += performance.now() - p0; done += part.length;
@@ -338,7 +376,7 @@
       out.frame_ms = done ? r3(spent / done) : 0;
       out.frames = [...got.keys()].sort((a, b) => a - b).map((i) => got.get(i));
     } finally {
-      on = false; SK.PROBING = false; remove(); F.draw = draw; if (overlay) F.overlay = overlay; frame = null; split = null; texts = null; pics = null; figs.length = 0;
+      on = false; SK.PROBING = false; remove(); F.draw = draw; if (overlay) F.overlay = overlay; frame = null; split = null; texts = null; pics = null; edge = null; imgName = null; figs.length = 0;
     }
     out.ms = Math.round(performance.now() - t0);
     return out;

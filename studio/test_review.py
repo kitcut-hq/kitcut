@@ -358,6 +358,73 @@ def main():
         got,
     )
 
+    # ---- what the frame's edge cuts (probe.js's `e`, and the cast's boxes): umbrella, 2026-12-02
+    def edged(e, n=40, cast=None):
+        r = film(cast or still, n=n)
+        for i, f in enumerate(r["frames"]):
+            if e(i):
+                f["e"] = e(i)
+        return r
+
+    def edge_texts(r):
+        return [x["text"] for x in motion.events(r) if x["kind"] == "edge"]
+
+    got = edge_texts(edged(lambda i: [["w", -40, 60, 260, 120, "MARKET DAY"]]))
+    expect(
+        "edges: words cut by the frame for seconds, at any size, are an edge, and which edge",
+        len(got) == 1 and "'MARKET DAY'" in got[0] and "left edge" in got[0],
+        got,
+    )
+    got = edge_texts(edged(lambda i: [["p", 600, 300, 760, 1240, "girl"]]))
+    expect(
+        "edges: a standing picture cut by the bottom with most of it in is cut through the legs",
+        len(got) == 1 and "the picture girl is cut through the legs by the bottom edge" in got[0],
+        got,
+    )
+    got = edge_texts(edged(lambda i: [["p", -270, 300, 30, 600, "lamp"], ["p", 900, 300, 1010, 450, "tram"]]))
+    expect(
+        "edges: a sliver of a thing at an edge, and a thing nicked by one",
+        len(got) == 2 and any("only a sliver of the picture lamp" in t for t in got)
+        and any("the picture tram is cut by the right edge by a little" in t for t in got),
+        got,
+    )
+    expect(
+        "edges: ... but not a backdrop, a thing cut boldly, a girl seen to the chest, nor a "
+        "word passing through the edge in a move",
+        edge_texts(
+            edged(
+                lambda i: [
+                    ["p", -300, -200, 1300, 1200, "street"],
+                    ["p", 700, 300, 1150, 600, "tram"],
+                    ["p", 600, 300, 800, 1700, "girl"],
+                    *([["w", -40, 60, 260, 120, "ON THE WAY"]] if i < 8 else []),
+                ]
+            )
+        )
+        == [],
+    )
+    legs = lambda i: [scope(1, 500, 400, 600, 1150)]  # noqa: E731 -- a cat, her feet off the frame
+    got = edge_texts(edged(lambda i: None, cast=legs))
+    expect(
+        "edges: a character drawn in code, cut through the legs, is named",
+        len(got) == 1 and got[0].startswith("cat is cut through the legs"),
+        got,
+    )
+    ev = [
+        {"t0": 12.0, "t1": 15.0, "kind": "edge", "who": "MARKET DAY", "text": "the words 'MARKET DAY' are cut by the left edge of the frame from 0:12 to 0:15: words are never cut"},
+        {"t0": 20.0, "t1": 21.0, "kind": "edge", "who": "tram", "text": "briefly: x"},
+    ]
+    got = review.measured([], ev)
+    expect(
+        "the gate: an edge measured for seconds goes to the fix turn after the musts, said as measured",
+        [(f["t0"], f["kind"], f["must"]) for f in got] == [(12.0, "cutoff", False)]
+        and got[0]["what"].startswith("Measured in the drawing code: the words")
+        and got[0]["fix"] == "Words are never cut."
+        and [f["what"] for f in review.to_fix(got + [{"t0": 30, "kind": "cutoff", "must": False, "what": "judged"}])]
+        == [got[0]["what"]],
+        got,
+    )
+
     # ---- the probe, in a real browser
     d = os.path.join(HOME, "probed")
     os.makedirs(os.path.join(d, "cast"))
@@ -407,12 +474,17 @@ def main():
     got = {e["kind"]: e for e in ev}
     expect(
         "probe: the flip at 1 s, the wash from 2 s, into the box at 4 s and cut by it after",
-        {"sliver", "wash", "into", "cut"} <= set(got)
+        {"sliver", "wash", "into", "cut", "edge"} <= set(got)
         and 0.8 <= got["sliver"]["t0"] <= 1.4
         and 1.8 <= got["wash"]["t0"] <= 2.3
         and 3.8 <= got["into"]["t0"] <= 4.2
         and got["cut"]["t0"] >= 3.9,
         ev,
+    )
+    expect(
+        "probe: words drawn over the frame's left edge all film long are an edge, by name",
+        "edge" in got and got["edge"]["who"] == "MARKET DAY" and "left edge" in got["edge"]["text"],
+        got.get("edge"),
     )
     expect(
         "probe: the still it was asked for is painted all the same",
@@ -722,6 +794,7 @@ FILM = """
       const x = -500 + 150 * Math.min(t, 4);                                    // she walks to the box by 4 s
       B.box(100, 200, { inside: t >= 4 ? () => SK.at(-40, 0, 0, 1.6, () => B.body()) : undefined }); // too big for it
       if (t < 4) SK.at(x, 200, 0, [Math.max(.02, flat), 1], () => B.body());
+      SK.txt('MARKET DAY', -960, -380, { size: 70 });                          // the frame's left edge through it
       if (t > 2) { const c = SK.ctx(), v = SK.view; c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .4 * clamp((t - 2) / 1.5); c.fillStyle = '#f2a66e'; c.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); c.restore(); }
     },
   });
