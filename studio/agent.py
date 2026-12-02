@@ -814,6 +814,8 @@ def attached_note(film):
     notes = [a for a in items if a["kind"] == "audio"]
     pics = [a for a in items if a["kind"] == "image"]
     docs = [a for a in items if a["kind"] == "text"]
+    for a in (a for a in items if a["kind"] == "music"):
+        lines.append("- A song, " + films.song_words(a["file"], a.get("secs")))
     for i, a in enumerate(notes, 1):
         lines.append(
             '- Voice note %d (%s, written out by speech recognition; a name may be misheard): "%s"'

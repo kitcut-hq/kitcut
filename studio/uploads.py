@@ -64,15 +64,24 @@ from film import HOME  # noqa: E402
 ROOT = os.path.join(HOME, "uploads")
 ID = re.compile(r"^up-[a-z2-7]{12}$")
 _B32 = "abcdefghijklmnopqrstuvwxyz234567"
-MAX_BYTES = {"image": 8 * 1024 * 1024, "audio": 10 * 1024 * 1024, "text": 400 * 1024}
+MAX_BYTES = {
+    "image": 8 * 1024 * 1024,
+    "audio": 10 * 1024 * 1024,
+    "text": 400 * 1024,
+    "music": 25 * 1024 * 1024,
+}
 MAX_TEXT_CHARS = 100_000  # about 25k tokens: a brief, not a book
 MAX_PIXELS = 40_000_000  # a 12000 x 12000 PNG is a decompression bomb, not a logo
 MAX_AUDIO_S = 185  # the page stops at 3:00
+# A song: a recording sent as the film's music (POST /api/uploads?as=music), kept as it is and
+# never written out. The same files a voice note may be, told apart only by how it was sent.
+MAX_MUSIC_S = 600
 KEEP_S = 24 * 3600  # an upload no film took
 # per client, per 24 h. 200 files since 2026-10-01: the owner's account met 60 in one working day
 # of series episodes and promos, each film taking up to 9 pictures and 3 documents
 DAY_FILES, DAY_BYTES = 200, 120 * 1024 * 1024
 MAX_IMAGES, MAX_NOTES, MAX_DOCS = 9, 3, 3  # per film
+MAX_SONGS = 1  # per film
 # a control character that is not whitespace: binary, not a document
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\x7f]")
 TYPES = "Only pictures (JPG, PNG, WebP), voice notes and text files (.txt, .md) work here."
@@ -286,6 +295,7 @@ async def receive(req, client, stt=None):
     part = os.path.join(d, uid + ".part")
     size, kind = 0, None
     ctype = req.headers.get("Content-Type", "").lower()
+    song = req.query.get("as") == "music"
     try:
         with open(part, "wb") as f:
             async for chunk in req.content.iter_chunked(64 * 1024):
@@ -298,6 +308,12 @@ async def receive(req, client, stt=None):
                     if not found:
                         raise UploadError(415, "type", TYPES)
                     kind, mime, ext = found
+                    if song:  # a recording to play, not words to hear
+                        if kind != "audio":
+                            raise UploadError(
+                                415, "type", "A song is a recording (MP3, M4A, WAV, OGG, WebM)."
+                            )
+                        kind = "music"
                 size += len(chunk)
                 if size > MAX_BYTES[kind]:
                     cap = MAX_BYTES[kind]
@@ -329,6 +345,19 @@ async def receive(req, client, stt=None):
     try:
         if kind == "image":
             meta.update(await asyncio.to_thread(_check_image, path), state="ready")
+        elif kind == "music":
+            # decoded once, to know it plays and how long it runs; the file itself is what plays
+            probe = os.path.join(d, uid + ".probe.flac")
+            try:
+                secs = await asyncio.to_thread(_stt.normalise, path, probe)
+            finally:
+                with contextlib.suppress(OSError):
+                    os.remove(probe)
+            if secs > MAX_MUSIC_S:
+                raise UploadError(
+                    413, "long", "A song can be up to %d minutes long." % (MAX_MUSIC_S // 60)
+                )
+            meta.update(secs=round(secs, 1), state="ready")
         elif kind == "text":
             text = await asyncio.to_thread(read_text, path)
             with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -347,7 +376,7 @@ async def receive(req, client, stt=None):
         raise
     except (_stt.SttError, OSError, ValueError) as e:
         _remove(d, uid)
-        what = {"image": "picture", "audio": "recording"}.get(kind, "file")
+        what = {"image": "picture", "audio": "recording", "music": "recording"}.get(kind, "file")
         raise UploadError(400, "unreadable", "That %s could not be opened." % what) from e
     _write(_meta_path(client, uid), meta)
     await asyncio.to_thread(_spend, d, size)  # it may wait for the ledger's lock
@@ -515,6 +544,8 @@ async def take(client, ids, max_images=None):
         raise UploadError(400, "attachments", "Up to %d pictures a film." % cap)
     if sum(m["kind"] == "audio" for m in metas) > MAX_NOTES:
         raise UploadError(400, "attachments", "Up to %d voice notes a film." % MAX_NOTES)
+    if sum(m["kind"] == "music" for m in metas) > MAX_SONGS:
+        raise UploadError(400, "attachments", "One song a film.")
     if sum(m["kind"] == "text" for m in metas) > MAX_DOCS:
         raise UploadError(400, "attachments", "Up to %d text files a film." % MAX_DOCS)
     return metas

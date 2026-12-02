@@ -119,6 +119,8 @@ def cast_used(js):
             if re.fullmatch(r"[a-z][a-z0-9_]*", n):
                 names.add(n)
     return names
+
+
 # film.js's first line, `// For: <who it is for>; <its mood>`: the audience the film is made for
 FOR_LINE = re.compile(
     r"^[ \t]*//[ \t]*for:[ \t]*(\S[^\r\n]*?)[ \t]*\r?$", re.MULTILINE | re.IGNORECASE
@@ -476,6 +478,23 @@ def fonts(caps):
 # and bottom edges), with room around it: x0, y0, x1, y1 on the 1920x1080 frame. Its ink measured
 # x 1748-1880, y 980-1042 on i4d52n, where the film's own race timer ran underneath it
 MARK_BOX = (1660, 950, 1920, 1080)
+
+
+def song_words(rel, secs):
+    """What Claude is told of a recording the person sent to be a film's music (uploads.py, kind
+    "music"): where it is, how long it runs and how score.json plays it. It cannot hear it."""
+    return (
+        "%s (%d:%02d long): a recording the person sent to be music in this film, where they say "
+        '(under the whole film when they do not say). score.json plays it through "tracks", '
+        'beside "events": [{"file": "%s", "at": the film second it starts, "from": '
+        'seconds into the recording, "sec": how long it plays, "fade_in": seconds, '
+        '"fade_out": seconds}], one entry a stretch. It is levelled, faded and held under the '
+        "narration like the score, so set no volume unless asked. Write no notes of your own in a "
+        "stretch it covers, and never repeat a snippet of it: let it play on from where it is, or "
+        'end. You cannot hear it: use the moments in it the person names ("from 1:08"), start at '
+        "its beginning when they name none, and claim nothing about its verses or beats. Then "
+        "`sound`." % (rel, int(secs or 0) // 60, int(secs or 0) % 60, rel)
+    )
 
 
 def mark_box(film):
@@ -1365,8 +1384,8 @@ class Film:
         attached = []
         if attachments:
             os.makedirs(film.path("inputs"))
-            n = {"image": 0, "audio": 0, "text": 0}
-            stems = {"image": "upload%d", "audio": "voice%d", "text": "doc%d"}
+            n = {"image": 0, "audio": 0, "text": 0, "music": 0}
+            stems = {"image": "upload%d", "audio": "voice%d", "text": "doc%d", "music": "music%d"}
             for a in attachments:
                 n[a["kind"]] += 1
                 stem = stems[a["kind"]] % n[a["kind"]]
@@ -1381,6 +1400,8 @@ class Film:
                 elif a["kind"] == "text":
                     item.update(name=a.get("name") or "", chars=a.get("chars"))
                     item.update(words=a.get("words"))
+                elif a["kind"] == "music":  # a song to play in the film (uploads.py)
+                    item.update(secs=a.get("secs"))
                 else:
                     item.update(secs=a.get("secs"), transcript=a.get("transcript") or "")
                     item.update(lang=a.get("lang"))

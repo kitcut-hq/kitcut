@@ -1126,6 +1126,10 @@ def limits_doc():
             "picture_max_pixels": uploads.MAX_PIXELS,
             "voice_note_max_bytes": uploads.MAX_BYTES["audio"],
             "voice_note_max_seconds": uploads.MAX_AUDIO_S,
+            # a recording sent to be the film's music (POST /api/uploads?as=music)
+            "songs_per_film": uploads.MAX_SONGS,
+            "song_max_bytes": uploads.MAX_BYTES["music"],
+            "song_max_seconds": uploads.MAX_MUSIC_S,
             "documents_per_film": uploads.MAX_DOCS,
             "document_types": ["txt", "md"],
             "document_max_bytes": uploads.MAX_BYTES["text"],

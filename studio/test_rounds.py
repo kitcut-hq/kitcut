@@ -343,6 +343,44 @@ async def main():
         and not _sketch.project_picture(lay.path(), "edit_../x"),
         "a note's picture is laid in the copy's inputs/ under its name, and may be a painting's ref",
     )
+    # a song on a note: a recording sent as music, kept and laid like a picture, played by the score
+    with open(os.path.join(kept, "up-songsongsong.mp3"), "wb") as fh:
+        fh.write(b"ID3")
+    films._write_json(
+        os.path.join(kept, "up-songsongsong.json"), {"ext": "mp3", "secs": 93.8, "kept": 1}
+    )
+    sung = [
+        {
+            "id": "s",
+            "kind": "film",
+            "text": "Open on the choir.",
+            "music": {"uid": "up-songsongsong", "secs": 93.8},
+        }
+    ]
+    rounds.lay_pictures(lay, "f-lay", sung)
+    told = rounds.notes_text(sung, lines, {})
+    check(
+        sung[0]["music"]["file"] == "inputs/edit_songsongsong.mp3"
+        and os.path.isfile(lay.path("inputs", "edit_songsongsong.mp3"))
+        and "A song came with this note: inputs/edit_songsongsong.mp3 (1:33 long)" in told
+        and '"tracks"' in told
+        and not _sketch.project_picture(lay.path(), "edit_songsongsong"),
+        "a note's song is laid in the copy's inputs/, told as a track of the score, and is no picture",
+    )
+    rounds.drop_pictures("f-lay", sung)
+    check(
+        not os.path.exists(os.path.join(kept, "up-songsongsong.mp3")),
+        "its kept copy goes once a version has it",
+    )
+    check(
+        "is no longer here"
+        in rounds.notes_text(
+            [{"id": "s", "kind": "film", "text": "x", "music": {"uid": "up-x", "lost": True}}],
+            lines,
+            {},
+        ),
+        "a song lost on the way is told as lost",
+    )
     rounds.prune_pictures(now=time.time())
     check(not os.path.isdir(kept), "a kept picture no version took goes after a fortnight")
     lim = rounds.limits(30, 3)
