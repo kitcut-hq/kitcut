@@ -1,0 +1,55 @@
+{
+ "_about": "The spec of kitcut.ai's 'Bar and fine dining ad' template. Its film is projects/bar-line. No narration: sound is film.js's own. One scene on purpose: one continuous line (owner, 2026-12-02: one idea, the motion does the work). Search phrases: bar ad, restaurant commercial, cocktail ad.",
+ "title": "Bar and fine dining ad",
+ "description": "A 10-second ad for a cocktail bar, a wine bar, a fine dining room or an evening event, drawn with one gold line that never lifts. It draws a candle that lights under your first words, runs along the table into a glass that fills, then into one more thing you serve: a bottle, a cocktail, fish, steak, pasta, oysters or cake. On the last turn the line is pulled straight, rings like a string and becomes the rule under your name. Deep colours, elegant type, a warm glow and a slow bar trio. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/bar-line",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 3
+ },
+ "moments": [
+  0.1,
+  1.2,
+  2.5,
+  3.1,
+  4.2,
+  5.6,
+  6.6,
+  9.5
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Light low.",
+  "Glass full.",
+  "Stay late.",
+  "Open until",
+  "Open until one",
+  "wine",
+  "fish",
+  "cocktail",
+  "coupe",
+  "flute",
+  "martini",
+  "tumbler",
+  "steak",
+  "pasta",
+  "oyster",
+  "cake"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for our wine bar, Marlowe & Vine, 9 Cooper Alley, Charleston. Candlelight, natural wine and oysters, open until midnight.",
+ "brief": "A 10-second ad for a bar, a fine dining room or an evening event, 60 fps, no narration, 100 bpm: the turns are on 2.4, 4.8 and 7.2 s and never move with the content. ONE gold line draws a candle (0), a glass that fills (2.4), one more thing (4.8), and is pulled straight into the rule under the name (7.2). It is ONE scene on purpose: never add scenes, pictures, captions or people. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit.\n\nThe frame is 9:16 unless asked for a feed (1:1); the one film.js lays both out.\n\nFields:\n- lines: exactly three very short lines, 2-3 words, up to ~13 characters each ('Light low.' / 'Glass full.' / 'Stay late.'): the first goes with the candle, the second with the glass, the third with the piece. Together one thought in this place's own voice, from what the person said or their page says. Never a claim they did not make (best, award, finest, organic) and no price. Write new ones for every business; in their language.\n- glass: 'wine', 'coupe', 'flute', 'martini' or 'tumbler' (whisky, negroni, non-alcoholic): what they pour.\n- piece: 'wine' (a bottle), 'cocktail' (a martini glass with an olive), 'fish', 'steak', 'pasta', 'oyster' or 'cake': the one they are known for. Only something they serve. Never glass 'martini' with piece 'cocktail' (the same thing twice). Nothing fits: 'wine' for a place that serves wine, else 'cake'.\n- name: as they write it; up to about 26 characters (it takes two lines by itself). name_in_logo: true when the logo spells the name (then the name is not set).\n- logo: the key template_pictures(logo='upload1') answers with, or null. It stands flat and still over the rule on brand.ground3: when it does not read there set brand.logo_ground to a colour it does read on (a flat panel). Never recolour it.\n- news: one short phrase under the rule, up to ~20 characters (the closing hour, 'Reservations open', the evening's date), only what was given, or ''.\n- address: 0-2 short lines (street, then town, or a web address or phone), only what was given or their page states; [] when there is none.\n- brand: {ground, ground2, ground3, line, paper, pour, glow, food?, logo_ground?}. Three deep, rich grounds in order, clearly coloured and clearly different from each other, not near black and never grey (a phone has to read them): the business's own darks first (a logo's navy, bottle green, oxblood, plum, cognac), neighbours of them for the rest. line: gold, brass or the brand's own light metal. paper: the word colour, a warm near white. pour: what fills the glass and the piece: a clear bright colour (wine red as a light coral red, amber, rose, green) that stands out on ground2 AND ground3; a dark wine red disappears on a dark ground. glow: a warm amber, always a #rrggbb. Every colour is #rrggbb. Contrast of the words and the line is kept by the film.\n\nLook at stills at 0.1, 1.5, 4.2, 6.6 and 9.5 s: words whole, the drink and the piece clear against their ground, the name and any logo readable. In another language translate every word; the faces carry Latin and Cyrillic."
+}

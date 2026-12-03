@@ -1,0 +1,42 @@
+{
+ "kind": "flood",
+ "board": {
+  "cell": "tile",
+  "marks": false
+ },
+ "hook": [
+  "One move",
+  "left."
+ ],
+ "miss": [
+  "So close."
+ ],
+ "hud": {
+  "label": "Moves",
+  "start": "1",
+  "miss": "0",
+  "win": "0"
+ },
+ "timer": false,
+ "name": "Puddli",
+ "logo": null,
+ "name_in_logo": false,
+ "logo_panel": "",
+ "dare": [
+  "Can you do better?"
+ ],
+ "play": "Play",
+ "where": "",
+ "brand": {
+  "ground": "#fff1dc",
+  "end": "#2b1b5a",
+  "ink": "#2b1b5a",
+  "button": "#ffd23f",
+  "colors": [
+   "#ff5a5f",
+   "#ffb627",
+   "#19b5a5",
+   "#7a5cff"
+  ]
+ }
+}

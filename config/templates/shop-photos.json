@@ -1,0 +1,47 @@
+{
+ "_about": "The spec of kitcut.ai's 'Etsy shop ad' template. Its film is projects/shop-photos (local). No narration: sound is film.js's own. One scene on purpose: one stack of prints (owner, 2026-12-02: one idea, the motion does the work).",
+ "title": "Handmade shop ad",
+ "description": "A 9-second ad for a handmade, boutique, craft or vintage shop, made from its own product photos. They lie as a stack of square prints on your brand's colour. On the beat the top one is picked up and thrown off across the table, the next lands, its name rises above it and its price is pressed on the corner while your next colour opens out from under it. The last print turns over, and its back is your shop's card: name or logo, one line and the link, with the other prints sliding back in round it. Music only. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/shop-photos",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 8
+ },
+ "moments": [
+  0.2,
+  1.55,
+  2.6,
+  3.2,
+  4.1,
+  5.5,
+  6.2,
+  8.6
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Find us on Etsy",
+  "Shop on Etsy",
+  "petals",
+  "checks",
+  "waves",
+  "dots",
+  "stripes",
+  "arches"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for my Etsy shop Marrow & Moss, hand-poured soy candles from Asheville. Fig and cedar $24, Rain on slate $26, Tomato leaf $24. etsy.com/shop/marrowandmoss. Photos attached.",
+ "brief": "A 9-second shop ad, 60 fps, no narration, 120 bpm, the clock never moves with the content: the 2 to 6 products share the first 6 seconds on the beat (4 products: 1.5 s each; 3: 2 s each; 6: 1 s each), and at 6 s the last print turns over into the shop's card for the rest. One stack of square prints on a flat ground is the whole film. It is ONE scene on purpose: never add scenes, captions, people, hands, props or other objects. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit.\n\nThe frame is 9:16 unless asked for a feed (1:1); the one film.js lays both out.\n\nFields:\n- items: 2 to 6 products, best four; the strongest picture first (it is the first frame). Each: name, one or two words, up to ~16 characters ('Bud vase', 'Linen apron'), as the person or their page calls it; price, exactly as given with its currency ('$34'), or '' when none was given: never invent or convert one, never a discount they did not state.\n  - image: the person's OWN product photo (an attached picture's key, or one from the shop's own product page they linked, fetched with the picture tool: 'web_...'). focus [x, y] (0-1) on the product: the print is a square crop round that point and is never stretched. Look at the photo first. zoom 1 to 1.3 to come closer when there is a lot of empty background; leave it 1 when the product nearly fills the picture. whole true only for a cut-out on a transparent ground or a photo a square crop would spoil (the whole picture is set on the colour 'tint').\n  - Nothing attached and no shop page that opens: image '' on every item and motif, one of 'petals', 'checks', 'waves', 'dots', 'stripes', 'arches', different from each other and fitting the thing: a flat pattern in the brand's colours stands on the print, which is a real ad too. Some photos and some not: use only as many items as there are photos (2 or more), else fill up with motifs.\n  - NEVER a generated, stock or web picture of a product that is not theirs: a buyer would take it for what they will get. Not even a similar one. The sample's own pictures (plate, bowl, vase, jug) must not remain.\n- name: the shop's name. logo: the key template_pictures(logo='uploadN') answers with (it stands still and flat on the card's white paper instead of the name; a white or pale logo does not read there: leave logo null and set the name), or null.\n- line: one plain line on the card, up to ~38 characters: what they make or where ('Hand-dyed yarn from Asheville'). Only what they said or their page states; never 'organic', 'award-winning', 'bestseller' unless they said it. Or ''.\n- link: where to buy, short, without https:// or www ('etsy.com/shop/name', '@name', 'Find us on Etsy'), up to ~32 characters; a fair's place and day can stand here instead. Nothing given: ''. Never invent one.\n- brand: {a, b, c, ink, paper}. a, b, c are the three grounds in turn (print 1 on a, 2 on b, 3 on c, 4 on a...; the card on the next one): the shop's own colours, or warm ones that set off the photos, clearly different from each other, none of them near white (the prints have white edges), each different from the background of the photo that lies on it. ink is a dark colour for the words, price sticker and link; paper the prints' near-white. Words change by themselves to what reads.\n\nLook at stills at 0.2, 3.2, 5.5 and 8.5 s: each product whole and unspoilt inside its print (change focus or zoom if its edge is cut), the name clear above it, the card's words and link readable. In another language translate every word; the faces carry Latin and Cyrillic."
+}

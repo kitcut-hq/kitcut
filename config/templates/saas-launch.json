@@ -1,0 +1,53 @@
+{
+ "_about": "The spec of kitcut.ai's 'Product launch video' template. Its film is projects/saas-launch (local). No narration: sound is film.js's own. One scene on purpose: one accent line is the caret, does the one thing the product does, and ends as the name's underline. Search phrases: product launch video, saas explainer video.",
+ "title": "Product launch video",
+ "description": "A 12-second launch video for software and startups, made of one line. It starts as the caret in a frame-filling piece of your product: a command being typed, a messy column of figures, two blocks apart, or one big number. On the beat the frame draws back into a crisp card and the line does the one thing your product does: it works through the request and opens the answer, lines the figures up and rules off the total, wires the two blocks together, or climbs the curve. The ground floods with your brand colour as it lands, then the card folds back into the line and the line becomes the underline, or the full stop, of your product's name, with your logo, one line and your address. Dark or light, music only. 16:9, square and vertical.",
+ "author": "KitCut",
+ "source_film": "projects/saas-launch",
+ "look": "drawn",
+ "frames": [
+  "16:9",
+  "1:1",
+  "9:16"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 6
+ },
+ "moments": [
+  0.4,
+  2.9,
+  3.8,
+  5.2,
+  6.4,
+  7.4,
+  9.6,
+  11.5
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Type an idea.",
+  "Get a film.",
+  "Writing",
+  "Drawing",
+  "Scoring",
+  "command",
+  "underline",
+  "dot",
+  "rows",
+  "connect",
+  "number",
+  "film",
+  "idea"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "A launch video for Pennyline, an expense tracker for small studios: you drop in every receipt and it sorts and totals the month. pennyline.example is the site. Dark navy with a coral accent.",
+ "brief": "A 12-second product launch, 60 fps, no narration, 120 bpm: the clock never moves with the content. One accent line is the whole film: it waits (0-3.5 s, the BEFORE), acts in one move (3.5-6), lands as the ground changes (6-8.5, the AFTER), folds (8.5) and lies down as the underline or the full stop of the product's name (9.5-12). ONE scene on purpose: never add scenes, captions, people, cursors, devices or props. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit.\n\nThe frame is 16:9 unless asked for a feed (1:1) or stories and reels (9:16); the one film.js lays out all three.\n\nFirst decide the ONE thing the product does, from what the person said or their page shows, and pick the piece that IS that thing:\n- piece 'command': the user asks, types or writes something and the product does it (an assistant, a generator, a search, automation by request). command: {text, steps, answer}. text: what the user types, up to ~60 characters, a real example of use. steps: 2-3 short words for what it does meanwhile ('Writing', 'Checking'), one or two words each. answer: {pictures, rows, note}. pictures: keys of real pictures of the product's output or screen (attached, or from its page; landscape; 1 to 3, shown one after another in a player); rows [] then, and note is a short label on the player's right such as its real length ('0:09'), or ''. With no real picture: pictures [], rows 2-4 of {text (up to ~18 characters), note ('' or up to ~10)}, what comes back, each ticked.\n- piece 'rows': it adds up, reconciles, tidies, sorts or cleans (finance, spreadsheets, data, inventory, time). rows: {items, format, total}. items: 3-5 of {text (up to ~16 characters), value (a number)}; they start scattered and align. format: {pre, post, dec, sep, point} ('$','',2,',','.'). total: {text (up to ~12 characters), value null (the film adds them up; give a number only when it is not a sum)}.\n- piece 'connect': it integrates, syncs, sends or moves things between two places. connect: {from: {name, icon}, to: {name, icon}, fields}. name up to ~12 characters, generic words ('Orders', 'Shipping') unless the product really integrates with the named thing; icon ONE of: check plus arrow play mail doc folder image chat bell user users calendar clock search lock cart card chart gear globe phone mic heart star home bolt cloud link download upload money pin flag eye send. fields: 2-4 lines of up to ~18 characters in 16:9, up to ~13 in 1:1; in 9:16 at most 3.\n- piece 'number': its result is one figure the person GAVE. number: {from, to, format, label, from_label, to_label}. Numbers; the line climbs or falls between them. Without a given before and after, choose another piece.\nLeave the other three pieces out of content.json.\n\nThe figures inside the piece are sample data of a USER of the product (an order, an expense), plain and everyday; they must never read as a claim about the company. Never invent customers, results, speeds, percentages, prices, ratings, integrations or features.\n\n- before: up to ~20 characters (~26 in 16:9), the moment before; after: up to ~18, what it becomes. Plain words, a full stop, no slogan fluff, never a claim not given.\n- name; logo: the key template_pictures(logo='uploadN') answers with, or the site's own logo when a link was given, or null (the name is set large). name_in_logo: true when the logo already spells the name. The logo stands flat and still on brand.end: choose an end it reads on. A picture named 'logo' or 'shot...' left from the sample must not remain unless it is now the person's own.\n- mark: 'underline', or 'dot' (the line shrinks into the full stop after the name; not when the name ends in a sign).\n- line: one line, up to ~38 characters, what it is, in their words. url: the address or app name as given; '' when none was given: never make one up.\n- brand: {ground, win, end, panel, ink, accent, good}. ground: behind the first half, dark or light as the product itself is. panel: the card, near the ground but not equal. win: the ground when it lands, the brand's own strong colour, clearly different from ground and panel. end: under the name, usually the ground again. accent: the line's colour, bright on panel and ground (the brand colour; may equal win). ink: the word colour on panel and ground. good: the green (or the brand's own success colour) of the result, readable on panel. Words change by themselves to what reads.\n\nLook at stills at 0, 3.4, 4.6, 5.6, 7 and 11.5 s: words whole, nothing touching the card's edge, the result readable, the logo readable on its ground. In another language translate every word (and format's sep and point); the face carries Latin, Greek and Cyrillic."
+}

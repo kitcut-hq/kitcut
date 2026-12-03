@@ -1,0 +1,54 @@
+{
+ "_about": "The spec of kitcut.ai's 'B2B ad' template. Its film is projects/flip-board (made-up sample). No narration: sound is film.js's own. One idea on purpose: one split-flap board.",
+ "title": "B2B ad",
+ "description": "A 10-second ad for software, an agency, a consultancy, a logistics or a finance company, told by one split-flap board. The board fills the frame in your colours; its flaps clatter, fall and bounce into your buyer's problem, then turn over in waves into your own figures, each several flaps high, then into your promise. The whole board fills with letters, and all of it falls blank except the flaps that spell your name, which turn to your brand's colour over your link, with your logo flat on a plain panel. Works with words alone when you have no figures. Music and the sound of the flaps only. Vertical, square and widescreen.",
+ "author": "KitCut",
+ "source_film": "projects/flip-board",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1",
+  "16:9"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 2
+ },
+ "moments": [
+  0.6,
+  1.6,
+  2.9,
+  4.6,
+  6.1,
+  7.6,
+  8.4,
+  10
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Where",
+  "is my",
+  "See it",
+  "all.",
+  "Live.",
+  "Where is my freight?",
+  "See it all. Live.",
+  "a day",
+  "h",
+  "0",
+  "4",
+  "31",
+  "a day on",
+  "en"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for Ledgerly, invoicing software for small agencies. They chase late payments for days; we send the reminders for them. Navy and green. ledgerly.example",
+ "brief": "A 10-second B2B ad, 60 fps, no narration, on a 120 bpm clock: the problem lands line by line at 0, 0.5 and 1 s; the beats turn over (three of them at 2, 3.5 and 5 s; two at 2 and 4; one at 2.5); then the promise (6.5, 6, 5, or 3 s with no beats); the board fills with letters at 8 and falls blank but for the name at 8.5. It is ONE board on purpose: never add scenes, pictures, captions, icons or a product shot. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit: it writes score.json and sfx.json from the film and mixes them.\n\nThe frame is the one asked for (9:16 for stories and reels, 1:1 for a feed, 16:9 for LinkedIn, YouTube or a site); the one film.js lays out all three.\n\nFields:\n- lang: the language of the words ('en', 'de').\n- problem: 2-3 short lines, the buyer's problem in their own words, one letter to a flap: at most 8 letters a line reads best, 10 is the limit ('WHERE' / 'IS MY' / 'FREIGHT?'). The first line is up in frame 0, so it must be a hook on its own. The longest word of problem and promise sets how many flaps fit, so a shorter word is a bigger board.\n- beats: 0 to 3 of {big, label}. big is a figure of up to 5 characters, with an optional short unit after a space which is drawn smaller ('4 h', '31', '$1.2M', '98%', '2 days'), or one word of up to 8 letters. label is one line under it in plain words, up to ~26 characters, lower case. Figures are ONLY the person's own or their page's, exactly as stated, never rounded up, estimated, or turned into a customer's result: never invent a metric, a customer, a saving or an award. With no figures given or found, use 2-3 one-word beats from what they said (what the buyer is stuck with: 'CALLS' / 'TABS' / 'FAXES', label saying it in a few words or '') or what the product does. A word beat restates what the person said and adds no new story about the buyer; no filler.\n- promise: 1-3 short lines, up to ~9 characters each, drawn several flaps high ('SEE IT' / 'ALL.' / 'LIVE.'). The promise the person made, in their words.\n- name: the company or product as it is written; it is spelled in flaps. A name of several words takes up to 3 lines.\n- logo: the key template_pictures(logo='upload1') answers with, or null. It stands flat and still on logo_panel (a plain colour it reads on: near white, or the brand's own), the name is still spelled below it. A screenshot or a photo is not a logo.\n- link: a short address, phone or handle only if the person gave it or their page states it, up to ~28 characters, without https:// or www; '' when there is none.\n- brand: {board, main, accent, paper}, all hex. board is the ground of the first and last pages: the brand's darkest colour or a dark neutral of its own hue. main is the signature colour (a figure page and the name flaps; if it is too close to board the film uses accent for the name): clearly lighter or brighter than board. accent a second colour clearly different from main and board. paper a near-white. Take them from the logo or the site. The words' contrast is kept by the film.\n\nLook at stills at 0, 1.6, 2.9, 4.6, 7.6 and 10 s: every word whole, the figures as given, the name in the brand's colour and the logo readable. In another language translate every word; the face carries Latin and Cyrillic, so for any other script add an Inter or fitting face to the manifest and name it in film.js's FONT."
+}
