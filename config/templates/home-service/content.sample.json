@@ -1,0 +1,36 @@
+{
+ "trade": "clean",
+ "promises": [
+  [
+   "Shiny",
+   "windows."
+  ],
+  [
+   "Fresh",
+   "rooms."
+  ],
+  [
+   "Saturday",
+   "is yours."
+  ]
+ ],
+ "name": "Tidy Juniper House Cleaning",
+ "name_in_logo": false,
+ "logo": null,
+ "logo_panel": "#ffffff",
+ "contact": "(303) 555-0148",
+ "action": "Call or text",
+ "area": "Denver",
+ "brand": {
+  "sky": [
+   "#bfe3dd",
+   "#ffd34e",
+   "#2f5bea"
+  ],
+  "house": "#fffaf0",
+  "roof": "#14213d",
+  "door": "#ff6a3d",
+  "ink": "#14213d",
+  "glow": "#ffd34e"
+ }
+}
