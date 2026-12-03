@@ -6,6 +6,9 @@
    on its surface, the way a pen draws it, with the parts behind it taken out. The film's own look
    draws the lines (crayon, clean, collage, over a painting), so it belongs with the rest of the
    film. Not for people, animals or anything soft: draw those as you always do.
+   Over a painting (the painted look), draw it as bare lines, no fill -- a wire-frame globe, a
+   building's frame, a machine's diagram, a route -- like a mark drawn over the scene, in a
+   light or bright colour that reads on it: a filled flat object over a painting looks pasted on.
 
    The view, first: call SK.view3 in draw(), before each SK.lines3 (it is set per frame, and the
    last call wins). It is a 3D eye looking at a target point:

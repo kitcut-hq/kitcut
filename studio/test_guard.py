@@ -34,7 +34,7 @@ def caps_cases(expect, A, B, C):
         (A.caps, B.caps, C.caps),
         (
             ("kit", "grounds", "lines3"),
-            ("kit", "paintings"),
+            ("kit", "paintings", "lines3"),
             ("kit", "cutouts", "collage", "lines3"),
         ),
     )
@@ -62,7 +62,7 @@ def caps_cases(expect, A, B, C):
     expect(
         "caps: the manifest names its modules",
         mods,
-        [["kit", "space", "lines3"], ["kit"], ["kit", "collage", "space", "lines3"]],
+        [["kit", "space", "lines3"], ["kit", "space", "lines3"], ["kit", "collage", "space", "lines3"]],
     )
     # a film from before looks were recorded: painted if it has a paint.json
     old = films.Film.create("an old painted film", 5, "painted")

@@ -214,7 +214,7 @@ def main():
     sys.path.insert(0, os.path.join(_env.ROOT, "studio"))
     agent = __import__("agent")
     film = __import__("film")
-    for look in ("drawn", "collage"):
+    for look in ("drawn", "collage", "painted"):
         p = agent.system_prompt(look)
         check(
             "%s: the prompt carries lines3's header, not its code" % look,
@@ -231,9 +231,10 @@ def main():
             film.modules(film.RECIPES[look]),
         )
     check(
-        "painted: no lines3 (its films paint their 3D things)",
-        "Reference: line-drawn 3D" not in agent.system_prompt("painted")
-        and "lines3" not in film.modules(film.RECIPES["painted"]),
+        "painted: lines3's header and modules too (bare lines over the painting)",
+        "Reference: line-drawn 3D" in agent.system_prompt("painted")
+        and "Over a painting (the painted look)" in agent.system_prompt("painted")
+        and "lines3" in film.modules(film.RECIPES["painted"]),
     )
 
     # the motion check: line-drawn 3D held straight on is told to the author and to the fix turn
