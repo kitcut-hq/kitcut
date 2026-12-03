@@ -8,7 +8,10 @@
   SK.setGround('white', { paper: B.paper }); SK.KIT.font = 'Inter';
   const COF = '#3a1c0d', COF2 = '#54290f', CREMA = '#a8642c', WHITE = '#fffdf9';
   const A = 2, M = 4, Z = 6, END = SK.LENGTH || 9, ctx = () => SK.ctx();
-  const tall = H > W * 1.2, K = Math.min(W, H / (tall ? 1.6 : 1)) / 1080;
+  const tall = H > W * 1.2, K = tall ? Math.min(W, H / 1.6) / 1080 : Math.min(W, H) / 1080 * .62;
+  // words that read on whatever colours a café has
+  const on = (g, want, min = 4) => (SK.contrast(want, g) >= min ? want : SK.contrast('#1b1a17', g) > SK.contrast('#fffdf9', g) ? '#1b1a17' : '#fffdf9');
+  const INKP = on(B.paper, B.ink), INKG = on(B.ground, B.ink);
   // a weighted spring: leaves fast, arrives with one small overshoot
   const spring = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 1 - Math.exp(-6.2 * u) * Math.cos(u * 8.2) * (1 - u));
   const io = (u) => { u = clamp(u); return u < .5 ? 16 * u ** 5 : 1 - (-2 * u + 2) ** 5 / 2; };
@@ -75,7 +78,7 @@
     });
     c.restore();
   }
-  const R0 = 600 * K, RC = 372 * K, LOW = H / 2 + 60 * K, CUPY = tall ? 250 * K : 150 * K, RE = 470 * K, YE = H / 2 - 20 * K;
+  const R0 = 600 * K, RC = 372 * K, LOW = H / 2 + 60 * K, CUPY = tall ? 250 * K : 185, RE = 470 * K, YE = H / 2 - 20 * K;
   const camera = SK.camera([[0, [0, 0, 1]], [END, [0, 0, 1]]]);
   SK.film({
     duration: END, camera, speedLines: false, handheld: false, fadeOut: 0,
@@ -90,12 +93,12 @@
       const gr = io(seg(t, A - .05, .7)); if (gr > 0 && t < Z + .6) disc(0, y, lerp(r * .9, H * 1.25, gr), B.ground);
       if (t < M + .7) {
         const p = seg(t, A + .02, 1.15);
-        if (t < A + .5) lines(D.hello, tall ? -420 * K : -250 * K, 236 * K, -1.2, A - .42, B.ink); // the sun rises in front of nothing: the words stay clear of it
+        if (t < A + .5) lines(D.hello, tall ? -420 * K : -250, 236 * K, -1.2, A - .42, INKP); // the sun rises in front of nothing: the words stay clear of it
         const rr = r + Math.sin(t * 3.1) * 2.5 * K * (1 - dive);
         shadow(x, y, rr, ang, lerp(0, 900 * K, io(seg(t, A + .25, .8))), .1 * seg(t, A + .25, .5));
         cup(x, y, rr, p, t);
         steam(x, y - r * .35, r, t, A + .9, M - .45);
-        lines(D.ready, tall ? -560 * K : -360 * K, 190 * K, A + .3, M - .5, B.ink);
+        lines(D.ready, tall ? -560 * K : -330, 190 * K, A + .3, M - .5, INKG);
       }
       // the coffee swallows the frame
       if (dive > 0 && t < Z + 1.3) {
@@ -103,13 +106,17 @@
         const yy = back > 0 ? lerp(0, YE, back) : lerp(CUPY, 0, dive);
         if (back <= 0) SK.alpha(clamp(dive * 25), () => disc(0, yy, rin, COF));
         if (back <= 0 && t > M + .1) {
-          const s = 740 * K, hr = D.open.hour, t0 = M + .28, c2 = io(seg(t, t0 - .06, 1.0)) * 3, inn = 1 - E.out(seg(t, M + .16, .4));
-          type(D.open.label, 0, -s * .6, 88 * K, M + .12, Z - .52, WHITE, { wt: 560, ls: -.01 });
-          c.save(); c.beginPath(); c.rect(-W / 2, -s * .46, W, s * .94); c.clip(); // the hour rolls in like a clock
-          const out = seg(t, Z - .5, .32) ** 3; c.font = `700 ${s}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = B.main;
-          for (let k = 0; k <= 3; k++) { const v = ((hr - 3 + k - 1 + 24) % 12) + 1; if (Math.abs(k - c2) < 1.02) c.fillText(String(v), 0, (k - c2) * s * .95 + inn * s - out * s * 1.1 + s * .03); }
+          // the hour rolls in like a clock ("7:30" rolls its hour); anything else ("24/7") rises whole
+          const big = String(D.open.hour), hm = /^(\d{1,2})(:\d\d)?$/.exec(big), from = hm ? +hm[1] : 0;
+          const rows = hm ? [3, 2, 1, 0].map((k) => `${((from - k - 1 + 24) % 12) + 1}`).map((v, k) => (k === 3 ? hm[1] : v) + (hm[2] || '')) : [big];
+          const f = { font: 'Inter', wt: 700 }, s = Math.min(740 * K, ...rows.map((v) => SK.fit(v, W * .84, { ...f, size: 740 * K })));
+          const t0 = M + .28, n = rows.length - 1, c2 = io(seg(t, t0 - .06, 1.0)) * n, inn = 1 - E.out(seg(t, M + .16, .4)), bh = Math.max(s, 420 * K);
+          type(D.open.label, 0, -bh * .6, fitSize([D.open.label], W * .84, 88 * K), M + .12, Z - .52, WHITE, { wt: 560, ls: -.01 });
+          c.save(); c.beginPath(); c.rect(-W / 2, -s * .46, W, s * .94); c.clip();
+          const out = seg(t, Z - .5, .32) ** 3; c.font = `700 ${s}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = on(COF, B.main, 3);
+          rows.forEach((v, k) => { if (Math.abs(k - c2) < 1.02) c.fillText(v, 0, (k - c2) * s * .95 + inn * s - out * s * 1.1 + s * .03); });
           c.restore();
-          type(D.open.suffix, 0, s * .78, 130 * K, M + .85, Z - .5, WHITE, { ls: .02 });
+          if (D.open.suffix) type(D.open.suffix, 0, bh * .78, fitSize([D.open.suffix], W * .8, 130 * K), M + .85, Z - .5, WHITE, { ls: .02 });
         }
       }
       if (back > 0) {
@@ -118,10 +125,18 @@
         shadow(0, yy, rr, .35, 900 * K * io(seg(t, Z + .5, .9)), .1 * seg(t, Z + .5, .5));
         cup(0, yy, rr, 1, t, {});
         steam(0, yy - rr * .3, rr * .86, t, Z + .9, END + 1);
-        const lg = E.out(seg(t, Z + .4, .55)), ly = tall ? -560 * K : -300 * K;
-        SK.alpha(lg, () => SK.logo('logo', 0, ly + (1 - lg) * 40, { w: 680 * K, h: (D.name_in_logo ? 500 : 340) * K }));
-        if (!D.name_in_logo) type(D.name, 0, ly + 250 * K, fitSize([D.name], W * .84, 76 * K), Z + .7, END + 1, B.ink);
-        D.address.forEach((a, i) => type(a, 0, ly + (392 + i * 78) * K, (i ? 54 : 74) * K, Z + .55 + i * .14, END + 1, B.ink, { wt: i ? 450 : 660, ls: -.015 }));
+        const lg = E.out(seg(t, Z + .4, .55)), ly = tall ? -560 * K : -330;
+        const nameOnly = !D.logo, own = D.logo && D.name_in_logo;
+        if (D.logo) SK.alpha(lg, () => SK.logo(D.logo, 0, ly + (1 - lg) * 40 * K, { w: 680 * K, h: (own ? 500 : 360) * K }));
+        const q = tall ? 1 : 1.3, words = D.name.split(' ');
+        let nm = [D.name]; // a long name with no logo takes two lines rather than shrinking
+        if (nameOnly && words.length > 1 && SK.fit(D.name, W * .84, { size: 120 * K * q, font: 'Inter', wt: 700 }) < 96 * K * q) {
+          let best = 1e9; for (let k = 1; k < words.length; k++) { const a = words.slice(0, k).join(' '), b = words.slice(k).join(' '), d = Math.max(a.length, b.length); if (d < best) { best = d; nm = [a, b]; } }
+        }
+        const ns = fitSize(nm, W * .84, (nameOnly ? 120 : 76) * K * q);
+        if (!own) nm.forEach((l, i) => type(l, 0, ly + (nameOnly ? 250 - (nm.length - 1) * 110 : 270) * K + i * ns * 1.05, ns, Z + .45 + i * .1, END + 1, INKG));
+        const as = fitSize(D.address, W * .84, 74 * K * q);
+        D.address.forEach((a, i) => type(a, 0, ly + (392 + i * 78 * q) * K, i ? Math.min(as, 56 * K * q) : as, Z + .55 + i * .14, END + 1, INKG, { wt: i ? 450 : 660, ls: -.015 }));
       }
     },
     sound: {
