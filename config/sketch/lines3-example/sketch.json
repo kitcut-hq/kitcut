@@ -1,8 +1,8 @@
 {
   "title": "Lines 3D gallery",
-  "description": "sketch/lines3.js in every look: a globe with a route, a skyline, a ring seen through (x-ray), a can and its box -- each 3 s, in crayon on paper, clean on white, crayon on the night ground, collage on kraft, and over a painting. Rendered by scripts/check-lines3.py; a reference for what line-drawn 3D looks like.",
+  "description": "sketch/lines3.js in every look: a globe with a route, a skyline, a ring seen through (x-ray), a can and its box, and turned and pushed shapes (a vase, a gear, a house front) -- each 3 s, in crayon on paper, clean on white, crayon on the night ground, collage on kraft, and over a painting. Rendered by scripts/check-lines3.py; a reference for what line-drawn 3D looks like.",
   "slug": "lines3-gallery",
-  "duration": 60.0,
+  "duration": 75.0,
   "fps": 30,
   "film": "film.js",
   "poster_t": 1.5,

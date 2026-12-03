@@ -106,6 +106,23 @@ view();
 const gat = L.sphere({ r: 200 });
 check('L.at: a point on the near side is seen, one on the far side is not', L.at(gat, L.ll(0, 0, 200)).seen && !L.at(gat, L.ll(0, 180, 200)).seen);
 
+// turned and pushed shapes
+const triArea = (P, [a, b, c]) => Math.abs((P[b][0] - P[a][0]) * (P[c][1] - P[a][1]) - (P[b][1] - P[a][1]) * (P[c][0] - P[a][0])) / 2;
+const star = Array.from({ length: 10 }, (_, i) => { const a = Math.PI * i / 5, r = i % 2 ? 50 : 120; return [r * Math.sin(a), -r * Math.cos(a)]; });
+const starArea = Math.abs(star.reduce((m, p, i) => { const q = star[(i + 1) % 10]; return m + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
+const ex = L.extrude({ shape: star, d: 40 }), exT = ex.o.tris;
+const vol = (T) => T.reduce((m, t) => m + t[0][0] * (t[1][1] * t[2][2] - t[1][2] * t[2][1]) - t[0][1] * (t[1][0] * t[2][2] - t[1][2] * t[2][0]) + t[0][2] * (t[1][0] * t[2][1] - t[1][1] * t[2][0]), 0) / 6;
+const exFront = exT.filter((t) => t.every((p) => p[2] === -20));
+check('extrude: a concave star cut into n - 2 triangles that cover it', exFront.length === 8 && Math.abs(exFront.reduce((m, t) => m + triArea(t.map((p) => [p[0], p[1]]), [0, 1, 2]), 0) - starArea) < 1e-6, [exFront.length]);
+check('extrude: every face faces out (its volume is the outline times the depth)', Math.abs(vol(exT) - starArea * 40) < 1e-6, [vol(exT), starArea * 40]);
+const prof = [[0, -150], [40, -150], [40, -110], [90, -40], [100, 40], [70, 150], [0, 150]];
+const lv = vol(L.lathe({ profile: prof }).o.tris), lv2 = vol(L.lathe({ profile: prof.slice().reverse() }).o.tris);
+check('lathe: it faces out, whichever way its profile runs', lv > 0 && Math.abs(lv - lv2) < 1e-6, [lv, lv2]);
+check('lathe and extrude: a shape is built once, not every frame', L.lathe({ profile: prof }).o.tris === L.lathe({ profile: prof, x: 50 }).o.tris && L.extrude({ shape: star, d: 40 }).o.tris === exT);
+SK.view3({ x: 0, y: 0, z: 0, sx: 0, sy: 0, d: 1500, pitch: -.3 });
+const vr = SK.lines3([L.lathe({ profile: prof })], { draw: false, hidden: .3 });
+check('lathe: its shoulder rims and outline are drawn, its back is hidden', vr.filter((l) => !l.hidden).length >= 4 && vr.some((l) => l.hidden), [vr.filter((l) => !l.hidden).length, vr.filter((l) => l.hidden).length]);
+
 // a box seen from the front and above: its back edges hidden
 SK.view3({ x: 0, y: 0, z: 0, sx: 0, sy: 0, d: 1500, pitch: -.4, yaw: .5 });
 const bx = SK.lines3([L.box({ w: 300, h: 300, d: 300 })], { draw: false, hidden: .3 });

@@ -7,7 +7,7 @@
   'use strict';
   const { E, clamp } = SK, L = SK.L3;
   const LOOKS = ['crayon', 'clean', 'night', 'collage', 'painted'];
-  const SUBJECTS = ['globe', 'skyline', 'xray', 'product'];
+  const SUBJECTS = ['globe', 'skyline', 'xray', 'product', 'shapes'];
   const PAGE = 3;
 
   function look(name) {
@@ -68,6 +68,14 @@
       SK.view3({ x: 0, y: 0, z: 0, sx: 0, sy: 0, d: 1400 });
       SK.lines3([L.mesh({ tris: TORUS, crease: 25, x: 0, y: 30, z: 0, rx: .9 + u * .25, rz: u * .35 })], { w: 4, hidden: .3 });
     },
+    shapes(u, C) {
+      SK.view3({ x: 0, y: 40, z: 0, sx: 0, sy: 40, pitch: -.32, d: 1600 });
+      SK.lines3([
+        L.lathe({ profile: VASE, rings: false, ribs: 0, fill: C.can, x: -380, y: 40, spin: u * .4, seed: 90 }),
+        L.extrude({ shape: GEAR, d: 50, fill: C.box, x: 0, y: 40, ry: .5 + u * .3, rx: -.2, rz: u * .5, seed: 91 }),
+        L.extrude({ shape: HOUSE, d: 140, fill: C.building, x: 380, y: 40, ry: -.6 + u * .25, seed: 92 }),
+      ], { w: 5 });
+    },
     product(u, C) {
       SK.view3({ x: 0, y: 40, z: 0, sx: 0, sy: 40, pitch: -.3, d: 1600 });
       SK.lines3([
@@ -79,6 +87,18 @@
 
   const N = LOOKS.length * SUBJECTS.length, pageOf = (t) => Math.min(N - 1, Math.floor(t / PAGE));
   const lookOf = (t) => LOOKS[Math.floor(pageOf(t) / SUBJECTS.length)];
+
+  // a gear's outline: teeth round a rim (L.extrude takes any outline, concave too)
+  const GEAR = (() => {
+    const out = [], teeth = 12;
+    for (let i = 0; i < teeth; i++) {
+      const a = 2 * Math.PI * i / teeth, w = Math.PI / teeth;
+      for (const [da, r] of [[-w * .55, 95], [-w * .35, 125], [w * .35, 125], [w * .55, 95]]) out.push([r * Math.sin(a + da), -r * Math.cos(a + da)]);
+    }
+    return out;
+  })();
+  const HOUSE = [[-110, 110], [-110, -20], [0, -120], [110, -20], [110, 110], [35, 110], [35, 30], [-35, 30], [-35, 110]];
+  const VASE = [[0, -170], [38, -170], [34, -140], [44, -110], [96, -40], [104, 30], [80, 120], [56, 170], [0, 170]];
 
   SK.film({
     duration: N * PAGE,

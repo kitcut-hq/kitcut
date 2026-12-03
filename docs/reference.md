@@ -5218,6 +5218,16 @@ the API the studio's prompt carries; `SK.L3` builds the items, `SK.lines3(items,
   - the header now says what `sx`/`sy` are, that a pose goes in when the item is made, that one
     call is one picture (what should hide what goes in one call), what `rows` counts, that `y`
     is the middle of a solid, and what the return value holds.
+- **Turned and pushed shapes (round 2, after the owner asked for "other objects"):** `L.lathe`
+  spins a profile `[[r, y], ...]` about the upright axis (a bottle, a vase, a cup, a lamp, a
+  chess piece) and `L.extrude` pushes a flat outline `d` deep (a house front, a gear, a letter, a
+  sign); both build meshes, so the hidden lines, the folds (a bottle's shoulder, a gear's
+  corners) and the outline come from `mesh()`. A concave outline is cut by ear clipping. Every
+  triangle faces out: a lathe by its winding, flipped as a whole when its signed volume comes out
+  negative (a profile given bottom-up), an extrusion face by face. A shape's triangles are built
+  once and kept by its numbers (`cachedTris`), so a film rebuilding its items every frame does not
+  rebuild them. Mesh fills are flat colour shaded per face, each stroked in its own colour: a
+  wash's ragged edge showed every triangle's seam.
 - **A curve is tested on the surface, not on its chord.** A parallel sampled as a polygon has
   chord midpoints inside the globe, and a point inside a solid sees the solid between it and the
   eye: the front of a globe came out dashed. Each curved line carries `snap` (back onto the
@@ -5256,7 +5266,9 @@ the API the studio's prompt carries; `SK.L3` builds the items, `SK.lines3(items,
   globe is split where it goes behind it and one in front is whole, a box hides what is behind it
   and shows 9 of its edges, the globe hides its own back and draws its outline, `p` draws a line
   on by its length, a torus's rings come out one stroke each, the x-ray marks its hidden pieces,
-  a line laid on a globe at its radius is drawn on the near side, `spin` keeps a tilted globe's
+  a line laid on a globe at its radius is drawn on the near side, a concave star extruded is cut
+  into n - 2 triangles that cover it and faces out, a lathe faces out whichever way its profile
+  runs and is built once per shape, `spin` keeps a tilted globe's
   pole where it is, `L.at` sees the near side and not the far one,
   and every call is a pure function of its arguments; the drawn and collage prompts carry the
   header and not the code (and no `{LINEART...}` placeholder left: a placeholder is capitals and

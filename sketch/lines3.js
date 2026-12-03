@@ -2,7 +2,7 @@
    (a film opts in: "modules": ["space", "lines3"]; space.js comes first: SK.view3 is its camera).
 
    For a thing that is round or deep and turns or is looked round: a globe and a route over it, a
-   city, a building, a room's walls, a box, a can, a product, a machine, a ring -- drawn with lines
+   city, a building, a room's walls, a box, a can, a bottle, a gear, a product, a machine -- drawn with lines
    on its surface, the way a pen draws it, with the parts behind it taken out. The film's own look
    draws the lines (crayon, clean, collage, over a painting), so it belongs with the rest of the
    film. Not for people, animals or anything soft: draw those as you always do.
@@ -32,6 +32,22 @@
                                                    its own space, any winding: the edges
                                                    where it folds more than crease degrees (30), its
                                                    open edges, and its outline as seen from the eye
+     L.lathe({ profile, n, rings, ribs, fill })    a turned thing: profile [[r, y], ...] (r out from its
+                                                   upright axis, y down), from the top down its outside
+                                                   -- a cup's then back up its inside -- spun round: a
+                                                   bottle, vase, cup, lamp, rocket, chess piece, bell.
+                                                   n sides (48); its rims show where the profile turns;
+                                                   rings: true, a line at every profile point; ribs: that
+                                                   many lines down it
+     L.extrude({ shape, d, fill })                 a flat outline [[x, y], ...] (any shape, concave too;
+                                                   no holes) pushed d deep (60), its face to the viewer:
+                                                   a house front, a gear, an arrow, a letter, a sign, a
+                                                   phone, a logo's outline. Its edges show where the
+                                                   outline turns
+                                                   Anything else hard is these together (a lighthouse:
+                                                   lathe + cylinder; a train: boxes on cylinders) or a
+                                                   mesh. Fills of lathes, extrusions and meshes are flat
+                                                   colour, shaded by face (no crayon grain)
      L.path(points, { closed })                    a free line in 3D (a route, an arrow), points [x, y, z]
                                                    in its own space (its pose moves them): it goes
                                                    behind solids and hides nothing
@@ -356,6 +372,102 @@
     return { kind: 'path', o, P: pose(o), br: 0, hit: null, lines: () => [{ pts }] };
   }
 
+
+  /* ------------------------------------------------------------ turned and pushed shapes */
+  // Both make meshes, so their hidden lines, folds and outline come from mesh(): the rims where a
+  // bottle's shoulder turns, a gear's corners, a letter's edges. Every triangle faces out: lathe by
+  // its winding (one pattern throughout, flipped as a whole when its volume comes out negative),
+  // extrude face by face (front -z, back +z, each side away from the outline).
+  const flipTri = (t) => [t[0], t[2], t[1]];
+  const nrm = (t) => cross(sub(t[1], t[0]), sub(t[2], t[0]));
+  const toward = (t, want) => (dot(nrm(t), want) < 0 ? flipTri(t) : t);
+  function outward(tris) { // flip all when they face in (a signed volume below zero)
+    let v = 0;
+    for (const t of tris) v += dot(t[0], cross(t[1], t[2]));
+    return v < 0 ? tris.map(flipTri) : tris;
+  }
+
+  /** a profile [[r, y], ...] spun about the upright axis: n sides; rings: a line round it at every
+      profile point; ribs: that many lines down it */
+  function lathe(o) {
+    const prof = o.profile || [[0, -100], [80, -100], [80, 100], [0, 100]];
+    const ribs = o.ribs ?? 0, n0 = o.n ?? 48, n = ribs ? Math.ceil(n0 / ribs) * ribs : n0;
+    const P = (k, i) => { const a = TAU * i / n, [r, y] = prof[k]; return [r * Math.cos(a), y, r * Math.sin(a)]; };
+    const it = mesh({ ...o, tris: cachedTris({ profile: prof, n }, () => {
+      const tris = [];
+      for (let k = 0; k + 1 < prof.length; k++) {
+        for (let i = 0; i < n; i++) {
+          const a = P(k, i), b = P(k, i + 1), c = P(k + 1, i + 1), d = P(k + 1, i);
+          if (prof[k][0] > 1e-9) tris.push([a, b, c]); // no sliver of a triangle where the profile meets the axis
+          if (prof[k + 1][0] > 1e-9) tris.push([a, c, d]);
+        }
+      }
+      return outward(tris);
+    }) });
+    const base = it.lines;
+    it.kind = 'mesh';
+    it.lines = (eL) => {
+      const out = base(eL);
+      if (o.rings) prof.forEach(([r], k) => { if (r > 1e-9) out.push({ pts: Array.from({ length: n + 1 }, (_, i) => P(k, i)) }); });
+      for (let j = 0; j < ribs; j++) out.push({ pts: prof.map((_, k) => P(k, j * n / ribs)) });
+      return out;
+    };
+    return it;
+  }
+
+  /** a flat outline [[x, y], ...] (any shape, no holes) pushed d deep along z, its face to us */
+  function extrude(o) {
+    let sh = (o.shape || [[-100, -100], [100, -100], [100, 100], [-100, 100]]).slice();
+    if (sh.length > 2 && Math.hypot(sh[0][0] - sh[sh.length - 1][0], sh[0][1] - sh[sh.length - 1][1]) < 1e-9) sh.pop();
+    const hd = (o.d ?? 60) / 2, F = (p) => [p[0], p[1], -hd], B = (p) => [p[0], p[1], hd];
+    return mesh({ ...o, tris: cachedTris({ shape: sh, d: hd * 2 }, () => {
+      let area = 0;
+      sh.forEach((p, i) => { const q = sh[(i + 1) % sh.length]; area += p[0] * q[1] - q[0] * p[1]; });
+      const tris = [];
+      for (const [a, b, c] of earcut(sh)) {
+        tris.push(toward([F(sh[a]), F(sh[b]), F(sh[c])], [0, 0, -1]));
+        tris.push(toward([B(sh[a]), B(sh[b]), B(sh[c])], [0, 0, 1]));
+      }
+      sh.forEach((p, i) => {
+        const q = sh[(i + 1) % sh.length], dx = q[0] - p[0], dy = q[1] - p[1];
+        const want = area > 0 ? [dy, -dx, 0] : [-dy, dx, 0]; // away from the outline's inside
+        tris.push(toward([F(p), F(q), B(q)], want), toward([F(p), B(q), B(p)], want));
+      });
+      return tris;
+    }) });
+  }
+
+  /** a simple polygon [[x, y], ...] cut into triangles (ear clipping): [[i, j, k], ...] */
+  function earcut(pts) {
+    const n = pts.length, idx = [...Array(n).keys()], out = [];
+    let area = 0;
+    pts.forEach((p, i) => { const q = pts[(i + 1) % n]; area += p[0] * q[1] - q[0] * p[1]; });
+    const s = area > 0 ? 1 : -1, cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const inside = (p, a, b, c) => s * cr(a, b, p) >= 0 && s * cr(b, c, p) >= 0 && s * cr(c, a, p) >= 0;
+    for (let guard = 0; idx.length > 3 && guard < n * n; guard++) {
+      let cut = false;
+      for (let i = 0; i < idx.length; i++) {
+        const a = idx[(i + idx.length - 1) % idx.length], b = idx[i], c = idx[(i + 1) % idx.length];
+        if (s * cr(pts[a], pts[b], pts[c]) <= 0) continue; // a reflex corner is no ear
+        if (idx.some((j) => j !== a && j !== b && j !== c && inside(pts[j], pts[a], pts[b], pts[c]))) continue;
+        out.push([a, b, c]); idx.splice(i, 1); cut = true; break;
+      }
+      if (!cut) break; // what is left does not cut: an outline that crosses itself
+    }
+    if (idx.length === 3) out.push(idx.slice());
+    return out;
+  }
+
+  // a lathe's or an extrusion's triangles, kept per shape so mesh()'s edges are worked out once
+  // per shape, not per frame (the shape is the key: its numbers, not the object passed in)
+  const SHAPES = new Map();
+  function cachedTris(key, make) {
+    const k = JSON.stringify(key);
+    let t = SHAPES.get(k);
+    if (!t) { t = make(); SHAPES.set(k, t); if (SHAPES.size > 200) SHAPES.delete(SHAPES.keys().next().value); }
+    return t;
+  }
+
   /* ------------------------------------------------------------ globe helpers */
   const ll = (lat, lng, r = 1) => {
     const φ = lat * RAD, λ = lng * RAD;
@@ -393,7 +505,7 @@
     return { x: q[0], y: q[1], seen: seen(w, SK.eye3(), sol, null, false, 1e-3, 1e-3) };
   }
 
-  SK.L3 = { sphere, box, cylinder, mesh, path, ll, arc, obj, at };
+  SK.L3 = { sphere, box, cylinder, mesh, lathe, extrude, path, ll, arc, obj, at };
 
   /* ------------------------------------------------------------ what the eye sees */
   let EPS = 1e-3; // set per test: how far along a ray a hit must be to count (world units = local t)
@@ -485,7 +597,21 @@
     const col = it.o.fill; if (!col) return;
     const eL = it.P.local(eye), a = (it.o.alpha ?? 1) * (o.alpha ?? 1);
     SK.alpha(a, () => {
-      if (it.faces) { // flat faces, lit like space.js's
+      if (it.kind === 'mesh') { // many small faces: solid and seamless (a wash's ragged edge showed every seam)
+        const L = unit(it.o.light ?? o.light ?? [-0.45, -0.75, -0.55]), amb = it.o.ambient ?? o.ambient ?? .55;
+        const F = it.faces(eL).map(([pts, n]) => [pts.map(it.P.world), n]);
+        F.sort((f, g) => depth(g[0]) - depth(f[0]));
+        const c = SK.ctx(), hex = /^#[0-9a-f]{6}$/i.test(String(col));
+        c.save(); c.lineWidth = 1.2; c.lineJoin = 'round';
+        for (const [W, n] of F) {
+          const q = W.map(proj2); if (q.some((x) => !x)) continue;
+          const lit = amb + (1 - amb) * clamp(dot(unit(mul(it.P.R, n)), L));
+          const shade = hex ? SK.mix(col, SK.C.ink, (1 - lit) * .55) : col;
+          c.fillStyle = shade; c.strokeStyle = shade;
+          c.beginPath(); c.moveTo(q[0][0], q[0][1]); c.lineTo(q[1][0], q[1][1]); c.lineTo(q[2][0], q[2][1]); c.closePath(); c.fill(); c.stroke();
+        }
+        c.restore();
+      } else if (it.faces) { // flat faces, lit like space.js's
         const F = it.faces(eL).map(([pts, n]) => [pts.map(it.P.world), n]);
         F.sort((f, g) => depth(g[0]) - depth(f[0]));
         F.forEach(([W, n], i) => {
