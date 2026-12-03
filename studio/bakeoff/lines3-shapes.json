@@ -1,0 +1,14 @@
+{
+ "about": "Round 2 of line-drawn 3D: turned and pushed shapes (L.lathe, L.extrude). Do films that need a bottle, a lens, gears or chess pieces draw them in the round, clearly, in the film's look -- and still read to their audience? Arms: before = main f9b0142, shapes = branch line-3d 643675c. Compare by eye: the lighthouse's lamp and lens, the bicycle's gears meshing, the bottle turning on its collage page, each chess piece recognisable; nothing showing through what is in front of it.",
+ "seconds": 30,
+ "prompts": [
+  {"id": "lighthouse", "look": "drawn", "audience": "teenagers and adults",
+   "prompt": "How a lighthouse lens throws a small lamp's light 30 kilometres out to sea, explained in 30 seconds."},
+  {"id": "gears", "look": "drawn", "audience": "teenagers and adults",
+   "prompt": "How the gears on a bicycle make climbing a hill easier, explained in 30 seconds."},
+  {"id": "bottle", "look": "collage", "audience": "grown-ups",
+   "prompt": "The story of the glass bottle in 30 seconds: blown one at a time by mouth for two thousand years, then made by machine, a million a day. A wry narrator."},
+  {"id": "chess", "look": "drawn", "audience": "families: children 6-10 and their grown-ups",
+   "prompt": "A 30-second film for children: how each chess piece moves, from the pawn to the queen."}
+ ]
+}
