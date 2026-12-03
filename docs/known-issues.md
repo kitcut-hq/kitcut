@@ -1334,7 +1334,7 @@ overlap once. `Pool.hold` waits inside it. The phase's wall time (`film.limits` 
 for a short film) still bounds a film that waits too long. `studio/test_sched.py` checks the
 clock mid-wait and with two waits at once.
 
-## KI-000: Films encoded in the browser played too contrasty until 2026-12-02 (fixed)
+## KI-070: Films encoded in the browser played too contrasty until 2026-12-02 (fixed)
 
 Edge's software H.264 writes full-range luma and says so; `sketch-render.py` wrote
 `video_full_range_flag=0` over it, and the web copy was made from that. A `#3a1c0d` brown came out
