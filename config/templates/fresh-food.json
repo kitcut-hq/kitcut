@@ -1,0 +1,46 @@
+{
+ "_about": "The spec of kitcut.ai's 'Food ad' template. Its film is projects/fresh-food (made-up sample). No narration: sound is film.js's own. Search phrase: food ad (6,600 a month, US). One idea on purpose: one cut, and the cut face is the page.",
+ "title": "Food ad",
+ "description": "A 9-second food ad for a juice bar, a salad or smoothie place, meal prep, a grocer or a farm box, told by one cut. A giant flat fruit or vegetable fills the frame under your first words; on the beat a single stroke slices it clean, words and all; the halves swing open to the bright pattern inside; one cut face rolls in as a wheel and each slice brings a line of what you make; then the slices draw back to the rim and the cut face becomes the page for your name, your offer and where to order. Orange, avocado, tomato, lemon, kiwi, watermelon or beet, with your own colours around it. Music only. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/fresh-food",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 3
+ },
+ "moments": [
+  0.5,
+  1.58,
+  2.02,
+  2.25,
+  2.7,
+  3.4,
+  4.8,
+  8.5
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Sliced",
+  "for you.",
+  "Sliced for you.",
+  "Orange",
+  "Carrot",
+  "Ginger",
+  "Alder Street"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for our juice bar, Sunny Press, 214 Alder Street. Orange, carrot and ginger juice. Any juice and toast for $9. Pink and orange.",
+ "brief": "A 9-second fresh food ad, 60 fps, no narration, on a 120 bpm clock that never moves with the content. One giant flat fruit or vegetable fills the frame under the first words (0); at 1.5 s one stroke slices it, the words on it and the ground behind it; at 2 s the halves part and turn their cut faces up on the second ground; one face rolls in as a wheel whose wedges bring three lines (3, 4, 5 s); at 6 s its wedges draw back to the rim and the open core is the page for the name, the offer and where to order, held to the end. It is ONE scene on purpose: never add scenes, pictures, captions, people, plates or other food, and never redraw the fruit. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit: it writes score.json and sfx.json from the film and mixes them.\n\nThe frame is 9:16 unless asked for a feed or a square (1:1). The one film.js lays both out.\n\nFields:\n- piece: 'orange', 'avocado', 'tomato', 'lemon', 'kiwi', 'watermelon' or 'beet', spelled so. The one nearest to what they sell: juice bar orange, salads and bowls avocado, groceries or a farm box tomato, smoothies kiwi, lemonade lemon, summer or fruit watermelon, roots, farm or cold-pressed beet. Its own natural colours stay.\n- hello: 1-2 short lines, up to ~10 characters each ('Sliced' / 'for you.'), printed on the fruit and cut with it. It reads best when it is about cutting, pressing, picking or lunch. Never a claim the person did not make ('fresh', 'organic', 'local', 'healthy', 'raw', 'cold-pressed' only when they said it) and never a health claim.\n- lines: exactly three, each 1-3 words, up to ~15 characters, one word is best: what is in it or what they sell ('Orange' / 'Carrot' / 'Ginger'; 'Salads' / 'Bowls' / 'Wraps'), only from what they said or their page. Fewer than three known: three short facts they did give (the days, the area, the order way).\n- name: as they write it. name_in_logo: true when the logo already spells it (then it is not set again).\n- logo: the key template_pictures(logo='upload1') answers with, or null (the name is then set large: the usual case). It stands flat and still on the core, which is cream for orange, lemon, tomato, kiwi and watermelon, dark brown for avocado, dark purple for beet: if it does not read there give logo_panel a colour it reads on, else null.\n- offer: one short line, up to ~22 characters, in a pill: a price, a deal, a delivery ('Any juice + toast $9', 'Order by noon'), only as given; '' when there is none. Never an invented price.\n- where: 0-2 short lines, up to ~26 characters each: the web address without https, the street, the phone or the market; only what was given or the page states; [] when none.\n- brand: {ground, second, main, ink, paper}. ground is behind the whole fruit, second behind the cut faces, main the offer pill; ink the dark word colour, paper the light one. Their own colours. ground and second must differ clearly from each other and from the fruit's skin (an orange wants no orange ground, a tomato no red, an avocado no dark green); ground light or bright, second a strong colour that sets off the fruit. No brand colours known: warm, juicy ones. The film swaps a ground that would hide the fruit and any word colour that would not read.\n\nLook at stills at 0.5, 1.8, 2.2, 3.4, 4.6, 5.5 and 8.5 s: the fruit clear of its ground, the lines whole inside their wedges, the last page whole inside the core. In another language translate every word; the face carries Latin and Cyrillic."
+}

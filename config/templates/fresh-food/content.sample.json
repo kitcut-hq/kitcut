@@ -1,0 +1,12 @@
+{
+ "piece": "orange",
+ "hello": ["Sliced", "for you."],
+ "lines": ["Orange", "Carrot", "Ginger"],
+ "name": "Sunny Press",
+ "logo": null,
+ "name_in_logo": false,
+ "logo_panel": null,
+ "offer": "Any juice + toast $9",
+ "where": ["sunnypress.example", "214 Alder Street"],
+ "brand": { "ground": "#ffd9b0", "main": "#e23a5f", "ink": "#4a1220", "paper": "#fff8ea", "second": "#f7567c" }
+}

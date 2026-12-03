@@ -1,0 +1,13 @@
+{
+ "labels": ["Before", "After"],
+ "before": ["Cracked", "Slow", "3%"],
+ "turn": "Meet Little Volt",
+ "after": ["Clear", "Quick", "100%"],
+ "number": {"row": 3, "from": 3, "to": 100, "pre": "", "post": "%"},
+ "photos": {"before": "", "after": ""},
+ "name": "Little Volt Phone Repair",
+ "logo": null, "name_in_logo": false, "logo_panel": "",
+ "offer": "Screens and batteries, done while you wait",
+ "link": "littlevolt.example",
+ "brand": {"before": "#bdbbb4", "main": "#cdf545", "bar": "#4324e8"}
+}
