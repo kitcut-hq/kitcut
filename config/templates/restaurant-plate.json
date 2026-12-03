@@ -1,0 +1,47 @@
+{
+ "_about": "The spec of kitcut.ai's 'Restaurant ad' template. Its film is projects/restaurant-plate (local). No narration: sound is film.js's own. One scene on purpose: a plate from above turns a quarter on each bar (owner, 2026-12-02: one idea, the motion does the work).",
+ "title": "Restaurant ad",
+ "description": "A 10-second restaurant ad with one plate in it. Seen from above, your dish rises into the frame under the first line of a three-line sentence, turns a quarter on each bar of the music as the next line lands and your next brand colour opens out behind it, then rolls to the top to make room for your news, your name or logo and your address. Large serif type, flat colour, music only. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/restaurant-plate",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 4
+ },
+ "moments": [
+  0.5,
+  1.5,
+  2.7,
+  3.6,
+  5.2,
+  6,
+  7.8,
+  9.5
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Now open",
+  "To your",
+  "table.",
+  "To the",
+  "fire.",
+  "From the",
+  "Open",
+  "Reservations open"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for our new trattoria, Casa Lucia, 31 Mill Street, Boston. Handmade pasta every morning. Now open for dinner. A photo of our tagliatelle is attached.",
+ "brief": "A 10-second restaurant ad, 60 fps, no narration, 96 bpm: a bar is 2.5 s and the clock never moves with the content. One plate seen from above is the whole film: it rises (0), turns and the ground changes on 2.5 and 5 s, and rolls to the top on 7.5 for the name. It is ONE scene on purpose: never add scenes, captions, people or other dishes. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit.\n\nThe frame is 9:16 unless asked for a feed (1:1); the one film.js lays both out.\n\nFields:\n- lines: exactly three beats, each 1-2 short lines of up to ~13 characters, together one sentence about this food ('From the' 'boat.' / 'To the' 'fire.' / 'To your' 'table.'). From what the person said or their page says: never a claim they did not make (organic, best, award). In their language.\n- news: a short tag above the name, up to ~18 characters ('Now open', 'Lunch from noon', 'Valentine’s menu'), or ''.\n- name; logo: the key template_pictures(logo='uploadN') answers with (it stands flat on a paper panel instead of the name), or null.\n- address: 0-2 short lines (street, then town or a phone number), only what was given or their page states.\n- plate: {image, cut, focus, words}. THE picture. (1) A photo the person attached of their dish: image is its key; cut true only when it is a cut-out of a round plate from straight above on a transparent ground (then it turns as it is); for any other photo cut is false and the film puts it inside a drawn white plate: choose focus [x, y] (0-1) on the food. (2) Nothing attached: look for a photo of that very dish on the restaurant's own site if they gave a link, else a freely licensed one of the dish (Unsplash, Pexels, Wikimedia Commons: the picture tool, then image 'web_name', cut false), shot from above when you can. (3) Nothing fits: image '' and words: the dish's name in one or two words, set on an empty plate, which is a real ad too. The sample's own picture (sample1) must not remain.\n- brand: {a, b, c, ink, paper}. a, b, c are the three grounds in order, the restaurant's own colours or warm ones from its food: clearly different from each other, none of them white or near white (the plate is white), c the deepest. ink the dark word colour, paper the light one. Words change by themselves to what reads.\n\nLook at stills at 1.5, 3.6, 6 and 9 s: words whole and clear of the plate, the food filling the plate, the name readable.  In another language translate every word; the faces carry Latin and Cyrillic."
+}
