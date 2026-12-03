@@ -1,5 +1,5 @@
 {
- "about": "Round 2 of line-drawn 3D: turned and pushed shapes (L.lathe, L.extrude). Do films that need a bottle, a lens, gears or chess pieces draw them in the round, clearly, in the film's look -- and still read to their audience? Arms: before = main f9b0142, shapes = branch line-3d 643675c. Compare by eye: the lighthouse's lamp and lens, the bicycle's gears meshing, the bottle turning on its collage page, each chess piece recognisable; nothing showing through what is in front of it.",
+ "about": "Round 2 of line-drawn 3D: turned and pushed shapes (L.lathe, L.extrude). Do films that need a bottle, a lens, gears or chess pieces draw them in the round, clearly, in the film's look -- and still read to their audience? Arms: before = main f9b0142, shapes = branch line-3d 12f2d8c+ (round 2: lathe, extrude). Compare by eye: the lighthouse's lamp and lens, the bicycle's gears meshing, the bottle turning on its collage page, each chess piece recognisable; nothing showing through what is in front of it.",
  "seconds": 30,
  "prompts": [
   {"id": "lighthouse", "look": "drawn", "audience": "teenagers and adults",
