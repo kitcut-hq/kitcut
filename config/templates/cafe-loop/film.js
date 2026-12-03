@@ -83,7 +83,7 @@
       const c = ctx(), fillFrame = (f) => { c.fillStyle = f; c.fillRect(-W, -H, 2 * W, 2 * H); };
       fillFrame(B.paper);
       // where the circle is
-      const rise = E.out(seg(t, -.5, 2.4)), go = spring(seg(t, A - .12, .95)), dive = io(seg(t, M - .18, .72)), back = io(seg(t, Z - .3, 1.0)), settle = Math.exp(-5 * Math.max(0, t - Z - .75)) * Math.sin(Math.max(0, t - Z - .75) * 11) * 16 * K;
+      const rise = E.out(seg(t, -.5, 2.4)), go = spring(seg(t, A - .12, .95)), dive = io(seg(t, M - .18, .72)), back = io(seg(t, Z - .24, .95)), settle = Math.exp(-5 * Math.max(0, t - Z - .75)) * Math.sin(Math.max(0, t - Z - .75) * 11) * 16 * K;
       let x = 0, y = lerp(lerp(LOW + 260 * K, LOW - 150 * K, rise), CUPY, go), r = lerp(R0, RC, go);
       const ang = lerp(2.5, .75, seg(t, 1.6, 2.6));
       // the ground opens out from behind the sun
@@ -104,17 +104,17 @@
         if (back <= 0) SK.alpha(clamp(dive * 25), () => disc(0, yy, rin, COF));
         if (back <= 0 && t > M + .1) {
           const s = 740 * K, hr = D.open.hour, t0 = M + .28, c2 = io(seg(t, t0 - .06, 1.0)) * 3, inn = 1 - E.out(seg(t, M + .16, .4));
-          type(D.open.label, 0, -s * .6, 88 * K, M + .12, Z - .38, WHITE, { wt: 560, ls: -.01 });
+          type(D.open.label, 0, -s * .6, 88 * K, M + .12, Z - .52, WHITE, { wt: 560, ls: -.01 });
           c.save(); c.beginPath(); c.rect(-W / 2, -s * .46, W, s * .94); c.clip(); // the hour rolls in like a clock
-          const out = seg(t, Z - .34, .34) ** 3; c.font = `700 ${s}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = B.main;
+          const out = seg(t, Z - .5, .32) ** 3; c.font = `700 ${s}px Inter`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = B.main;
           for (let k = 0; k <= 3; k++) { const v = ((hr - 3 + k - 1 + 24) % 12) + 1; if (Math.abs(k - c2) < 1.02) c.fillText(String(v), 0, (k - c2) * s * .95 + inn * s - out * s * 1.1 + s * .03); }
           c.restore();
-          type(D.open.suffix, 0, s * .78, 130 * K, M + .85, Z - .36, WHITE, { ls: .02 });
+          type(D.open.suffix, 0, s * .78, 130 * K, M + .85, Z - .5, WHITE, { ls: .02 });
         }
       }
       if (back > 0) {
         fillFrame(B.ground);
-        const rr = Math.exp(lerp(Math.log(H * 1.1), Math.log(RE), back)) + Math.sin(t * 3.1) * 2 * K, yy = lerp(0, YE, back) - settle;
+        const rr = Math.exp(lerp(Math.log(H * .72), Math.log(RE), back)) + Math.sin(t * 3.1) * 2 * K, yy = lerp(0, YE, back) - settle;
         shadow(0, yy, rr, .35, 900 * K * io(seg(t, Z + .5, .9)), .1 * seg(t, Z + .5, .5));
         cup(0, yy, rr, 1, t, {});
         steam(0, yy - rr * .3, rr * .86, t, Z + .9, END + 1);
