@@ -39,6 +39,7 @@ import subprocess
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import motion  # noqa: E402
+import shots  # noqa: E402
 
 EFFORT = "high"
 CALL_S = 300  # one call's time; past it the reader has failed and the film goes on
@@ -87,7 +88,16 @@ MAX_STRIPS = 12  # ... and all the studio renders: its own moments first come fi
 SHEET_W = 1568  # what a sheet is sent at: the model sees no more of a wider one
 # which of the machine's moments get a close-up, most telling first (a wash shows on the sheets;
 # a pop is usually a thing meant: a character coming out from behind something)
-STRIP_KINDS = ("double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "edge", "fast")
+STRIP_KINDS = ("double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "overtext", "edge", "fast")
+# the machine's notes the reader is not given: how a shot is composed round its subject (headroom,
+# walking room, the shot list's sizes), words over a body that may be its label, and what a [meant]
+# shot set aside. The author is told them in the motion check; a reader given them judged taste.
+NOT_READ = ("shot", "headroom", "room", "text", "meant")
+
+
+def not_read():
+    """NOT_READ, and words over a face until they are promoted (FACES_TO_FIX, below)."""
+    return NOT_READ + (() if FACES_TO_FIX else ("overtext",))
 
 
 def system():
@@ -202,6 +212,7 @@ def first_text(mat, events, n_sheets):
         )
     else:
         out.append("\nThe film has no narration.")
+    events = [e for e in events or () if e.get("kind") not in not_read()]
     if events:
         out.append(
             "\nWhat the machine noted in the drawing code (moments to look at, not verdicts):\n"
@@ -294,6 +305,8 @@ def moments(events, closer):
             out.append((round(t, 1), why))
 
     for kind in STRIP_KINDS:
+        if kind in not_read():
+            continue
         for e in events:
             if e["kind"] == kind:
                 # a long one (a body cut for ten seconds): its start and its middle
@@ -544,11 +557,29 @@ MEASURED_S, MAX_MEASURED = 3.0, 2
 # sliver, 2026-12-02: seen by both, fixed by neither).
 EDGE_MEASURED_S, MAX_EDGES = motion.EDGE_S, 3
 MAX_FAST = 2  # camera moves measured faster than the film (motion.py `fast`), told as `camera`
+# ... and words laid over a face (motion.py `overtext`), held as long as an edge: a must, the one
+# framing fault a viewer cannot look past -- the face is what they look at. Where the reader called the
+# same moment `text`, its words go, made a must and marked measured; else the machine's, as `text`.
+# Up to MAX_EDGES of them, on their own count. Words over the rest of a body are a label as often as
+# not, and stay with the author, as does a cast figure's top, which is only a guess at its head.
+# FACES_TO_FIX: on (2026-12-03). Its first two versions measured a cast figure's head as the top of
+# its box and raised 14 faces, then 3, on 31 films of 2026-11, and none was one (a call's box ran
+# four times a cat's width; a queen's held her carrier; a host's name plate sat under her face).
+# Faces are measured now: found in the film's own pictures (_faces.py), or laid out by the engine
+# (SK.head, an actor). On 65 films (the 31, 25 painted and collage films of 2026-11/12, and nine whose
+# reader had found a title on a face) that raised 3: 2 real -- a card over a hairdresser's mouth
+# (mzbcel, which the reader had missed), a title across a mother's eyes (okirkk) -- and 1 borderline
+# (a message bubble across a boy's chin, zaet6m); none plainly false. studio/README.md has the rest.
+# Off, only the author is told, in the motion check; the reader neither gets the note nor spends a
+# close-up on it.
+FACES_TO_FIX = True
 
 
 def measured(findings, events):
     """The machine's own findings to add to the reader's: a figure in two pieces for MEASURED_S or
-    more, where the reader reported no `apart` in that stretch."""
+    more, where the reader reported no `apart` in that stretch; camera moves too fast; words over a
+    face (a must); what the frame's edge cuts. Where the reader saw the same, its finding is marked
+    measured instead."""
     out = []
     for e in events or ():
         if e.get("kind") != "apart" or e["t1"] - e["t0"] < MEASURED_S:
@@ -595,6 +626,28 @@ def measured(findings, events):
                 "what": "Measured in the drawing code: " + what + ".",
                 "fix": fix_[:1].upper() + fix_[1:] + ".",
                 "must": False,
+                "measured": True,
+            }
+        )
+    faces = []
+    for e in events or ():
+        if not FACES_TO_FIX or e.get("kind") != "overtext" or e["t1"] - e["t0"] < EDGE_MEASURED_S - 0.15:
+            continue
+        seen = [f for f in findings if f["kind"] == "text" and f["t0"] <= e["t1"] and f["t1"] >= e["t0"]]
+        for f in seen:
+            f["measured"] = f["must"] = True  # the reader saw it too: its words, made a must
+        if not seen:
+            faces.append(e)
+    for e in sorted(faces, key=lambda e: e["t0"] - e["t1"])[:MAX_EDGES]:
+        what, _, fix_ = e["text"].rpartition(": ")
+        out.append(
+            {
+                "t0": round(e["t0"], 1),
+                "t1": round(e["t1"], 1),
+                "kind": "text",
+                "what": "Measured in the drawing code: " + what + ".",
+                "fix": fix_[:1].upper() + fix_[1:] + "." if fix_ else "Move the words clear of the face.",
+                "must": True,
                 "measured": True,
             }
         )
@@ -915,7 +968,7 @@ def folder_events(d, force=False):
             rep = json.load(f).get("probe") or {}
     except (OSError, ValueError):
         rep = {}
-    return motion.shown(motion.events(rep), fr)
+    return motion.shown(motion.events(rep, shots=shots.of_file(os.path.join(d, "film.js"))), fr)
 
 
 def folder_view(d, title=""):
@@ -991,9 +1044,15 @@ def main():
         d = os.path.abspath(a.folder)
     if a.machine:
         ev = folder_events(d)
+        aside = [e for e in ev if e["kind"] == "meant"]
+        ev = [e for e in ev if e["kind"] != "meant"]
         print("%d moment(s) the drawing code points at:" % len(ev))
         for e in ev:
-            print("- %s" % e["text"])
+            print("- [%s] %s" % (e["kind"], e["text"]))
+        if aside:
+            print("\n%d set aside by a [meant] shot in the shot list:" % len(aside))
+            for e in aside:
+                print("- [%s] %s" % (e["was"], e["text"]))
         return
 
     async def ask(text, images):

@@ -86,6 +86,7 @@ import _env  # noqa: E402 -- re-execs into .venv; before any 3rd-party import
 import _encode  # noqa: E402
 import _heads  # noqa: E402
 import _actor  # noqa: E402
+import _faces  # noqa: E402
 import _project  # noqa: E402
 import _sketch  # noqa: E402
 
@@ -1202,6 +1203,8 @@ def main():
                 sess = Session(light, on_still=save, size=size)
                 sess.run("stills=" + args.stills)
                 if sess.report is not None:  # the page's SK.REPORT(), beside the stills
+                    if args.probe:  # the faces in the pictures it drew (_faces.py)
+                        _faces.add(m, sess.report.get("probe"), _sketch.rel)
                     with open(os.path.join(rdir, "report.json"), "w", encoding="utf-8") as f:
                         json.dump(sess.report, f, ensure_ascii=False)
                 if args.sheet:

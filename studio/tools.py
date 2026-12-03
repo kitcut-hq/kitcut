@@ -32,6 +32,7 @@ from claude_agent_sdk import create_sdk_mcp_server, tool
 
 import motion
 import procs
+import shots
 import validate
 from film import (
     HOME,
@@ -83,11 +84,17 @@ EVENTS_TOLD, EVENTS_MAX = (
         "jump",
         "squash",
         "fast",
+        "overtext",
         "edge",
+        "headroom",
+        "room",
+        "shot",
+        "text",
         "small",
     ),
     12,
 )
+MEANT_MAX = 4  # framing events a [meant] shot set aside: listed apart, so the author knows they were
 PEOPLE_WAIT_S = 420  # the longest a picture tool waits for the people to be drawn (agent.py)
 # what one film may bring in from the web (web-grab.py): pictures and page photographs together,
 # and font families -- each is inlined into the film's page, which a phone downloads whole
@@ -1105,7 +1112,8 @@ class Tools:
         try:
             with open(self.film.path("temp", "motion", "report.json"), encoding="utf-8") as f:
                 rep = json.load(f).get("probe") or {}
-            ev = motion.shown(motion.events(rep), self.film.path("temp", "motion"))
+            plan = shots.of_file(self.film.path("film.js"))
+            ev = motion.shown(motion.events(rep, shots=plan), self.film.path("temp", "motion"))
         except Exception as e:  # noqa: BLE001 -- a pointer the film can do without, never a failure
             self.emit({"type": "log", "text": "the drawing code could not be read: %s" % e})
             return []
@@ -1135,6 +1143,12 @@ class Tools:
                 "`strip` each and look -- a door or a card may turn through flat, a body may not; "
                 "a character may be half hidden on purpose):\n"
                 + "\n".join("- " + e["text"] for e in told_ev)
+            )
+        aside = [e for e in events if e["kind"] == "meant"][:MEANT_MAX]
+        if aside:
+            text += (
+                "\n\nSet aside because your shot list marks the shot [meant] (cut on purpose; "
+                "nothing else reads them):\n" + "\n".join("- " + e["text"] for e in aside)
             )
         return text + told
 

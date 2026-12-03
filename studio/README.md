@@ -638,6 +638,96 @@ under a third of the view). Nothing above looked at the camera itself. Three add
 - **A kind for the reader** (`prompts/review.md`): `camera`, and the fix turn takes it like
   `text` and `float` (`EASY`); a reframe gets a close-up (`STRIP_KINDS`).
 
+**What the frame cuts and what it covers (2026-12-02).** The owner's framing guidelines ask for
+every frame composed on purpose. The directing round taught the author the rules (`prompt.md`,
+"Where the frame cuts") and measured two of them; this round adds the rest that boxes can measure.
+Every one is a measurement in frame fractions, turned into a sentence by `motion.py`; none fails a
+film, and nothing reframes a shot by itself (it would fight the author's camera at the thresholds).
+
+- **What the edge cuts** (`edge`, probe.js `e` and the cast's boxes). Words cut by the frame at any
+  size; a thing that shows only a sliver (`EDGE_SLIVER`, under 15% of it) or is nicked (over
+  `EDGE_NICK`, 85%); a standing figure cut by the bottom edge through 55-97% of its height
+  (`EDGE_LEGS`: its legs) or at the neck. Held 1.2 s (`EDGE_S`). Umbrella (the directing bakeoff)
+  cut its girl at the knees and "MARKET DAY" short of its first letters. Up to three go to the
+  fix turn as measured cutoffs (`review.MAX_EDGES`), in the reader's words when it saw them too.
+- **A camera move faster than the film** (`fast`, `sh` and `d`): over 0.3 s within one shot,
+  zoom faster than `FAST_ZOOM` or a pan faster than `FAST_PAN`. Star's push that doubled the
+  picture in 0.6 s over a bedtime line. Up to two reach the fix turn as `camera`.
+- **The shot list as data** (`studio/shots.py`). The `// Shots:` block the author writes under
+  `// For:` is parsed: times (`0.0-3.1`, `0:18-0:20.5`, `25-end`), words, feeling, the first size
+  word (wide, medium -- a two-shot is one --, close, insert). Two tags may end a line: `@name`, the
+  shot's subject, and `[meant]`, which sets the shot's framing events (edge, overtext, text,
+  headroom, room) aside as kind `meant`: listed to the author and by `review.py --machine`, never
+  read nor sent to the fix turn. `shot`: a shot planned close whose subject is wide throughout,
+  or planned wide and filling the frame throughout (`SIZE_CLOSE` 1.6 frame heights or under 40%
+  shown is close, `SIZE_WIDE` under 0.5 whole on the frame is wide); a push in that gets there,
+  or one step off, is not told.
+- **Words over a face** (`overtext`, probe.js `tx`: every piece of words, any size, with the cast
+  call that drew it and when in the frame it was drawn). Where the face is:
+  - **in the film's own pictures** (a painted film's people, a collage's cut-outs): sketch-render
+    `--probe` looks for faces in each picture the film drew (`scripts/_faces.py`: YuNet,
+    head-rig.py's model, on the clean picture before any words are laid on it) and saves them as
+    `report.faces`; probe.js `pp` says where each draw of a picture lands on the frame and which part
+    of it was drawn, and `motion.py` puts each face there, through the camera. A face is brows to
+    chin round YuNet's five landmarks (its own box runs to the hairline); one counts with half of it
+    on the frame, its eyes, and its brows (`FACE_SHOWS`, `FACE_CUT`): a face the frame's top cuts
+    at the eyes is an edge's business. Words drawn before the picture are under it, not over it;
+  - **a head the engine lays out** (`fg`): an actor pack's head, or the face `SK.head` says it drew
+    (brow to chin, not `SK.headBox`, which runs to a photo's shoulders), less its last sixth, where
+    a name plate sits;
+  - and, as a guess, **a figure the cast draws**: the top `FACE_PART` (30%) of its opaque marks,
+    never in a box more than `FACE_WIDE` (2.5) times wider than tall (a band across the frame is a
+    sky or a shelf). A guess is told to the author only, as `text` ("over the top of the queen,
+    where its head would be"): a member's calls hold its props too (the queen's came with her
+    carrier), and every face it raised on the November films was wrong.
+  Words lie over a face when `OVER_MIN` (20%) of their box is on it with their middle there, or
+  when they cover `FACE_COVER` (15%) of the face (a banner run across a cheek); held 1.2 s. Not
+  counted: the narration's own captions (`cap`), words a figure draws itself, a sound word beside a
+  face. Over the rest of a body it is `text`, told to the author only (a label meant for it, as
+  often as not). A measured face (`overtext`) reaches the fix turn as a must
+  (`review.FACES_TO_FIX`): see below.
+- **Room round a figure** (`headroom`, `room`). Headroom: a figure whole on the frame, a quarter of
+  it tall or more, with less than 2% of the frame above it (`HEAD_MIN`); or the only figure, cut by
+  the bottom edge and half the frame tall or more, whose top sits below 35% of the frame
+  (`HEAD_MAX`). A figure on its way somewhere (`MOVING`) is exempt. Walking room: a figure moving
+  steadily one way within one shot (`ROOM_SPEED`, 5% of the view a second, for `ROOM_S` 1.5 s)
+  with under 5% of the frame ahead of it and over 30% behind, unless it crosses that edge within
+  a second (an exit). Room towards a gaze is not measured: the probe does not know which way a
+  figure faces. Both are told to the author only.
+- **Who a figure is.** A cast member's calls (its whole box, as the shared checks use), an actor or
+  a head the engine draws for a film's own code (`fg`), and a tall cut-out picture of the film's own
+  (`im`; not a page from `pics`). For the new checks a cast call is measured round its opaque marks
+  only (`solid`): a call's box bounds its glow, its ground shadow and its curves' handles, and a
+  sitting cat's ran four times her width. A person a film draws with its own local functions has no
+  name and no box (star's brothers, the explainers): docs/known-issues.md KI-070.
+
+Calibration (2026-12-02, `review.py --folder --machine`, no Claude call): the four films of
+`studio/bakeoff/directing.json`, The Last Star, and 26 films of November with cast members, heads
+or actors. The kinds that were there before are unchanged on every one. The new ones, checked by
+eye, frame by frame: with a call's whole box they raised 34 (14 faces, 17 bodies, 3 headroom) and
+not one was a fault; round the opaque marks, with the words' middle on the head, 15 -- 3 faces
+(none real: a portrait's name plate over a cat's crown, a name tag on a chest, "The End" over a
+star), 10 bodies (labels on posters and suitcases, as meant), 1 headroom (umbrella's girl low
+under the falling umbrella, the shot's point) and 1 walking room (Warrior Cats: Graypaw walking
+into the right edge, a real one). No film of November has a shot list yet (directing shipped that
+day), and the bakeoff's drawn films draw their people in their own code, so `shot` has not met a
+film it could measure. Hence: all of it is told to the author only, and the reader is told none
+of it but `edge`, as before. `[meant]` and the shot list cost nothing where they are absent.
+
+Words over a face, again (2026-12-03): the November films had no face covered, and the reader's own
+findings showed why the check never met one: of nine films whose reader had found a title on a face,
+seven were painted, their people inside paintings no drawing call names. So faces are looked for
+in the film's own pictures (`scripts/_faces.py`), and a cast figure's head, only ever a guess,
+went to the author. Rerun from saved probe reports on 65 films -- the 31 above, 25 painted and
+collage films of 2026-11/12, and the nine, each in the version the reader saw -- it raised three:
+two real (mzbcel: a "CARE ROUTINE" card over a hairdresser's nose and mouth for 2.4 s, which the
+reader had missed; okirkk: a title's second line across a mother's eyes) and one borderline
+(zaet6m: a message bubble across a round-headed boy's chin, his mouth clear). It missed what YuNet
+cannot see (a tiger's face; one of two round heads in omq5q7) and titles over a forehead or hair,
+which are not counted. Each fix of the rules is in `_faces.py` and `motion.py`: YuNet's box runs
+to the hairline (brows to mouth is the face); a face whose eyes or brows the frame has cut is an
+edge's; a score under 0.7 was a bottle, a string of lights, an emu. `FACES_TO_FIX` is on.
+
 A film whose drawing is wrapped by hand after it was made (episode 2's living opening calls the
 episode through `SK.drawInto`) is invisible to the probe: it reported 1,048 empty frames. To read
 such a film's camera, probe a copy without the wrapper (`review.py --folder`).

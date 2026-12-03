@@ -329,10 +329,19 @@ KINDS = (
     "reframe",
     "fast",
     "choppy",
+    "overtext",
     "edge",
+    "headroom",
+    "room",
+    "shot",
+    "text",
     "small",
     "pop",
+    "meant",
 )
+# what a [meant] shot in the shot list sets aside (studio/shots.py): what the frame cuts, and how it
+# is composed round its subject -- never a glitch (a double, a jump), nor the camera's pace
+FRAMING = ("edge", "overtext", "text", "headroom", "room")
 
 
 def shown(events, d):
@@ -370,7 +379,9 @@ def _scopes(report):
     out = []
     for f in report["frames"]:
         cam, ss = f.get("cam"), []
-        for k, x0, y0, x1, y1, ops, an_max, _an_min, cut, clipped, alpha, ov, parent in f["s"]:
+        for row in f["s"]:
+            k, x0, y0, x1, y1, ops, an_max, _an_min, cut, clipped, alpha, ov, parent = row[:13]
+            solid = row[13] if len(row) > 13 and row[13] else None
             x0, y0, x1, y1 = x0 / 1000, y0 / 1000, x1 / 1000, y1 / 1000
             box = max(1e-9, (x1 - x0) * (y1 - y0))
             vis = max(0.0, min(1, x1) - max(0, x0)) * max(0.0, min(1, y1) - max(0, y0))
@@ -382,6 +393,7 @@ def _scopes(report):
                     "member": member,
                     "fn": fn,
                     "box": (x0, y0, x1, y1),
+                    "solid": tuple(v / 1000 for v in solid) if solid else None,
                     "on": alpha >= SEEN_ALPHA and not ov and (vis / box >= 0.15 or vis >= 0.01),
                     "inside": x0 >= 0.02 and x1 <= 0.98 and y0 >= 0.02 and y1 <= 0.98,
                     "world": ((cx - cam[1]) / cam[0], (cy - cam[2]) / cam[0]) if cam else (cx, cy),
@@ -656,6 +668,23 @@ EDGE_LEGS = (0.55, 0.97)  # of a figure's height on the frame when the bottom ed
 EDGE_MAX = 6
 
 
+def _wholes(frames, people, seen=False):
+    """[{member: its whole box}] a frame: the union of a person's own cast calls on it, in
+    thousandths (not the overlay, not a call made inside another's). seen: only what is on screen,
+    and round its opaque marks where the probe gives them (`solid`: a figure, not its glow)."""
+    out = []
+    for _, _, ss in frames:
+        whole = {}
+        for sc in ss:
+            if sc["ov"] or sc["parent"] or sc["key"] not in people or (seen and not sc["on"]):
+                continue
+            b = [v * 1000 for v in ((seen and sc["solid"]) or sc["box"])]
+            m = whole.get(sc["member"])
+            whole[sc["member"]] = b if not m else [min(m[0], b[0]), min(m[1], b[1]), max(m[2], b[2]), max(m[3], b[3])]
+        out.append(whole)
+    return out
+
+
 def _side(x0, y0, x1, y1):
     """Which edge of the frame cuts the box (thousandths) most."""
     over = {"left": -x0, "right": x1 - 1000, "top": -y0, "bottom": y1 - 1000}
@@ -699,14 +728,7 @@ def _edges(report, frames, people, t_of, step):
             st = _edge_state(x0, y0, x1, y1, tall)
             if st:
                 at.setdefault((name, st), {})[i] = ((x0, y0, x1, y1), "picture")
-    for i, (_, _, ss) in enumerate(frames):
-        whole = {}
-        for sc in ss:
-            if sc["ov"] or sc["parent"] or sc["key"] not in people:
-                continue
-            b = [v * 1000 for v in sc["box"]]
-            m = whole.get(sc["member"])
-            whole[sc["member"]] = b if not m else [min(m[0], b[0]), min(m[1], b[1]), max(m[2], b[2]), max(m[3], b[3])]
+    for i, whole in enumerate(_wholes(frames, people)):
         for who, b in whole.items():
             if (b[2] - b[0]) * (b[3] - b[1]) / 1e6 >= EDGE_BACKDROP * 2:
                 continue
@@ -797,11 +819,412 @@ def _fast(report, frames, t_of, step):
     return out
 
 
-def events(report, step=None):
+# Words over a face (probe.js `tx`: every piece of words on the frame, any size). A title or a label
+# laid across a face hides the one thing a viewer looks at; over the rest of a body it is often a
+# label meant for it (a name tag, a word on a shirt), so that is told to the author only. Measured,
+# not judged, held EDGE_S like an edge. Where a face is:
+#   - a face found in one of the film's own pictures (sketch-render's report.faces, put on the frame
+#     through probe.js `pp`): a painted film's people, a collage's cut-outs. Only words drawn after
+#     the picture count (`order`): under it they are hidden;
+#   - a head the engine lays out (`fg`): SK.head's face, an actor's head;
+#   - and, a guess, the top FACE_PART of a figure the cast draws (its solid box), or of a tall picture
+#     when no faces could be looked for in it; never a box wider than FACE_WIDE times its height: a
+#     band across the frame is a cast call's sky or shelf, not a person (siq2kd). A guess is `text`,
+#     told to the author only: a member's calls hold its props too (cc2ol7's queen came with her
+#     carrier, and her name tag sat on her crown), and every face the guess raised on 31 films of
+#     2026-11 was wrong. Only a measured face is `overtext`.
+FACE_PART = 0.3  # the top of a figure's box that is its head, for an upright figure
+FACE_WIDE = 2.5  # a box this many times wider than tall has no head where FACE_PART looks
+FACE_HEAD = 0.85  # of a head the engine lays out, from its top: its last sixth is the chin, where
+# a name plate under a face sits (two films of 2026-11, a host's name under her face)
+OVER_MIN = 0.2  # of the words' own box lying over a face, with their middle on it: words beside a
+# face (a cat's "lick" by her cheek, a "MMF!" by a muzzle) are a sound drawn where it is made
+FACE_COVER = 0.15  # ... or of the face's own box under the words, wherever their middle is: a long
+# banner run across a cheek ("Oh My Goodness!", 57kxox)
+FACE_SHOWS = 0.5  # of a found face on the frame (through its picture's clip), its eyes and its brows
+FACE_CUT = 0.1  # (all but this much of the face's height over them), or it is not counted: the
+# mouth of a face the frame's top cuts at the eyes is not one a title hides (mzbcel, 2026-12-03)
+OVER_MAX = 6
+
+
+def _figure_pictures(f, W, H, pages=()):
+    """{"the picture <name>": box} for the tall named pictures (`im`) of one probe frame; not a
+    page (an upload or a web grab, probe.js `pics`: a phone's screenshot stands tall too)."""
+    out = {}
+    for x0, y0, x1, y1, name in f.get("im") or ():
+        if name in pages:
+            continue
+        a = (x1 - x0) * (y1 - y0) / 1e6
+        if a >= EDGE_BACKDROP or a < EDGE_TINY or (y1 - y0) * H < EDGE_TALL * (x1 - x0) * W:
+            continue
+        out["the picture %s" % name] = [x0, y0, x1, y1]
+    return out
+
+
+def _figures(report, frames, people):
+    """[{who: (box, head)}] a frame, in thousandths: every figure a framing check is composed round
+    -- a person the cast draws (its whole box), one the engine draws for the film's own code (probe.js
+    `fg`: SK.actor, SK.head, with the head where the engine put it), and a tall picture of the film's
+    own (`im`: a painted or cut-out figure). head is a box, None (the top FACE_PART is the head) or
+    False (the faces are known some other way: report.faces). Only what is on screen."""
+    W, H = report.get("w") or 1920, report.get("h") or 1080
+    wholes = _wholes(frames, people, seen=True)
+    looked = report.get("faces") or {}
+    out = []
+    for i, f in enumerate(report["frames"]):
+        figs = {who: (b, None) for who, b in (wholes[i] if i < len(wholes) else {}).items()}
+        for who, b in _figure_pictures(f, W, H, set(report.get("pics") or ())).items():
+            figs[who] = (b, False if who[len("the picture ") :] in looked else None)
+        for x0, y0, x1, y1, hx0, hy0, hx1, hy1, name in f.get("fg") or ():
+            box = max(1e-9, (x1 - x0) * (y1 - y0))
+            vis = max(0, min(1000, x1) - max(0, x0)) * max(0, min(1000, y1) - max(0, y0))
+            if vis / box < 0.15 and vis < 1e4:
+                continue  # off the frame, or nearly
+            head = (hx0, hy0, hx1, hy1) if hx1 > hx0 and hy1 > hy0 else None
+            if name in figs:  # drawn twice (a pose over a figure): one box round both
+                (a, ha) = figs[name]
+                box_ = [min(a[0], x0), min(a[1], y0), max(a[2], x1), max(a[3], y1)]
+                figs[name] = (box_, ha or head)
+            else:
+                figs[name] = ([x0, y0, x1, y1], head)
+        out.append(figs)
+    return out
+
+
+def _picture_faces(report):
+    """[{who: (face box, order)}] a frame: the faces report.faces found in the film's pictures, put
+    where each draw of the picture (`pp`) lands, what of each shows through the picture's clip."""
+    looked = report.get("faces") or {}
+    out = []
+    for f in report["frames"]:
+        got = {}
+        for row in f.get("pp") or ():
+            if len(row) < 13 or not looked.get(row[12]):
+                continue
+            bx0, by0, bx1, by1, vx0, vy0, vx1, vy1, sx0, sy0, sx1, sy1, name = row[:13]
+            order = row[13] if len(row) > 13 else 0
+            if sx1 <= sx0 or sy1 <= sy0:
+                continue
+            kx, ky = (bx1 - bx0) / (sx1 - sx0), (by1 - by0) / (sy1 - sy0)
+            for j, (fx0, fy0, fx1, fy1, *more) in enumerate(looked[name]):
+                face = (bx0 + (fx0 - sx0) * kx, by0 + (fy0 - sy0) * ky, bx0 + (fx1 - sx0) * kx, by0 + (fy1 - sy0) * ky)
+                fa = (face[2] - face[0]) * (face[3] - face[1])
+                if fa <= 0 or _overlap(face, (vx0, vy0, vx1, vy1)) < FACE_SHOWS * fa:
+                    continue
+                eyes = by0 + (more[1] - sy0) * ky if len(more) > 1 else (face[1] + face[3]) / 2
+                top = max(0, vy0)
+                if not (top <= eyes <= min(1000, vy1)) or face[1] < top - FACE_CUT * (face[3] - face[1]):
+                    continue  # its brows or eyes off the frame: a face the frame has cut already (an edge's)
+                got["%s#%d" % (name, j)] = (face, order)
+        out.append(got)
+    return out
+
+
+def _overlap(a, b):
+    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+def _covers(tb, face):
+    """The words' box tb lies over the face: much of the words on it with their middle there, or
+    much of the face under them."""
+    ta = max(1e-9, (tb[2] - tb[0]) * (tb[3] - tb[1]))
+    fa = max(1e-9, (face[2] - face[0]) * (face[3] - face[1]))
+    o = _overlap(tb, face)
+    mx, my = (tb[0] + tb[2]) / 2, (tb[1] + tb[3]) / 2
+    return (o > OVER_MIN * ta and face[0] <= mx <= face[2] and face[1] <= my <= face[3]) or o > FACE_COVER * fa
+
+
+def _overtext(report, frames, people, t_of, step):
+    """Events for words on the frame lying over a figure's face (overtext) or the rest of it (text)."""
+    keys = report.get("keys") or []
+    cap = report.get("cap")
+    W, H = report.get("w") or 1920, report.get("h") or 1080
+    every = _figures(report, frames, people)
+    painted = _picture_faces(report)
+    at = {}  # (words, who, face) -> {frame index}
+    where = {}  # a found face -> where on the frame it was first
+    for i, f in enumerate(report["frames"]):
+        figs, faces = every[i], painted[i] if i < len(painted) else {}
+        if not figs and not faces:
+            continue
+        for x0, y0, x1, y1, words, *k in f.get("tx") or ():
+            tb = (x0, y0, x1, y1)
+            ta = max(1e-9, (x1 - x0) * (y1 - y0))
+            if cap and cap[0] <= (x0 + x1) / 2 <= cap[2] and cap[1] <= (y0 + y1) / 2 <= cap[3]:
+                continue  # the narration's own captions (captions.js), not the film's words
+            by = keys[k[0]].partition(".")[0] if k and 0 <= k[0] < len(keys) else None
+            order = k[1] if len(k) > 1 else None
+            for who, (face, under) in faces.items():
+                if (order is None or order > under) and _covers(tb, face):
+                    at.setdefault((words, who, True), set()).add(i)
+                    where.setdefault(who, _where(*face))
+            for who, (b, hd) in figs.items():
+                if who == by:
+                    continue  # drawn by the figure itself: a word on its shirt, its own sign
+                if hd:
+                    head, part = (hd[0], hd[1], hd[2], hd[1] + FACE_HEAD * (hd[3] - hd[1])), True
+                elif hd is None and (b[2] - b[0]) * W <= FACE_WIDE * (b[3] - b[1]) * H:
+                    head, part = (b[0], b[1], b[2], b[1] + FACE_PART * (b[3] - b[1])), "top"
+                else:
+                    head, part = None, False
+                if head and _covers(tb, head):
+                    at.setdefault((words, who, part), set()).add(i)
+                elif _overlap(tb, b) > OVER_MIN * ta:
+                    at.setdefault((words, who, False), set()).add(i)
+    out = []
+    for (words, who, face), fr in at.items():
+        if face is False:  # the body: what is not already told as its face or its top
+            fr = fr - at.get((words, who, True), set()) - at.get((words, who, "top"), set())
+        elif face == "top":
+            fr = fr - at.get((words, who, True), set())
+        if who in where:  # a face found in a picture: "a face in the picture comb"
+            pic, name = who.rpartition("#")[0], "a face in the picture %s" % who.rpartition("#")[0]
+            name_at = "%s (in %s of the frame)" % (name, where[who])
+        else:
+            pic, name, name_at = None, who, who
+        for i0, i1 in _index_runs(fr):
+            if (i1 - i0 + 1) * step < EDGE_S:
+                continue
+            a, b = _clock2(t_of[i0]), _clock2(t_of[i1])
+            out.append(
+                {
+                    "t0": round(t_of[i0], 2),
+                    "t1": round(t_of[i1], 2),
+                    "kind": "overtext" if face is True else "text",
+                    "who": name,
+                    "text": (
+                        "the words %r sit over %s from %s to %s: move them clear of the face, or "
+                        "frame the shot so it shows" % (words, name_at, a, b)
+                        if pic
+                        else "the words %r sit over the face of %s from %s to %s: move them, or move %s"
+                        % (words, who, a, b, who)
+                        if face is True
+                        else "the words %r sit over the top of %s, where its head would be, from %s to "
+                        "%s: if they are not a label meant for it, move them clear of it" % (words, who, a, b)
+                        if face == "top"
+                        else "the words %r sit over %s (not the face) from %s to %s: if they are not "
+                        "a label meant for it, move them clear of it" % (words, who, a, b)
+                    ),
+                }
+            )
+    out.sort(key=lambda e: (e["t0"] - e["t1"], e["t0"]))
+    return sorted(out[:OVER_MAX], key=lambda e: e["t0"])
+
+
+# The shot list against the frame (studio/shots.py; prompt.md "Directing"): a shot the author planned
+# close that shows its subject small, or one planned wide that the subject fills. Only two steps
+# apart, and for the whole of the shot (a push in to close starts wider), so a medium called close
+# is never a finding. Told to the author; the reader and the fix turn never see it.
+SIZE_CLOSE = 1.6  # of the frame's height: a figure's whole box taller than this is a close shot ...
+SIZE_CLOSE_SHOWS = 0.4  # ... and so is one the frame shows less than this share of
+SIZE_WIDE = 0.5  # a figure whole on the frame and shorter than this is a wide shot
+SIZE_MIN_S = 1.0  # a shot shorter than this is not measured
+SIZE_NAMES = ("close", "medium", "wide")
+
+
+def _size(b):
+    """A figure's box (thousandths) -> (close / medium / wide, its height in frames, share shown)."""
+    h = max(1e-9, b[3] - b[1]) / 1000
+    shows = max(0.0, min(1000, b[3]) - max(0, b[1])) / 1000 / h
+    if h > SIZE_CLOSE or shows < SIZE_CLOSE_SHOWS:
+        return "close", h, shows
+    if h < SIZE_WIDE and shows >= 0.995:
+        return "wide", h, shows
+    return "medium", h, shows
+
+
+def _shot_sizes(report, frames, people, t_of, step, shots):
+    """Events for planned shot sizes two steps from the measured ones (see above)."""
+    import shots as _shots  # noqa: PLC0415
+
+    wholes = [{w: b for w, (b, _) in f.items()} for f in _figures(report, frames, people)]
+    out = []
+    for s in shots or ():
+        plan = s.get("size")
+        if plan not in _shots.STEPS:
+            continue
+        idx = [i for i, t in enumerate(t_of) if s["t0"] <= t <= s["t1"]]
+        if len(idx) * step < SIZE_MIN_S:
+            continue
+        sub = (s.get("subject") or "").lower()
+        who = next((m for i in idx for m in wholes[i] if m.lower() == sub), None) if sub else None
+        if not who:  # the largest figure on screen for most of the shot
+            votes = {}
+            for i in idx:
+                if wholes[i]:
+                    m = max(wholes[i], key=lambda m: wholes[i][m][3] - wholes[i][m][1])
+                    votes[m] = votes.get(m, 0) + 1
+            who = max(votes, key=votes.get) if votes else None
+        got = [_size(wholes[i][who]) for i in idx if who in wholes[i]]
+        if not who or len(got) < len(idx) / 2:
+            continue
+        far = [g for g in got if abs(_shots.STEPS[g[0]] - _shots.STEPS[plan]) == 2]
+        if len(far) < len(got):
+            continue  # somewhere in the shot it is what was planned, or one step off
+        a, b = _clock2(t_of[idx[0]]), _clock2(t_of[idx[-1]])
+        if plan == "close":
+            say = (
+                "the shot list says close at %s-%s (%r), but %s is at most %.2f of the frame tall "
+                "there: go in, or change the plan" % (a, b, s.get("words") or "", who, max(g[1] for g in far))
+            )
+        else:
+            say = (
+                "the shot list says wide at %s-%s (%r), but %s fills the frame there (%d%% of it on "
+                "the frame at most): pull back, or change the plan"
+                % (a, b, s.get("words") or "", who, round(100 * max(g[2] for g in far)))
+            )
+        out.append({"t0": round(t_of[idx[0]], 2), "t1": round(t_of[idx[-1]], 2), "kind": "shot", "who": who, "text": say})
+    return out
+
+
+# Room round a figure. Headroom: a figure whole on the frame with its top jammed against the top
+# edge, or the only one on screen cut by the bottom edge with empty air over it. Walking room: a
+# figure moving steadily within one shot towards an edge with no room left before it and the room
+# behind. Measured, held EDGE_S, told to the author only, until a bakeoff says they are right. Not
+# measured: room in the direction of a gaze (the probe does not know which way a figure faces).
+HEAD_MIN_H = 0.25  # of the frame's height: a figure this tall at least ...
+HEAD_MIN = 0.02  # ... with less air than this above it, whole on the frame, is jammed at the top
+HEAD_MAX = 0.35  # the only figure, cut by the bottom edge, whose top sits lower than this
+MOVING = JUMP / 10  # of the view's width a second: a figure going somewhere is exempt from headroom
+ROOM_SPEED, ROOM_S = 0.05, 1.5  # of the view's width a second, for this long: moving steadily
+ROOM_MIN, ROOM_BEHIND = 0.05, 0.3  # of the frame's width: room ahead under this, behind over this
+ROOM_EXIT_S = 1.0  # a figure that crosses the edge within this is leaving: an exit
+ROOM_SMALL = 0.1  # of the frame's height: a figure shorter is a crowd, a bird
+
+
+def _world_x(b, cam, W):
+    """A box's centre (thousandths) in world units across, and the view's width there."""
+    if not cam or cam[0] <= 0:
+        return (b[0] + b[2]) / 2000 * W, W
+    return ((b[0] + b[2]) / 2000 * W - cam[1]) / cam[0], W / cam[0]
+
+
+def _headroom(report, frames, people, t_of, step):
+    """Events for a figure jammed against the top of the frame, or sitting low under empty air."""
+    W = report.get("w") or 1920
+    wholes = [{w: b for w, (b, _) in f.items()} for f in _figures(report, frames, people)]
+    k = max(1, round(0.5 / step))
+    at = {}  # (who, state) -> {frame index}
+    for i, whole in enumerate(wholes):
+        for who, b in whole.items():
+            h = (b[3] - b[1]) / 1000
+            lo, hi = max(0, i - k), min(len(wholes) - 1, i + k)
+            if who in wholes[lo] and who in wholes[hi] and t_of[hi] > t_of[lo]:
+                xa, view = _world_x(wholes[lo][who], frames[lo][1], W)
+                xb, _ = _world_x(wholes[hi][who], frames[hi][1], W)
+                if abs(xb - xa) / view / (t_of[hi] - t_of[lo]) > MOVING:
+                    continue  # on its way somewhere
+            whole_on = b[0] >= -5 and b[1] >= -5 and b[2] <= 1005 and b[3] <= 1005
+            if whole_on and h >= HEAD_MIN_H and b[1] < HEAD_MIN * 1000:
+                at.setdefault((who, "jammed"), set()).add(i)
+            elif len(whole) == 1 and b[3] > 1005 and b[1] > HEAD_MAX * 1000 and h >= SIZE_WIDE:
+                at.setdefault((who, "low"), set()).add(i)
+    say = {
+        "jammed": "%s is jammed against the top of the frame from %s to %s: give the head a little "
+        "air, or go in close through the forehead",
+        "low": "%s sits low in the frame with empty air above, from %s to %s: raise the camera, or "
+        "fill the air with something that belongs there",
+    }
+    out = []
+    for (who, st), fr in at.items():
+        for i0, i1 in _index_runs(fr):
+            if (i1 - i0 + 1) * step < EDGE_S:
+                continue
+            out.append(
+                {
+                    "t0": round(t_of[i0], 2),
+                    "t1": round(t_of[i1], 2),
+                    "kind": "headroom",
+                    "who": who,
+                    "text": say[st] % (who, _clock2(t_of[i0]), _clock2(t_of[i1])),
+                }
+            )
+    return out
+
+
+def _room(report, frames, people, t_of, step):
+    """Events for a figure moving steadily into an edge of the frame with the room behind it."""
+    fs, W = report["frames"], report.get("w") or 1920
+    known = any("sh" in f for f in fs)
+    cuts = set() if known else _cam_cuts(frames, W)
+    wholes = [{w: b for w, (b, _) in f.items()} for f in _figures(report, frames, people)]
+    k, ahead_n = max(2, round(ROOM_S / step)), max(1, round(ROOM_EXIT_S / step))
+    at = {}  # (who, side) -> {frame index}
+    for i in range(k, len(wholes)):
+        for who, b in wholes[i].items():
+            if (b[3] - b[1]) / 1000 < ROOM_SMALL:
+                continue
+            j0, jm = i - k, i - k // 2
+            if not all(who in wholes[j] for j in (j0, jm)):
+                continue
+            if any(fs[j].get("sh") != fs[i].get("sh") for j in range(j0, i)) or any(j in cuts for j in range(j0 + 1, i + 1)):
+                continue  # not one shot
+            x0, view = _world_x(wholes[j0][who], frames[j0][1], W)
+            xm, _ = _world_x(wholes[jm][who], frames[jm][1], W)
+            x1, _ = _world_x(b, frames[i][1], W)
+            if (xm - x0) * (x1 - xm) <= 0 or abs(x1 - x0) / view / (t_of[i] - t_of[j0]) < ROOM_SPEED:
+                continue  # not moving steadily one way
+            right = x1 > x0
+            ahead, behind = (1000 - b[2], b[0]) if right else (b[0], 1000 - b[2])
+            if not (ahead < ROOM_MIN * 1000 and behind > ROOM_BEHIND * 1000):
+                continue
+            leaving = any(
+                (wholes[j][who][2] > 1000 if right else wholes[j][who][0] < 0)
+                for j in range(i, min(len(wholes), i + ahead_n + 1))
+                if who in wholes[j]
+            )
+            if not leaving:
+                at.setdefault((who, "right" if right else "left"), set()).add(i)
+    out = []
+    for (who, side), fr in at.items():
+        for i0, i1 in _index_runs(fr):
+            if (i1 - i0 + 1) * step < EDGE_S:
+                continue
+            out.append(
+                {
+                    "t0": round(t_of[i0], 2),
+                    "t1": round(t_of[i1], 2),
+                    "kind": "room",
+                    "who": who,
+                    "text": "%s walks into the %s edge of the frame from %s to %s with the room behind "
+                    "it: lead with the camera, or start it further back"
+                    % (who, side, _clock2(t_of[i0]), _clock2(t_of[i1])),
+                }
+            )
+    return out
+
+
+def _meant(evs, shots):
+    """The events a [meant] shot of the shot list sets aside, as kind `meant` (was: the kind), and
+    the rest as they are. -> (kept, set aside)."""
+    import shots as _shots  # noqa: PLC0415
+
+    kept, aside = [], []
+    for e in evs:
+        s = _shots.meant_at(shots, e["t0"], e["t1"]) if e["kind"] in FRAMING else None
+        if not s:
+            kept.append(e)
+            continue
+        t1 = "the end" if s["t1"] == float("inf") else _clock2(s["t1"])
+        aside.append(
+            {
+                **e,
+                "kind": "meant",
+                "was": e["kind"],
+                "text": "set aside, the shot list calls %s-%s meant: %s" % (_clock2(s["t0"]), t1, e["text"]),
+            }
+        )
+    return kept, aside
+
+
+def events(report, step=None, shots=None):
     """probe.js's report -> [{t0, t1, kind, who, text}], most telling first. kind: double (the same
     character twice for a moment), cut (it is cut by the edge of the thing it is in), into (it goes
     into or out of something), sliver / squash (its whole body squashed through flat), jump (it
-    moves across the frame in one step), pop (it appears or vanishes in the middle of the frame)."""
+    moves across the frame in one step), pop (it appears or vanishes in the middle of the frame);
+    and the framing: edge, overtext / text (words over a face / a body), headroom, room, shot (the
+    shot list's size against the frame's). shots: the film's shot list (studio/shots.py); a [meant]
+    shot's framing events come last, as kind `meant`."""
     if not report or not report.get("frames"):
         return []
     frames = _scopes(report)
@@ -1036,6 +1459,13 @@ def events(report, step=None):
     out += _small_pictures(report, t_of, step)
     out += _edges(report, frames, people, t_of, step)
     out += _fast(report, frames, t_of, step)
+    # who a shot is composed round: people, not the furniture of a member that draws a whole set
+    places = {k.partition(".")[0] for k in sets}
+    framed = {k for k in people if k.partition(".")[0] not in places}
+    out += _overtext(report, frames, framed, t_of, step)
+    out += _headroom(report, frames, framed, t_of, step)
+    out += _room(report, frames, framed, t_of, step)
+    out += _shot_sizes(report, frames, framed, t_of, step, shots)
     # one event for one thing: a spin that passes through flat five times is one spin
     out.sort(key=lambda e: (e["kind"], e["who"], e["t0"]))
     merged = []
@@ -1046,4 +1476,5 @@ def events(report, step=None):
         else:
             merged.append(e)
     merged.sort(key=lambda e: (KINDS.index(e["kind"]), e["t0"]))
-    return merged
+    kept, aside = _meant(merged, shots)
+    return kept + aside

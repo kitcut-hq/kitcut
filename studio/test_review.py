@@ -7,6 +7,8 @@ without Claude: python studio/test_review.py
     the events     what motion.events() reads from a probe report: the same character twice, a
                    body cut by what it is inside, into a thing, squashed through flat, a colour
                    over the whole frame -- and what it leaves alone (furniture, a held squash)
+    the framing    what the edge cuts, words over a face, headroom, walking room, the shot list's
+                   sizes against the frame's, and a [meant] shot setting its framing aside
     the probe      sketch/probe.js in a real browser, on a small film that does each of those
     the reader     its answer made safe (kinds, times as printed, sentences), which moments get a
                    close-up, what a second reading may drop, two calls with the pictures in order
@@ -29,6 +31,7 @@ sys.path.insert(0, HERE)
 import agent  # noqa: E402, F401 -- imports _env first
 import motion  # noqa: E402
 import review  # noqa: E402
+import shots  # noqa: E402
 import tools  # noqa: E402
 
 bad = []
@@ -470,6 +473,300 @@ def main():
         got,
     )
 
+    # ---- words over a face (probe.js `tx`): the face to the fix turn, the body to the author
+    def worded(tx, n=40, cast=None, cap=None):
+        r = film(cast or tall, n=n)
+        for i, f in enumerate(r["frames"]):
+            if tx(i):
+                f["tx"] = tx(i)
+        if cap:
+            r["cap"] = cap
+        return r
+
+    def over(r, kind="overtext"):
+        return [x for x in motion.events(r) if x["kind"] == kind]
+
+    tall = lambda i: [scope(1, 400, 200, 600, 800)]  # noqa: E731 -- a cat standing, her head at 200-380
+    got = over(worded(lambda i: [[450, 250, 560, 300, "HELLO", -1]]), "text")
+    expect(
+        "overtext: words over the top of a figure the cast draws for seconds are told, by name and words, "
+        "as where its head would be -- a guess, so to the author only (text), never as a face",
+        len(got) == 1 and got[0]["who"] == "cat" and "'HELLO'" in got[0]["text"]
+        and "over the top of cat, where its head would be" in got[0]["text"]
+        and over(worded(lambda i: [[450, 250, 560, 300, "HELLO", -1]])) == [],
+        got,
+    )
+    body = worded(lambda i: [[450, 600, 560, 650, "HELLO", -1]])
+    expect(
+        "overtext: ... the same words over her legs are told to the author as text, not as a face",
+        over(body) == [] and len(over(body, "text")) == 1,
+        motion.events(body),
+    )
+    expect(
+        "overtext: ... and a caption under her, words passing over her face for half a second, the "
+        "narration's own captions, her own label and a sound word beside her face are all quiet",
+        over(worded(lambda i: [[400, 850, 600, 900, "HELLO", -1]])) == []
+        and over(worded(lambda i: [[450, 250, 560, 300, "HELLO", -1]] if 10 <= i < 15 else None)) == []
+        and over(worded(lambda i: [[450, 250, 560, 300, "HELLO", -1]], cap=[150, 200, 850, 400])) == []
+        and over(worded(lambda i: [[450, 250, 560, 300, "HELLO", 1]])) == []
+        and over(worded(lambda i: [[560, 250, 700, 300, "lick", -1]])) == [],
+    )
+    pic = lambda i: [scope(1, 100, 100, 150, 150)]  # noqa: E731 -- a small cat, far from the words
+    got = over(
+        worded(
+            lambda i: [[450, 250, 560, 300, "HELLO", -1]],
+            cast=pic,
+        )
+    )
+    expect("overtext: no figure under the words: quiet", got == [], got)
+    r = worded(lambda i: [[450, 250, 560, 300, "HELLO", -1]], cast=pic)
+    for f in r["frames"]:
+        f["im"] = [[420, 200, 600, 800, "girl"]]
+    got = over(r, "text")
+    expect(
+        "overtext: ... but a cut-out picture standing tall under them is a figure too",
+        len(got) == 1 and "the top of the picture girl" in got[0]["text"],
+        got,
+    )
+    def acted(tx, fg):  # an actor the engine draws for the film's own code (probe.js `fg`)
+        r = worded(tx, cast=pic)
+        for f in r["frames"]:
+            f["fg"] = [fg]
+        return r
+
+    mia = [300, 150, 600, 950, 380, 150, 520, 330, "mia"]  # her head where the pack says it is
+    got = over(acted(lambda i: [[400, 200, 500, 260, "HELLO", -1]], mia))
+    expect(
+        "overtext: an actor the engine draws is a figure, by her name, and her head is where the pack says",
+        len(got) == 1 and "over the face of mia" in got[0]["text"]
+        and over(acted(lambda i: [[530, 200, 600, 260, "HELLO", -1]], mia)) == []
+        and over(acted(lambda i: [[390, 305, 510, 345, "Mia Lane", -1]], mia)) == [],
+        got,
+    )
+    expect(
+        "headroom: ... and is measured like a drawn one",
+        [x["who"] for x in motion.events(acted(lambda i: None, [300, 3, 600, 950, -1, -1, -1, -1, "mia"])) if x["kind"] == "headroom"]
+        == ["mia"],
+    )
+    glow = lambda i: [scope(1, 100, 200, 900, 800) + [[420, 200, 580, 800]]]  # noqa: E731 -- a cat in a wide glow
+    expect(
+        "overtext: a figure is measured round its opaque marks, not its glow",
+        over(worded(lambda i: [[150, 250, 260, 300, "HELLO", -1]], cast=glow), "text") == []
+        and len(over(worded(lambda i: [[450, 250, 560, 300, "HELLO", -1]], cast=glow), "text")) == 1,
+    )
+    r = worded(lambda i: [[450, 250, 560, 300, "HELLO", -1]], cast=pic)
+    r["pics"] = ["upload1"]
+    for f in r["frames"]:
+        f["im"] = [[420, 200, 600, 800, "upload1"]]
+    expect("overtext: ... and a page (a phone's screenshot) is not a figure", over(r) == [])
+    band = lambda i: [scope(1, 50, 100, 950, 250)]  # noqa: E731 -- a cast call as wide as the sky
+    r = worded(lambda i: [[450, 120, 560, 160, "THE END", -1]], cast=band)
+    expect(
+        "overtext: a box many times wider than tall has no head where a figure's would be (siq2kd)",
+        over(r) == [] and len(over(r, "text")) == 1,
+        motion.events(r),
+    )
+
+    # ... a face found in one of the film's own pictures (report.faces, put on the frame by `pp`)
+    def painted(tx, pp=None, faces=None):
+        r = worded(tx, cast=pic)
+        r["faces"] = {"shock": [[400, 300, 600, 600, 0.9]]} if faces is None else faces
+        for f in r["frames"]:
+            f["pp"] = [pp or [0, 0, 1000, 1000, 0, 0, 1000, 1000, 0, 0, 1000, 1000, "shock", 1]]
+        return r
+
+    title = lambda i: [[420, 380, 580, 440, "SHE BOUGHT", -1, 2]]  # noqa: E731 -- across her eyes
+    got = over(painted(title))
+    expect(
+        "overtext: a face in a painting under a title is told: the picture, and where on the frame",
+        len(got) == 1 and got[0]["who"] == "a face in the picture shock"
+        and "'SHE BOUGHT' sit over a face in the picture shock (in the middle of the frame)" in got[0]["text"],
+        got,
+    )
+    expect(
+        "overtext: ... through the camera's zoom and the part of the picture drawn, and a long banner "
+        "across the face though its middle is not on it",
+        len(over(painted(title, pp=[-500, -500, 1500, 1500, 0, 0, 1000, 1000, 0, 0, 1000, 1000, "shock", 1]))) == 1
+        and len(over(painted(lambda i: [[450, 380, 550, 440, "SHE", -1, 2]], pp=[0, 0, 1000, 1000, 0, 0, 1000, 1000, 300, 0, 700, 1000, "shock", 1]))) == 1
+        and len(over(painted(lambda i: [[0, 400, 500, 600, "OH MY GOODNESS", -1, 2]]))) == 1,
+    )
+    expect(
+        "overtext: ... but not words over her hair, nor words drawn before the painting (under it), nor a "
+        "face mostly cut off by the picture's frame, nor a picture with no face found",
+        over(painted(lambda i: [[420, 200, 580, 280, "SHE BOUGHT", -1, 2]])) == []
+        and over(painted(lambda i: [[420, 380, 580, 440, "SHE BOUGHT", -1, 0]])) == []
+        and over(painted(lambda i: [[900, 380, 1000, 440, "WHY", -1, 2]], pp=[0, 0, 1000, 1000, 0, 0, 1000, 1000, 0, 0, 450, 1000, "shock", 1])) == []
+        and over(painted(title, faces={"shock": []})) == [],
+    )
+    cut = lambda dy, eyes: painted(  # noqa: E731 -- her face (300-600 of the picture) raised by dy
+        lambda i: [[420, 300 - dy, 580, 360 - dy, "WHY", -1, 2]], faces={"shock": [[400, 300, 600, 600, 0.9, eyes]]},
+        pp=[0, -dy, 1000, 1000 - dy, 0, 0, 1000, 1000 - dy, 0, 0, 1000, 1000, "shock", 1])
+    expect(
+        "overtext: ... nor a face whose eyes or brows the frame's top has cut off (its mouth under a "
+        "title), though the same face lower down is told",
+        over(cut(350, 330)) == [] and over(cut(340, 450)) == [] and len(over(cut(280, 450))) == 1,
+        [over(cut(350, 330)), over(cut(340, 450)), over(cut(280, 450))],
+    )
+    r = worded(lambda i: [[450, 250, 560, 300, "HELLO", -1]], cast=pic)
+    r["faces"] = {"girl": []}
+    for f in r["frames"]:
+        f["im"] = [[420, 200, 600, 800, "girl"]]
+    expect(
+        "overtext: a tall picture whose faces were looked for has no head but the ones found (her body is text)",
+        over(r) == [] and len(over(r, "text")) == 1,
+        motion.events(r),
+    )
+    face = [{"t0": 3.0, "t1": 5.0, "kind": "overtext", "who": "cat", "text": "the words 'HELLO' sit over the face of cat from 0:03 to 0:05: move them, or move cat"}]
+    shipped, review.FACES_TO_FIX = review.FACES_TO_FIX, False
+    expect(
+        "the gate: words over a face stay with the author and the reader while FACES_TO_FIX is off",
+        review.measured([], face) == [],
+    )
+    review.FACES_TO_FIX = True
+    got = review.measured([], face)
+    expect(
+        "the gate: ... and once promoted, measured for seconds, go to the fix turn as a must",
+        [(f["kind"], f["must"], f["measured"]) for f in got] == [("text", True, True)]
+        and got[0]["what"].startswith("Measured in the drawing code: the words 'HELLO'")
+        and got[0]["fix"] == "Move them, or move cat."
+        and review.to_fix(got) == got,
+        got,
+    )
+    mine = [{"t0": 3.5, "t1": 4.0, "kind": "text", "must": False, "what": "the title hides her face"}]
+    expect(
+        "the gate: ... and where the reader called it text, its own words go, made a must",
+        review.measured(mine, face) == [] and mine[0]["must"] and mine[0]["measured"],
+        mine,
+    )
+    review.FACES_TO_FIX = False
+    mat = {"title": "t", "length": 10, "purpose": "", "cast": [], "narration": []}
+    notes = face + [{"t0": 1, "t1": 3, "kind": k, "who": "cat", "text": "about " + k} for k in review.NOT_READ]
+    told, quiet = review.first_text(mat, notes, 1), review.moments(face, [])
+    review.FACES_TO_FIX = True
+    promoted, strips = review.first_text(mat, notes, 1), review.moments(face, [])
+    review.FACES_TO_FIX = shipped
+    expect("the gate: words over a face are promoted (2026-12-03)", review.FACES_TO_FIX is True)
+    expect(
+        "the reader: is never told headroom, walking room, the shot list's sizes, words over a body "
+        "nor what a [meant] shot set aside; words over a face, with a close-up, only once promoted",
+        not any(("about " + k) in told for k in review.NOT_READ)
+        and "sit over the face of cat" not in told and quiet == []
+        and "sit over the face of cat" in promoted and len(strips) == 1,
+        told,
+    )
+
+    # ---- the shot list as data (studio/shots.py) and its sizes against the frame's
+    with open(os.path.join(HERE, "prompt.md"), encoding="utf-8") as f:
+        example = f.read().split("// Shots:", 1)[1].split("```", 1)[0]
+    got = shots.parse("// Shots:" + example)
+    expect(
+        "shots: prompt.md's own example reads as three shots, their times, words, feeling and size",
+        [(s["t0"], s["t1"], s["words"], s["feeling"], s["size"]) for s in got]
+        == [
+            (0.0, 3.1, "and one last star", "longing", "wide"),
+            (6.2, 7.7, "just out of reach", "want", None),
+            (12.3, 17.0, "and just right", "warmth", "medium"),
+        ],
+        got,
+    )
+    got = shots.parse(
+        "// Shots (one camera):\n"
+        '// 0:18-0:20.5  "bye"  relief   close-up as she walks out of the frame  @leo [meant: an exit]\n'
+        '// 25-end       "the end"  peace  the widest, a two-shot later\n'
+        "(function () {\n"
+        '// 40-41  "not a shot"  x  wide\n'
+    )
+    expect(
+        "shots: m:ss times, 'end', the @name subject, [meant], the widest -- and nothing after the code starts",
+        [(s["t0"], s["size"], s["subject"], s["meant"]) for s in got]
+        == [(18.0, "close", "leo", True), (25.0, "wide", None, False)]
+        and got[1]["t1"] == float("inf")
+        and shots.parse("const x = 1; // 1-2 'a' b wide") == [],
+        got,
+    )
+    small = lambda i: [scope(1, 500, 600, 560, 700)]  # noqa: E731 -- the cat, a tenth of the frame tall
+    big = lambda i: [scope(1, 300, 300, 700, 2200)]  # noqa: E731 -- the cat, filling it
+    plan = lambda size, extra="": shots.parse('// Shots:\n// 1.0-3.0  "she waits"  want  %s on her%s\n' % (size, extra))  # noqa: E731
+    sized = lambda r, p: [x for x in motion.events(r, shots=p) if x["kind"] == "shot"]  # noqa: E731
+    got = sized(film(small, n=40), plan("close"))
+    expect(
+        "shot: a shot planned close that shows its subject a tenth of the frame tall is told",
+        len(got) == 1 and got[0]["who"] == "cat" and got[0]["text"].startswith("the shot list says close at 0:01")
+        and "0.10 of the frame tall" in got[0]["text"],
+        got,
+    )
+    expect(
+        "shot: ... but not one planned wide, nor medium (one step off), nor a close-up that is one, "
+        "nor a push in to close that gets there",
+        sized(film(small, n=40), plan("wide")) == []
+        and sized(film(small, n=40), plan("medium")) == []
+        and sized(film(big, n=40), plan("close")) == []
+        and sized(film(lambda i: small(i) if i < 25 else big(i), n=40), plan("close")) == [],
+    )
+    got = sized(film(big, n=40), plan("wide"))
+    expect(
+        "shot: a shot planned wide that the subject fills is told too",
+        len(got) == 1 and "fills the frame" in got[0]["text"],
+        got,
+    )
+    sign = edged(lambda i: [["w", -40, 60, 260, 120, "MARKET DAY"]])
+    meant = shots.parse('// Shots:\n// 0.0-4.0  "the market"  setup  wide; the sign slides in  [meant]\n')
+    ev = motion.events(sign, shots=meant)
+    expect(
+        "meant: a [meant] shot sets the edges inside it aside, listed as such and never measured",
+        [e["kind"] for e in ev if e["kind"] in ("edge", "meant")] == ["meant"]
+        and ev[-1]["was"] == "edge" and ev[-1]["text"].startswith("set aside, the shot list calls 0:00.0-0:04.0 meant")
+        and review.measured([], ev) == [],
+        ev,
+    )
+    later = shots.parse('// Shots:\n// 10-12  "later"  setup  wide  [meant]\n')
+    expect(
+        "meant: ... and not the edges outside its window",
+        [e["kind"] for e in motion.events(sign, shots=later) if e["kind"] in ("edge", "meant")] == ["edge"],
+    )
+
+    # ---- room round a figure: headroom, and room to walk into
+    def roomy(kind, cast, n=40, cam=None):
+        r = film(cast, n=n)
+        if cam:
+            for f in r["frames"]:
+                f["cam"] = cam(f["t"])
+        return [x for x in motion.events(r) if x["kind"] == kind]
+
+    got = roomy("headroom", lambda i: [scope(1, 400, 5, 600, 700)])
+    expect(
+        "headroom: a figure whole on the frame with its top against the top edge is jammed",
+        len(got) == 1 and got[0]["text"].startswith("cat is jammed against the top of the frame"),
+        got,
+    )
+    got = roomy("headroom", lambda i: [scope(1, 400, 500, 600, 1300)])
+    expect(
+        "headroom: the only figure, cut by the bottom edge, its top half way down, sits low",
+        len(got) == 1 and got[0]["text"].startswith("cat sits low in the frame with empty air above"),
+        got,
+    )
+    expect(
+        "headroom: ... but not one small in a wide shot, nor one walking somewhere, nor one with air",
+        roomy("headroom", lambda i: [scope(1, 450, 700, 520, 1050)]) == []
+        and roomy("headroom", lambda i: [scope(1, 100 + 10 * i, 5, 300 + 10 * i, 700)]) == []
+        and roomy("headroom", lambda i: [scope(1, 400, 80, 600, 700)]) == [],
+    )
+    walker = lambda i: [scope(2, 760, 300, 960, 800)]  # noqa: E731 -- held at the right edge ...
+    track = lambda t: [1, -round(200 * t), 0]  # noqa: E731 -- ... by a camera that moves with her
+    got = roomy("room", walker, cam=track)
+    expect(
+        "room: a figure the camera follows with no room ahead and all of it behind is told, and which edge",
+        len(got) == 1 and got[0]["text"].startswith("cat walks into the right edge of the frame"),
+        got,
+    )
+    expect(
+        "room: ... but not one walking out of the frame (an exit), nor one standing at the edge, nor "
+        "one with room ahead",
+        roomy("room", lambda i: [scope(2, 600 + 30 * i, 300, 800 + 30 * i, 800)]) == []
+        and roomy("room", walker) == []
+        and roomy("room", lambda i: [scope(2, 400, 300, 600, 800)], cam=track) == [],
+    )
+
     # ---- the probe, in a real browser
     d = os.path.join(HOME, "probed")
     os.makedirs(os.path.join(d, "cast"))
@@ -531,11 +828,53 @@ def main():
         "edge" in got and got["edge"]["who"] == "MARKET DAY" and "left edge" in got["edge"]["text"],
         got.get("edge"),
     )
+    tx = [w for f in rep.get("frames") or () for w in f.get("tx") or ()]
+    expect(
+        "probe: every piece of words on the frame is in tx, what shows of it, by the film's code",
+        any(w[4] == "MARKET DAY" and w[0] == 0 and w[5] == -1 for w in tx) and "cap" in rep,
+        tx[:2],
+    )
     expect(
         "probe: the still it was asked for is painted all the same",
         os.path.isfile(os.path.join(d, "probe", "000.00.png"))
         and _darkest(os.path.join(d, "probe", "000.00.png")) < 200,
     )
+    # ... and a photo with a title across the face (the faces found in the film's own pictures)
+    d = os.path.join(HOME, "faced")
+    os.makedirs(d)
+    photo = os.path.join(KIT, "config", "sketch", "heads-example", "sources", "orville.jpg")
+    with open(os.path.join(d, "sketch.json"), "w", encoding="utf-8") as f:
+        json.dump({"title": "faced", "duration": 4, "fps": 30, "film": "film.js", "images": {"orville": photo}}, f)
+    with open(os.path.join(d, "film.js"), "w", encoding="utf-8") as f:
+        f.write(FACES_FILM)
+    r = subprocess.run(
+        [sys.executable, "-X", "utf8", os.path.join(KIT, "scripts", "sketch-render.py"), "--manifest",
+         os.path.join(d, "sketch.json"), "--stills", "0", "--into", "probe", "--probe", "0.1"],
+        cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    try:
+        with open(os.path.join(d, "probe", "report.json"), encoding="utf-8") as f:
+            rep = json.load(f)["probe"]
+    except (OSError, ValueError, KeyError):
+        rep = {}
+    pp = [p for fr in rep.get("frames") or () for p in fr.get("pp") or ()]
+    expect(
+        "probe: a named picture's draw is in pp, its box, and the part of it drawn (the photo's lower two thirds)",
+        r.returncode == 0 and pp and pp[0][12] == "orville" and pp[0][8:12] == [0, 333, 1000, 1000]
+        and 263 <= pp[0][0] <= 267 and pp[0][1] <= 2,
+        pp[:1] or (r.stdout + r.stderr)[-600:],
+    )
+    if os.path.exists(os.path.join(KIT, "models", "face", "face_detection_yunet_2023mar.onnx")):
+        got = [e for e in motion.events(rep) if e["kind"] == "overtext"] if rep.get("frames") else []
+        expect(
+            "probe: the face is found in the photo, and the title across it is told, not the words in "
+            "the corner nor the words the photo is drawn over",
+            len((rep.get("faces") or {}).get("orville") or []) == 1
+            and len(got) == 1 and got[0]["text"].startswith("the words 'HELLO THERE' sit over a face in the picture orville"),
+            [rep.get("faces"), got],
+        )
+    else:
+        print("  (skipped: no face model; head-rig.py --fetch-models)")
 
     # ---- the reader's answer
     c = review.clean(
@@ -841,6 +1180,23 @@ FILM = """
       if (t < 4) SK.at(x, 200, 0, [Math.max(.02, flat), 1], () => B.body());
       SK.txt('MARKET DAY', -960, -380, { size: 70 });                          // the frame's left edge through it
       if (t > 2) { const c = SK.ctx(), v = SK.view; c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .4 * clamp((t - 2) / 1.5); c.fillStyle = '#f2a66e'; c.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); c.restore(); }
+    },
+  });
+})();
+"""
+
+FACES_FILM = """
+(function () {
+  SK.setStyle('clean');
+  SK.film({
+    duration: 4,
+    camera: SK.camera([[0, [0, 0, 1]], [4, [0, 0, 1]]]),
+    draw(t) {
+      const c = SK.ctx();
+      SK.txt('HIDDEN', 50, -100, { size: 60 });                                  // under the photo
+      c.drawImage(SK.IMG.orville, 0, 300, 680, 600, -450, -540, 900, 794);        // his lower two thirds
+      SK.txt('HELLO THERE', 50, -200, { size: 90 });                             // across his eyes
+      SK.txt('CORNER', -800, 450, { size: 60 });
     },
   });
 })();
