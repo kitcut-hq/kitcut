@@ -72,6 +72,17 @@ def caps_cases(expect, A, B, C):
     with open(old.path("studio.json"), "w", encoding="utf-8") as f:
         json.dump(rec, f)
     expect("caps: an old film's look", (old.look, old.caps), ("painted", ("paintings",)))
+    # an old drawn film: its engine copy has no lines3.js, so its caps never name it
+    old_d = films.Film.create("an old drawn film", 5, "drawn")
+    rec = old_d.record()
+    rec.pop("caps")
+    with open(old_d.path("studio.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f)
+    expect(
+        "caps: an old drawn film gets no lines3",
+        (old_d.caps, old_d.engine_files()),
+        (("grounds",), ("engine.js", "props.js")),
+    )
     # what the page says while it paints, and when Claude looks at the sheet
     paint = "mcp__studio__paint"
     expect(

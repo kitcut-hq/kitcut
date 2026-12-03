@@ -955,8 +955,9 @@ class Film:
         got = self.record().get("caps")
         if isinstance(got, list) and got and all(c in CAPS for c in got):
             return tuple(got)
-        # its engine copy was made before the kit, and has no kit.js
-        return tuple(c for c in RECIPES[self.look] if c != "kit")
+        # its engine copy was made before the kit, and has no kit.js -- nor lines3.js (space.js):
+        # given the recipe's lines3, its next round would look for engine files it never had
+        return tuple(c for c in RECIPES[self.look] if c not in ("kit", "lines3"))
 
     def engine_files(self):
         """Its engine copy's files: every film's, and its capabilities' modules."""
