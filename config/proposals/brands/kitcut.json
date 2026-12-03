@@ -3,6 +3,7 @@
   "name": "KitCut",
   "site": "kitcut.ai",
   "logo": "config/proposals/brands/kitcut-logo.png",
+  "wordmark": "config/proposals/brands/kitcut-wordmark.svg",
   "font_body": "Inter",
   "font_body_file": "fonts/Inter-VF.ttf",
   "font_display": "Caveat",
