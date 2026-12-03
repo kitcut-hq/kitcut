@@ -758,9 +758,11 @@ def render_frames(
         if not err and got[0] != b - a:
             err = "chunk came back short (%d)" % got[0]
         if not err:
+            # the range is the encoder's to say (full in software, limited on a GPU): keep it
+            bsf = _encode.webcodecs_bsf(color_range(h264) == "pc")
             r = subprocess.run(
                 ["ffmpeg", "-v", "error", "-y", "-r", str(fps), "-f", "h264", "-i", h264]
-                + ["-c", "copy", "-bsf:v", _encode.webcodecs(cfg, fps, fw, fh)["bsf"], seg],
+                + ["-c", "copy", "-bsf:v", bsf, seg],
                 capture_output=True,
                 text=True,
                 check=False,
@@ -942,6 +944,18 @@ def choose_cover(m, page):
 WEB = {"cq": 23, "preset": "p5", "maxrate": "8M", "bufsize": "16M", "audio_bitrate": "192k"}
 
 
+def color_range(path):
+    """What a video stream says its range is: "pc" (full), "tv" (limited) or "" (nothing)."""
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0"]
+        + ["-show_entries", "stream=color_range", "-of", "csv=p=0", path],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return r.stdout.strip().strip(",")
+
+
 def web_copy(m, src, dst):
     """dst: src re-encoded to post (WEB, under the manifest's "web" block), subtitles kept."""
     cfg = _encode.resolve(
@@ -951,6 +965,8 @@ def web_copy(m, src, dst):
         ["ffmpeg", "-y", "-v", "error"]
         + _encode.decode_args()
         + ["-i", src, "-map", "0:v:0", "-map", "0:a?", "-map", "0:s?"]
+        + PIPE_COLOUR  # limited range, whatever the master is: what every player expects
+        + ["-color_range", "tv"]
         + _encode.video_args(cfg)
         + _encode.audio_args(cfg)
         + ["-c:s", "copy", "-movflags", "+faststart", dst],
