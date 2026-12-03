@@ -1,0 +1,28 @@
+{
+ "hello": [
+  "Good",
+  "morning."
+ ],
+ "ready": [
+  "Coffee\u2019s",
+  "on."
+ ],
+ "open": {
+  "label": "Open daily from",
+  "hour": 7,
+  "suffix": "AM"
+ },
+ "name": "Harbor Street Coffee",
+ "logo": null,
+ "name_in_logo": false,
+ "address": [
+  "48 Harbor Street",
+  "Portland, Maine"
+ ],
+ "brand": {
+  "main": "#e4572e",
+  "paper": "#fff4e6",
+  "ink": "#2b2d42",
+  "ground": "#f2c14e"
+ }
+}
