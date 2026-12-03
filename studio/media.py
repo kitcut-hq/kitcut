@@ -474,6 +474,11 @@ def make_web(film, out=None):
             ["ffmpeg", "-y", "-v", "error"]
             + _encode.decode_args()
             + ["-i", src, "-map", "0:v:0", "-map", "0:a?", "-map", "0:s?"]
+            # a browser-encoded master is full range and says so: the copy people stream is
+            # limited BT.709, what every player expects (KI-070)
+            + ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"]
+            + ["-color_range", "tv", "-colorspace", "bt709"]
+            + ["-color_primaries", "bt709", "-color_trc", "bt709"]
             + _encode.video_args(cfg)
             + _encode.audio_args(cfg)
             + ["-c:s", "copy", "-movflags", "+faststart", tmp]
