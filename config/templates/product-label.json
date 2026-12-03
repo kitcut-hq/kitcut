@@ -1,0 +1,51 @@
+{
+ "_about": "The spec of kitcut.ai's 'Product ad' template. Its film is projects/product-label (made-up sample). No narration: sound is film.js's own. Search phrases: product ad, product video, product animation. One idea on purpose: the label typeset over the frame, then on the product.",
+ "title": "Product ad",
+ "description": "A 9-second product ad for a maker or a small brand, told by one label. It is typeset over the whole frame: the name starts stretched from edge to edge, and on each beat another colour field slides in, locks, and presses it into place: what it is, how it is made in three short words, the size and the batch, over a pattern whose tiles turn with every lock. Then the label is trimmed, the camera draws back once, and it is on your bottle, jar, can, box, bag or candle (or beside your own product photo), with your name and where to buy. Your own colours, music only. Vertical for stories and reels, square for a feed or a shop page.",
+ "author": "KitCut",
+ "source_film": "projects/product-label",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 3
+ },
+ "moments": [
+  0,
+  0.8,
+  2.2,
+  3.2,
+  4.6,
+  5.35,
+  5.6,
+  8
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Batch",
+  "hot sauce",
+  "sauce",
+  "Bottled",
+  "Stirred",
+  "Smoked",
+  "fl oz",
+  "5 fl oz",
+  "Saturdays",
+  "Saturdays at the",
+  "Market",
+  "Saturdays at the Market"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for my hot sauce, Odd Ember: smoked carrot, 5 fl oz, small batches. Red and amber. We sell on Saturdays at the Harbor Market.",
+ "brief": "A 9-second product ad, 60 fps, no narration, on a 120 bpm clock that never moves with the content. One label is typeset over the whole frame: its name stretched tall over a pattern (0), then each field slides in and locks and presses the name shorter: what it is (1 s), three words for how it is made (2, 2.5, 3 s), size and batch (3.5, 4 s); at 5 s it is trimmed and the camera draws back once, at 6 s it stands on the product with the name and, at 6.3 s, where to buy, held to the end. It is ONE scene on purpose: never add scenes, icons, captions, people or other objects, and never redraw the product. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit: it writes score.json and sfx.json from the film and mixes them.\n\nThe frame is 9:16 unless asked for a feed, a shop page or a square (1:1). The one film.js lays both out.\n\nFields:\n- label.name: what the label shouts, 1-3 words, 3-18 characters in all is best ('Odd Ember' style; the film sets it in capitals and breaks it). The product's name, or the brand's when the product has none.\n- label.what: what it is, 2-5 words, up to ~28 characters ('Cold-pressed olive soap'). '' only when nothing is known.\n- label.made: up to three single words, each up to ~11 characters, in the order it is made (Picked / Washed / Roasted; Poured; Mixed / Cut / Cured). Only what the person or their page says or what making such a thing plainly is; never 'organic', 'award-winning', 'natural', 'best' unless stated. Fewer than three is fine.\n- label.size, label.batch: up to ~12 characters each: '12 oz', '330 ml', 'Batch 07', 'Whole bean', '5.4% ABV'. Only what was given or the page states; '' otherwise (the film closes up). Never an invented number.\n- face: 'condensed' (bold and loud: sauces, beer, snacks), 'serif' (soap, candles, honey, tea, wine), 'grotesk' (clean: coffee, cosmetics, pet, home).\n- pattern: the tile that turns: 'drops' (sauce, oil, honey, flames), 'leaves' (tea, soap, herbs, plants), 'beans' (coffee, cocoa), 'comb' (honey), 'arcs' (beer, drinks, anything lively), 'checks' (bakery, snacks), 'dots' (sweets, cosmetics, soap). Choose by the product.\n- product.kind: 'bottle', 'jar', 'can', 'box', 'bag' or 'candle': the real product's own container (soap is a 'box'; chocolate, tea or a tin not listed: the nearest). body and cap: the container's and its closure's colours when known (amber glass '#8a4a14', green glass, white lid), else leave them out and the film chooses.\n- product.image: the key of the person's OWN attached product photo, or a product picture from the page they linked (the picture tool), else null. With one, the label stands beside the photo in place of the drawn container. product.cut true only for a file with a transparent ground; any other photo false (it gets a rounded window). Never a stock or generated picture. null is the normal case and looks best: prefer it unless the person attached a photo.\n- name: who makes it, as they write it, up to ~22 characters. name_in_logo true when the logo spells it.\n- logo: the key template_pictures(logo='upload1') answers with, or null (the name is then set large). It only appears at the end, flat and still, above the product; logo_panel a colour it reads on, or false when it reads straight on brand.ground.\n- where: a list of 1-2 short lines, up to ~20 characters each: the web address without https, the market, the shop, the handle. Only what was given or their page states; [] when there is none. Never a made-up address, and never the sample's.\n- brand: {main, accent, third, paper, ink, ground}. main: the label's strong signature colour (behind the name). accent, third: two more clear colours, different from main and each other. paper: near-white or cream. ink: the near-black. ground: the wall behind the product at the end, a pale or mid tint clearly different from main so the product stands out. Take main and accent from the logo, packaging or site; with one colour given choose the others to go with it. Pick colours that belong to this product: the sample's palette must not remain.\n\nLook at stills at 0, 3.2, 4.6, 5.5 and 8 s: all words whole, the fields different from their neighbours, the container standing out from the ground. In another language translate every word; the faces carry Latin, Greek (not serif) and Cyrillic."
+}
