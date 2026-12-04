@@ -584,17 +584,21 @@ def frame_note(film):
             # full by default (owner, 2026-12-04): a scene stacked high over empty ground is what
             # a tall film was before, and only the person's own idea may ask for it
             text += (
-                " By default every scene fills the whole tall frame, top edge to bottom edge, one "
-                "idea on screen at a time: its words high, its pictures, people, objects and shapes "
-                "large below them, reaching down to about y %d -- never a scene in the upper part "
-                "over empty ground. Only the person's idea can ask for another layout (space left "
-                "empty, one small thing alone in the middle); then do as it says. Your stills say "
-                "when a frame's lower part is empty. Set type for a phone held at arm's length: a "
-                "headline 90 px or more, nothing that must be read under 44. The phone's own "
-                "buttons lie over the film: at zoom 1 with the camera at the centre, everything "
-                "below y %d (the title and channel name) and the strip right of x %d from y 0 down "
-                "(like, comment, share). The picture runs under them; nothing that must be read "
-                "goes there." % (h // 2 - 110, by, rx)
+                " By default every scene spreads over the whole tall frame, one idea on screen at "
+                "a time: what is on screen runs from about y %d down to about y %d (the phone's "
+                "title line, below), its parts spaced out over that height or the stack centred "
+                "in it, and the picture or the ground goes on under the phone's buttons to the "
+                "bottom edge -- never a stack pinned to the top over empty ground. Spread it, never "
+                "scale it: an empty lower part is filled with space between the parts, a picture "
+                "or a shape, not by making the type or the parts bigger. Only the person's idea "
+                "can ask for another layout (space left empty, one small thing alone in the "
+                "middle); then do as it says. Your stills say when a frame stops short. Set type "
+                "for a phone held at arm's length: a headline 90 px or more, nothing that must be "
+                "read under 44, and no bigger than the words need. The phone's own buttons lie "
+                "over the film: at zoom 1 with the camera at the centre, everything below y %d "
+                "(the title and channel name) and the strip right of x %d from y 0 down (like, "
+                "comment, share). The picture runs under them; nothing that must be read goes "
+                "there." % (-(h // 2 - 110), by, by, rx)
             )
         if h > w and "paintings" in (rec.get("caps") or ()):
             # painted tall: not the wide painting looks/painted.md describes
@@ -661,8 +665,12 @@ def caption_note(film):
             y1 - h // 2,
             # a Short: the picture fills the frame and the card sits over it (owner, 2026-12-03:
             # a picture kept above the band left the phone's lower third empty)
-            "The picture goes on under the card as it does everywhere else; keep only your own "
-            "words (labels, numbers, titles) out of the band, where the card would cover them. "
+            (
+                "The picture goes on under the card and below it as it does everywhere else; keep "
+                "only your own words (labels, numbers, titles) out of the band, where the card "
+                "would cover them: what must be read spreads down to the band's top, y %d, "
+                "instead of the phone's title line. " % (y0 - h // 2)
+            )
             if h > w
             else "Keep that band free of anything that must be read or that matters -- the "
             "picture's ground may run under it. ",

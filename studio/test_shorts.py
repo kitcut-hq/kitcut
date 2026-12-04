@@ -108,9 +108,11 @@ def empty_bottom(short):
     said = t.empty_below([1.0, 2.0])
     expect(
         "a tall film's stills name the one that stops short, and only it",
-        "1 s (to y" in said and "2 s" not in said and "fills its whole height" in said,
+        "1 s (to y" in said and "2 s" not in said and "never scale it up" in said,
         said,
     )
+    frame(os.path.join(d, "003.00.png"), 0.72)  # ends 1382 px down: within 200 of the line (1536)
+    expect("a stack ending near the phone's title line is not flagged", t.empty_below([3.0]) == "")
     t.round = 1
     expect("a round on a finished film is not told to lay it out again", t.empty_below([1.0]) == "")
 
@@ -160,14 +162,18 @@ def main():
     )
     expect(
         "a Short is full by default, and only the person's idea asks otherwise",
-        "By default every scene fills the whole tall frame" in note
-        and "reaching down to about y 850" in note
+        "By default every scene spreads over the whole tall frame" in note
+        and "from about y -850 down to about y 576" in note
+        and "never scale it" in note
+        and "large" not in note
         and "Only the person's idea can ask for another layout" in note,
         note[:1200],
     )
     expect(
         "the picture goes on under the card; only Claude's own words keep out of it",
-        "goes on under the card" in caps and "that matters" not in caps,
+        "goes on under the card" in caps
+        and "spreads down to the band's top, y %d" % (y0 - 960) in caps
+        and "that matters" not in caps,
         caps,
     )
     expect(

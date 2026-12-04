@@ -375,6 +375,11 @@ def timeline_text(film, retake=None):
     return "\n".join(out) or "(no lines)"
 
 
+# a tall film's still stops short when its picture ends more than this far (world units) above
+# the phone's title line (film.TALL_COVERED): the owner's bar, 2026-12-04
+SHORT_OF_LINE = 200
+
+
 class Tools:
     def __init__(self, film, sched, emit, clock=None):
         self.film, self.sched, self.emit, self.clock = film, sched, emit, clock
@@ -702,23 +707,23 @@ class Tools:
         w, h = FRAMES.get(rec.get("frame") or "16:9", FRAMES["16:9"])
         if h <= w or rec.get("template") or self.round is not None:
             return ""
-        floor = 1 - TALL_COVERED["bottom"]  # where the phone's title and channel name begin
+        line = h // 2 - int(h * TALL_COVERED["bottom"])  # the phone's title line, in world units
         short = []
         for t in ts:
             p = self.film.path("outputs", "review", "%06.2f.png" % t)
             if os.path.isfile(p):
-                end = motion.ink_bottom(p)
-                if end < floor:
-                    short.append("%g s (to y %d)" % (t, round(end * h - h / 2)))
+                end = round(motion.ink_bottom(p) * h - h / 2)
+                if end < line - SHORT_OF_LINE:
+                    short.append("%g s (to y %d)" % (t, end))
         if not short:
             return ""
         return (
-            "\n\nThese stills stop short of the bottom: below the y given, the frame is empty "
-            "ground: %s. A tall film fills its whole height unless the person's idea asks for "
-            "another layout: make that scene larger or spread it down, its pictures, people, "
-            "objects and shapes reaching about y %d (words stay above y %d). A frame caught in a "
-            "passing transition may stay as it is."
-            % ("; ".join(short), h // 2 - 110, h // 2 - int(h * TALL_COVERED["bottom"]))
+            "\n\nThese stills stop short: below the y given, down to the phone's title line at "
+            "y %d, the frame is empty ground: %s. A tall film spreads over its whole height "
+            "unless the person's idea asks for another layout: space that scene's parts out "
+            "down to about y %d, or centre the stack, and let the picture or ground run on "
+            "below -- spread it, never scale it up. A frame caught in a passing transition may "
+            "stay as it is." % (line, "; ".join(short), line)
         )
 
     # ---------------------------------------------------------------- from the web
