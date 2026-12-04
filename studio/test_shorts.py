@@ -80,6 +80,41 @@ def module(w, h):
     return json.loads(out)
 
 
+def empty_bottom(short):
+    """motion.ink_bottom on frames made here, and the note a tall film's stills carry."""
+    import motion  # noqa: PLC0415
+    import tools  # noqa: PLC0415
+    from PIL import Image, ImageDraw  # noqa: PLC0415
+
+    def frame(path, to, grid=True):
+        im = Image.new("RGB", (1080, 1920), (17, 17, 39))
+        d = ImageDraw.Draw(im)
+        if grid:  # a faint ground texture: not a picture
+            for x in range(0, 1080, 60):
+                d.line([(x, 0), (x, 1920)], fill=(24, 24, 48))
+            for y in range(0, 1920, 60):
+                d.line([(0, y), (1080, y)], fill=(24, 24, 48))
+        d.rectangle([140, 200, 940, int(1920 * to)], fill=(255, 181, 46), outline=(255, 255, 255))
+        im.save(path)
+
+    d = short.path("outputs", "review")
+    os.makedirs(d, exist_ok=True)
+    frame(os.path.join(d, "001.00.png"), 0.6)  # a scene stacked high over empty ground
+    frame(os.path.join(d, "002.00.png"), 0.95)  # a scene down to the bottom
+    low, full = (motion.ink_bottom(os.path.join(d, n)) for n in ("001.00.png", "002.00.png"))
+    expect("a frame's picture is measured where it ends", abs(low - 0.6) < 0.02, low)
+    expect("and one drawn down to the bottom reads so", full > 0.93, full)
+    t = tools.Tools(short, None, lambda e: None)
+    said = t.empty_below([1.0, 2.0])
+    expect(
+        "a tall film's stills name the one that stops short, and only it",
+        "1 s (to y" in said and "2 s" not in said and "fills its whole height" in said,
+        said,
+    )
+    t.round = 1
+    expect("a round on a finished film is not told to lay it out again", t.empty_below([1.0]) == "")
+
+
 def main():
     _env.utf8_stdio()
     print("a film asked for as a Short")
@@ -106,24 +141,43 @@ def main():
         (first.get("frame"), first.get("captions")),
     )
     note = films.frame_note(short)
+    caps = films.caption_note(short)
     x0, y0, x1, y1 = films.caption_band(1080, 1920)
     expect("the first message names the frame", "1080x1920" in note and "vertical" in note)
     expect(
-        "and the band the captions take, in world units",
-        "x %d to %d, y %d to %d" % (x0 - 540, x1 - 540, y0 - 960, y1 - 960) in note,
-        note[-400:],
+        "the band the captions take, in world units, is told with the narration",
+        "x %d to %d, y %d to %d" % (x0 - 540, x1 - 540, y0 - 960, y1 - 960) in caps,
+        caps[-400:],
     )
     expect(
         "the band is clear of what a phone covers", y1 < 1920 * (1 - 0.2) and x1 < 1080, (y1, x1)
     )
-    expect("and the whole of it is in the first message", note in agent.ask(short))
+    expect("and the whole frame note is in the first message", note in agent.ask(short))
     expect(
-        "a Short's picture fills the frame, under the captions too",
-        "Fill the whole frame" in note
-        and "goes on under the card" in note
-        and "that matters" not in note,
-        note[-900:],
+        "but not the band: a film with no narration has no captions to keep clear",
+        "captions into the picture" not in agent.ask(short) and "band" not in note,
+        note[-600:],
     )
+    expect(
+        "a Short is full by default, and only the person's idea asks otherwise",
+        "By default every scene fills the whole tall frame" in note
+        and "reaching down to about y 850" in note
+        and "Only the person's idea can ask for another layout" in note,
+        note[:1200],
+    )
+    expect(
+        "the picture goes on under the card; only Claude's own words keep out of it",
+        "goes on under the card" in caps and "that matters" not in caps,
+        caps,
+    )
+    expect(
+        "a film without captions is told of no band",
+        films.caption_note(
+            films.Film.create("the week in AI", 30, "drawn", client="t", frame="9:16")
+        )
+        == "",
+    )
+    empty_bottom(short)
     with open(short.path("vo.json"), encoding="utf-8") as f:
         lead = json.load(f).get("lead")
     expect("it speaks at once", lead == films.TALL_LEAD, lead)

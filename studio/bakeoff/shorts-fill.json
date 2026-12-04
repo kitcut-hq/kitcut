@@ -1,0 +1,30 @@
+{
+  "about": "Shorts fill the whole tall frame (owner, 2026-12-04): a tall film is full by default, the caption band is told only with a narration (none for a film without one), and stills say when a frame's lower part is empty ground. The first full-frame line (2afbb10) still left scenes stacked in the top two-thirds: studio-20261204-120524-n7i2ii, a music-only ad, ended every beat at 54-74 % of the height. Bars: no scene over empty ground in its lower third unless the prompt asks for it; nothing to be read below the phone's title line (y 576) or under a caption card; captions still read. Compare an arm of main (2afbb10) with the branch.",
+  "seconds": 20,
+  "frame": "9:16",
+  "grade_extra": [
+    "legible"
+  ],
+  "prompts": [
+    {
+      "id": "ad",
+      "seconds": 10,
+      "audience": "small-business owners and marketers scrolling a phone feed",
+      "attach": [
+        "/srv/kitcut/studio/projects/studio-20261204-120524-n7i2ii/inputs/upload1.png",
+        "/srv/kitcut/studio/projects/studio-20261204-120524-n7i2ii/inputs/upload2.png"
+      ],
+      "prompt": "A 10-second vertical ad for KitCut. Music only, no narration: every word is on screen, with no periods.\n\nThe words, one beat at a time on a 120 bpm clock, each beat replacing the last:\n1. \"Cut to\" / \"your ad\": sliced on the beat by an aquamarine stroke; the cut opens as an aquamarine wedge and the two halves fly apart.\n2. \"Your offer\": \"30% off\" is typed, then marked in amber.\n3. \"Your brand\": a logo tile and a brand colors tile (navy #14213d, orange #ff5a1f, amber #ffc43d, cream #f7f2e6, two by two).\n4. \"Your reference\": the reference picture @picture2 joins the brand tiles on the right; the two slide left to make room.\n5. The KitCut mark @picture1 lands, then \"KitCut\", \"Made from one sentence\", an amber \"KitCut\" button pressed on the beat, and \"kitcut.ai\" close under it.\n\nLook: midnight #111127 from the first frame to the last, with a faint split-flap texture. KitCut's colors only: amber #ffb52e, aquamarine #66f1c2, white. DM Sans, heavy and tight. Flat, no grain. The mark is the real picture, flat and upright: never redraw it.\n\nLayout: fill the whole tall frame from top to bottom. The words sit high, each beat's tiles are large below them, and the last card spreads over the full height: no empty space at the bottom."
+    },
+    {
+      "id": "lighthouse",
+      "audience": "adults: a calm, curious explainer",
+      "prompt": "How a lighthouse lens throws its beam twenty miles out to sea."
+    },
+    {
+      "id": "groceries",
+      "audience": "adults on a budget",
+      "prompt": "Three ways to spend less on groceries this week, each with its number and a short label on screen."
+    }
+  ]
+}

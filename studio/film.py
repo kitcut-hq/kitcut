@@ -581,14 +581,20 @@ def frame_note(film):
                 h // 2 - int(h * TALL_COVERED["bottom"]),
                 w // 2 - int(w * TALL_COVERED["right"]),
             )
+            # full by default (owner, 2026-12-04): a scene stacked high over empty ground is what
+            # a tall film was before, and only the person's own idea may ask for it
             text += (
-                " Fill the whole frame, top edge to bottom edge, one idea on screen at a time -- "
-                "never a picture in the upper part over empty ground. Set type for a phone held at "
-                "arm's length: a headline 90 px or more, nothing that must be read under 44. The "
-                "phone's own buttons lie over the film: at zoom 1 with the camera at the centre, "
-                "everything below y %d (the title and channel name) and the strip right of x %d "
-                "from y 0 down (like, comment, share). The picture runs under them; nothing that "
-                "must be read goes there." % (by, rx)
+                " By default every scene fills the whole tall frame, top edge to bottom edge, one "
+                "idea on screen at a time: its words high, its pictures, people, objects and shapes "
+                "large below them, reaching down to about y %d -- never a scene in the upper part "
+                "over empty ground. Only the person's idea can ask for another layout (space left "
+                "empty, one small thing alone in the middle); then do as it says. Your stills say "
+                "when a frame's lower part is empty. Set type for a phone held at arm's length: a "
+                "headline 90 px or more, nothing that must be read under 44. The phone's own "
+                "buttons lie over the film: at zoom 1 with the camera at the centre, everything "
+                "below y %d (the title and channel name) and the strip right of x %d from y 0 down "
+                "(like, comment, share). The picture runs under them; nothing that must be read "
+                "goes there." % (h // 2 - 110, by, rx)
             )
         if h > w and "paintings" in (rec.get("caps") or ()):
             # painted tall: not the wide painting looks/painted.md describes
@@ -629,30 +635,39 @@ def frame_note(film):
             "(the studio drops %s). Short, quiet, unpitched sounds on the cuts are welcome."
             % " and ".join('"%s"' % n for n in TONAL_FX)
         )
-    if "captions" in (rec.get("caps") or ()):
-        x0, y0, x1, y1 = caption_band(w, h)
-        text += (
-            "\n\nThe studio writes the captions into the picture itself: the words being spoken "
-            "appear a few at a time on a dark card inside the band x %d to %d, y %d to %d (zoom 1, "
-            "camera at the centre; the card stays there whatever the camera does), from the "
-            "narration's own word times. Your stills, strips and motion sheets show them. %s"
-            "Draw no captions or subtitles of your own: on-screen type is for names, numbers and "
-            "labels, never the narration's sentence again."
-            % (
-                x0 - w // 2,
-                x1 - w // 2,
-                y0 - h // 2,
-                y1 - h // 2,
-                # a Short: the picture fills the frame and the card sits over it (owner, 2026-12-03:
-                # a picture kept above the band left the phone's lower third empty)
-                "The picture goes on under the card as it does everywhere else; keep only your own "
-                "words (labels, numbers, titles) out of the band, where the card would cover them. "
-                if h > w
-                else "Keep that band free of anything that must be read or that matters -- the "
-                "picture's ground may run under it. ",
-            )
-        )
     return text
+
+
+def caption_note(film):
+    """For a narrated film with burned captions: the band they take. Told with the narration's
+    first recording (tools.voice), not in the first message: a film with no narration has no
+    captions, and its frame no band to keep clear (owner, 2026-12-04)."""
+    rec = film.record()
+    if rec.get("template") or "captions" not in (rec.get("caps") or ()):
+        return ""
+    w, h = FRAMES.get(rec.get("frame") or "16:9", FRAMES["16:9"])
+    x0, y0, x1, y1 = caption_band(w, h)
+    return (
+        "\n\nThe studio writes the captions into the picture itself: the words being spoken "
+        "appear a few at a time on a dark card inside the band x %d to %d, y %d to %d (zoom 1, "
+        "camera at the centre; the card stays there whatever the camera does), from the "
+        "narration's own word times. Your stills, strips and motion sheets show them. %s"
+        "Draw no captions or subtitles of your own: on-screen type is for names, numbers and "
+        "labels, never the narration's sentence again."
+        % (
+            x0 - w // 2,
+            x1 - w // 2,
+            y0 - h // 2,
+            y1 - h // 2,
+            # a Short: the picture fills the frame and the card sits over it (owner, 2026-12-03:
+            # a picture kept above the band left the phone's lower third empty)
+            "The picture goes on under the card as it does everywhere else; keep only your own "
+            "words (labels, numbers, titles) out of the band, where the card would cover them. "
+            if h > w
+            else "Keep that band free of anything that must be read or that matters -- the "
+            "picture's ground may run under it. ",
+        )
+    )
 
 
 def paint_kinds(caps):

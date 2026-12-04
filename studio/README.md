@@ -223,11 +223,21 @@ down the right of the lower half). The system prompt is not touched, so every 16
 is byte for byte what it was. `"captions": true` adds the `captions` capability: the engine
 module `sketch/captions.js` draws the narration's words into the picture a card at a time, from
 the voice timeline, in a band that depends on the frame's shape (`film.caption_band`, which
-`studio/test_shorts.py` holds equal to the module's own `SK.captionBox`); the first message tells
-Claude to keep its own words out of that band and to draw no captions of its own. A Short's picture
-fills the whole frame and runs under the card (2026-12-03: a picture kept above the band left the
-phone's lower third empty); a wide or square film keeps the band clear of what matters. Claude's stills, strips and
-motion sheets show the cards, and so does the review. A YouTube Short needs both: YouTube shows
+`studio/test_shorts.py` holds equal to the module's own `SK.captionBox`). The band is told with the
+narration's first recording (`film.caption_note`, in the `voice` tool's answer), never in the first
+message: a film with no narration has no captions, so its frame keeps no band clear (2026-12-04).
+Claude keeps its own words out of the band and draws no captions of its own; a Short's picture runs
+under the card, and a wide or square film keeps the band clear of what matters.
+
+A tall film is full by default (2026-12-04): every scene runs top edge to bottom edge, its words
+high and its pictures, people and shapes large below them, down to about y 850, unless the
+person's idea asks for another layout. Nothing to be read goes below the phone's title line. Its
+`stills` measure where each frame's picture ends (`motion.ink_bottom`: the lowest row with more
+than its ground's faint texture) and name the ones that stop above that line
+(`Tools.empty_below`); a template keeps its own layout and a round its film's, so neither is
+told. The first full-frame line alone (2026-12-03) was not enough: a music-only ad still ended
+every beat at 54-74 % of the height, its words held above a caption band it never had. Claude's
+stills, strips and motion sheets show the cards, and so does the review. A YouTube Short needs both: YouTube shows
 no soft subtitle track. From this machine: `python studio/agent.py "..." --frame 9:16 --captions`;
 from the site: `npm run film -- make ... --short`. Not yet on the site's idea box.
 

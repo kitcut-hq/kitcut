@@ -34,6 +34,22 @@ FONT = os.path.join(
 )
 
 
+# where a frame's picture ends (ink_bottom): a frame measured at INK_W px wide; a pixel whose edge
+# is stronger than INK_EDGE is drawn (a faint ground texture, a grid or grain, stays under it); a
+# row with more than INK_ROW of its pixels drawn holds something
+INK_W, INK_EDGE, INK_ROW = 270, 48, 0.01
+
+
+def ink_bottom(path):
+    """How far down a frame its picture reaches, 0-1 of its height: the lowest row that holds
+    something more than its ground. 1.0 for a frame drawn to its bottom edge."""
+    im = Image.open(path).convert("L")
+    im = im.resize((INK_W, max(2, round(im.height * INK_W / im.width))))
+    e = np.asarray(im.filter(ImageFilter.FIND_EDGES))[2:-2, 2:-2]  # FIND_EDGES marks the border
+    rows = np.flatnonzero((e > INK_EDGE).mean(axis=1) > INK_ROW)
+    return 0.0 if not rows.size else (rows[-1] + 3) / im.height
+
+
 def rate(length):
     """Frames a second to look at: every 0.25 s for a short film, fewer for a long one."""
     return 4 if length <= 45 else 3 if length <= 80 else 2

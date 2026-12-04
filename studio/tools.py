@@ -34,11 +34,14 @@ import motion
 import procs
 import validate
 from film import (
+    FRAMES,
     HOME,
     KIT,
     REPO,
     TAIL_S,
+    TALL_COVERED,
     _write_json,
+    caption_note,
     limits,
     may_run_to,
     paint_kinds,
@@ -378,6 +381,7 @@ class Tools:
         self.lock = asyncio.Lock()  # one step of this film at a time
         self.jobs = set()  # the steps running now (procs.Job), killed on cancel
         self.voice_runs, self.sheet_v, self.preview_v = 0, 0, 0
+        self.captions_told = False  # caption_note: said once, with the first recording
         self._bg = None  # the narration's preview, being made beside Claude's turn
         # a pass of a film made in scenes (scenes.py): its name, the stretch of the film it looks
         # at, the files it may write, and its Claude session
@@ -592,6 +596,10 @@ class Tools:
             # only recordings that worked count: a TTS that gave no audio cost nothing (and the
             # narration's budget above caps what a film may spend on its voice either way)
             self.voice_runs += 1
+            # the band a narrated film's captions take: told with its first recording, so a film
+            # with no narration is never told of one (film.caption_note)
+            captions = "" if self.captions_told else caption_note(self.film)
+            self.captions_told = True
             if before:  # a template's cues, placed on the narration before: moved with its lines
                 # (a round's by the lines' words: its film's own cues, on its own recording)
                 by_line = [] if self.round is not None else ["--by-line"]
@@ -623,6 +631,7 @@ class Tools:
                 if narration_over(self.film)
                 else ""
             )
+            + captions
         )
 
     def _timeline_before(self):
@@ -679,7 +688,38 @@ class Tools:
             what = "outputs/review/sheet.png"
         if preview:
             self._announce_preview(since, "film")
-        return "Rendered %d stills. Read %s to look at them." % (len(ts), what) + told
+        return (
+            "Rendered %d stills. Read %s to look at them." % (len(ts), what)
+            + told
+            + await asyncio.to_thread(self.empty_below, ts)
+        )
+
+    def empty_below(self, ts):
+        """For a tall film: the stills whose picture stops short of the phone's lower part, over
+        empty ground (motion.ink_bottom). A tall film is full by default (film.frame_note); a
+        template keeps its own layout, and a round its film's."""
+        rec = self.film.record()
+        w, h = FRAMES.get(rec.get("frame") or "16:9", FRAMES["16:9"])
+        if h <= w or rec.get("template") or self.round is not None:
+            return ""
+        floor = 1 - TALL_COVERED["bottom"]  # where the phone's title and channel name begin
+        short = []
+        for t in ts:
+            p = self.film.path("outputs", "review", "%06.2f.png" % t)
+            if os.path.isfile(p):
+                end = motion.ink_bottom(p)
+                if end < floor:
+                    short.append("%g s (to y %d)" % (t, round(end * h - h / 2)))
+        if not short:
+            return ""
+        return (
+            "\n\nThese stills stop short of the bottom: below the y given, the frame is empty "
+            "ground: %s. A tall film fills its whole height unless the person's idea asks for "
+            "another layout: make that scene larger or spread it down, its pictures, people, "
+            "objects and shapes reaching about y %d (words stay above y %d). A frame caught in a "
+            "passing transition may stay as it is."
+            % ("; ".join(short), h // 2 - 110, h // 2 - int(h * TALL_COVERED["bottom"]))
+        )
 
     # ---------------------------------------------------------------- from the web
     def _manifest(self):
