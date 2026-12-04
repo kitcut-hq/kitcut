@@ -328,6 +328,7 @@ KINDS = (
     "squash",
     "reframe",
     "fast",
+    "flat3d",
     "choppy",
     "edge",
     "small",
@@ -797,6 +798,38 @@ def _fast(report, frames, t_of, step):
     return out
 
 
+# Line-drawn 3D seen straight on (sketch/lines3.js, the probe's l3): most of a 3D picture's solids,
+# by size, seen with a face dead on or a turned thing exactly side-on, for this long. The lines3-all
+# bakeoff's aqueduct (2026-12-03) swung its bridge to a front elevation to land on a painting
+# painted from the front, and read as a flat drawing that did not need 3D
+FLAT3D_S, FLAT3D_SHARE = 1.0, 0.6
+
+
+def _flat3d(report, t_of, step):
+    """Events for line-drawn 3D held straight on, where it reads as a flat drawing."""
+    fs = report["frames"]
+    hot = {i: f["l3"] for i, f in enumerate(fs) if (f.get("l3") or 0) >= FLAT3D_SHARE}
+    out = []
+    for i0, i1 in _index_runs(hot):
+        if t_of[i1] - t_of[i0] + step < FLAT3D_S:
+            continue
+        out.append(
+            {
+                "t0": round(t_of[i0], 2),
+                "t1": round(t_of[i1], 2),
+                "kind": "flat3d",
+                "who": "the 3D drawing",
+                "text": "the line-drawn 3D is seen straight on from %s to %s (%.1f s): a face dead "
+                "on, or a turned thing exactly from the side, it reads as a flat drawing and its "
+                "depth is lost -- turn the view to three-quarters (SK.view3 yaw .4 to .9, or turn "
+                "the thing) and look a little down on it (pitch -.15 to -.4); keep it straight on "
+                "only for a moment that must line up with a flat picture, then turn away"
+                % (_clock2(t_of[i0]), _clock2(t_of[i1]), t_of[i1] - t_of[i0] + step),
+            }
+        )
+    return out
+
+
 def events(report, step=None):
     """probe.js's report -> [{t0, t1, kind, who, text}], most telling first. kind: double (the same
     character twice for a moment), cut (it is cut by the edge of the thing it is in), into (it goes
@@ -1036,6 +1069,7 @@ def events(report, step=None):
     out += _small_pictures(report, t_of, step)
     out += _edges(report, frames, people, t_of, step)
     out += _fast(report, frames, t_of, step)
+    out += _flat3d(report, t_of, step)
     # one event for one thing: a spin that passes through flat five times is one spin
     out.sort(key=lambda e: (e["kind"], e["who"], e["t0"]))
     merged = []

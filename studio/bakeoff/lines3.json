@@ -1,0 +1,16 @@
+{
+ "about": "Does line-drawn 3D (the lines3 capability: sketch/lines3.js in the drawn and collage recipes, its header in the prompt) give films that need a globe, a building or an object turning a better picture, and leave the rest alone? Arms: before = main f9b0142, lines3 = branch line-3d. Compare by eye: does the flight film show the curve on a turning globe, the skyscraper film a building the camera swings round, the tin-can film a can in the round, the day-and-night film a turning Earth -- and do they still read clearly to their audience; and does the vaccine film (nothing 3D in it) stay as it was, with no 3D it does not need. Look for the hidden lines too: nothing showing through a globe or a building.",
+ "seconds": 30,
+ "prompts": [
+  {"id": "flight", "look": "drawn", "audience": "grown-ups",
+   "prompt": "Why a flight from London to Tokyo flies over the far north: on a globe, the shortest way between two cities is a curve, not the straight line it looks like on a flat map. 30 seconds."},
+  {"id": "daynight", "look": "drawn", "audience": "families: children 5-9 and their grown-ups",
+   "prompt": "A 30-second film for children about why we have day and night: the Earth turns, and the half that faces the Sun has day while the other half has night."},
+  {"id": "damper", "look": "drawn", "audience": "teenagers and adults",
+   "prompt": "How a giant steel ball near the top of a skyscraper keeps the building from swaying in the wind, explained in 30 seconds."},
+  {"id": "tincan", "look": "collage", "audience": "grown-ups",
+   "prompt": "The story of the tin can in 30 seconds: from food for Napoleon's soldiers, to the can opener that came 48 years later, to the supermarket shelf. A wry narrator."},
+  {"id": "vaccine", "look": "drawn", "audience": "teenagers and adults",
+   "prompt": "How a vaccine teaches your body to fight a virus, explained in 30 seconds."}
+ ]
+}

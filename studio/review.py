@@ -87,7 +87,7 @@ MAX_STRIPS = 12  # ... and all the studio renders: its own moments first come fi
 SHEET_W = 1568  # what a sheet is sent at: the model sees no more of a wider one
 # which of the machine's moments get a close-up, most telling first (a wash shows on the sheets;
 # a pop is usually a thing meant: a character coming out from behind something)
-STRIP_KINDS = ("double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "edge", "fast")
+STRIP_KINDS = ("double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "edge", "fast", "flat3d")
 
 
 def system():
@@ -544,6 +544,7 @@ MEASURED_S, MAX_MEASURED = 3.0, 2
 # sliver, 2026-12-02: seen by both, fixed by neither).
 EDGE_MEASURED_S, MAX_EDGES = motion.EDGE_S, 3
 MAX_FAST = 2  # camera moves measured faster than the film (motion.py `fast`), told as `camera`
+MAX_FLAT3D = 1  # line-drawn 3D held straight on (motion.py `flat3d`), told as `camera` too
 
 
 def measured(findings, events):
@@ -583,7 +584,9 @@ def measured(findings, events):
             edges.append(e)
     # a camera move faster than the film (motion.py `fast`), unless the reader already called that
     # moment a camera finding: a `camera` could-be-better, which the fix turn takes as an EASY kind
-    for e in [e for e in events or () if e.get("kind") == "fast"][:MAX_FAST]:
+    # line-drawn 3D held straight on (motion.py `flat3d`), told the same way: a camera finding
+    flat3d = [e for e in events or () if e.get("kind") == "flat3d"][:MAX_FLAT3D]
+    for e in [e for e in events or () if e.get("kind") == "fast"][:MAX_FAST] + flat3d:
         if any(f["kind"] == "camera" and f["t0"] <= e["t1"] + 0.5 and f["t1"] >= e["t0"] - 0.5 for f in findings):
             continue
         what, _, fix_ = e["text"].partition(" -- ")

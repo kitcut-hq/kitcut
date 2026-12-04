@@ -19,6 +19,9 @@
      SK.pose3(p, { x, y, z, rx, ry, rz, s })      a local point placed in the world (turned about Z,
                                                   then X, then Y; then moved)
      SK.proj3(p) -> [sx, sy, depth] | null        a world point on screen (null: behind the camera)
+     SK.eye3() -> [x, y, z]                       where the camera's eye is, in the world
+     SK.k3(depth) -> scale                        how much a thing at that depth (proj3's third) is scaled
+     SK.rot3(rx, ry, rz) -> 3x3                   the rotation SK.pose3 turns by (row-major)
      SK.face3(corners, w, h, draw, o)             a w x h face drawn by draw(g, w, h) onto four world
                                                   corners (top-left, top-right, bottom-right,
                                                   bottom-left); false when it faces away.
@@ -63,6 +66,11 @@
   const mulT = (R, p) => [R[0] * p[0] + R[3] * p[1] + R[6] * p[2], R[1] * p[0] + R[4] * p[1] + R[7] * p[2], R[2] * p[0] + R[5] * p[1] + R[8] * p[2]];
   SK.view3 = function (o = {}) { V = { ...DEF(), ...o }; M = rotM(V.pitch, V.yaw, V.roll); return V; };
   SK.view3();
+  SK.rot3 = rotM; // (rx, ry, rz) -> the row-major 3x3 that SK.pose3 turns by (lines3.js inverts it)
+  /** where the camera's eye is, in world units: d in front of the target, against the view */
+  SK.eye3 = function () { const e = mul(M, [0, 0, -V.d]); return [V.x + e[0], V.y + e[1], V.z + e[2]]; };
+  /** how much a thing at camera depth zc (SK.proj3's third value) is scaled on screen */
+  SK.k3 = (zc) => V.zoom * V.d / zc;
   SK.proj3 = function (p) {
     const r = mulT(M, [p[0] - V.x, p[1] - V.y, p[2] - V.z]);
     const zc = r[2] + V.d;
