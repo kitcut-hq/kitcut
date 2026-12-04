@@ -224,7 +224,9 @@ is byte for byte what it was. `"captions": true` adds the `captions` capability:
 module `sketch/captions.js` draws the narration's words into the picture a card at a time, from
 the voice timeline, in a band that depends on the frame's shape (`film.caption_band`, which
 `studio/test_shorts.py` holds equal to the module's own `SK.captionBox`); the first message tells
-Claude to keep that band clear and to draw no captions of its own. Claude's stills, strips and
+Claude to keep its own words out of that band and to draw no captions of its own. A Short's picture
+fills the whole frame and runs under the card (2026-12-03: a picture kept above the band left the
+phone's lower third empty); a wide or square film keeps the band clear of what matters. Claude's stills, strips and
 motion sheets show the cards, and so does the review. A YouTube Short needs both: YouTube shows
 no soft subtitle track. From this machine: `python studio/agent.py "..." --frame 9:16 --captions`;
 from the site: `npm run film -- make ... --short`. Not yet on the site's idea box.
@@ -1226,7 +1228,8 @@ kitcut.ai's `film_to_short` (sketch-studio `lib/filmshort.js`). `POST /api/films
 "version", "segments"?, "headline"?, "key"}, "listed"?}` makes a new film from the original's
 finished master, with no Claude, voice or picture model: 1080x1920, the whole 16:9 frame over a
 blurred, darkened copy of itself, the headline above it, the film's own `film.vtt` large below it,
-the film's own sound. `segments` keep those seconds, in order; a result over 180 s is refused with
+the film's own sound, at the film's own frame rate (`shortcut.fps_of`: 60, or 30 for a Free film
+or when the site's X-Fps says 30). `segments` keep those seconds, in order; a result over 180 s is refused with
 `long`, before a film is made. A Short is cut in the `cpu` pool and is not an episode of a project,
 so a series' next episode never starts from it.
 

@@ -12,8 +12,9 @@ Claude, no voice, no picture model.
 
 The picture is 1080x1920: the whole 16:9 frame, uncropped, centred over a blurred, darkened copy of
 itself, the headline above it and the film's own subtitles, large, below it. The sound is the
-film's. segments keep only those seconds of the original, in order; without them the whole film is
-kept. A Short is at most MAX_S seconds, YouTube's limit.
+film's, and so is the frame rate (fps_of: 60, or 30 for a Free film or asker). segments keep
+only those seconds of the original, in order; without them the whole film is kept. A Short is at
+most MAX_S seconds, YouTube's limit.
 
 A Short has to behave like any other finished film, and the studio's thumbnails, share page and
 YouTube drafts all draw a film from its code (scripts/_thumb.py). So its folder holds a small
@@ -53,7 +54,6 @@ MAX_PARTS = 12
 SLACK_S = 0.25  # an end this far past the film is the film's end
 HEADLINE_MAX = 90
 W, H = 1080, 1920
-FPS = 30
 STILLS = 16  # the Short's frames its thumbnails are made from
 CUT_S = 1800  # the longest one cut may take
 THREADS = "4"  # a cut runs beside films being rendered: it never takes the whole machine
@@ -179,6 +179,24 @@ def check(spec, client):
     return src, parts, headline_of(spec.get("headline")), key, version
 
 
+def fps_of(src, most=60):
+    """The Short's frame rate: the original's own (its record's, else its manifest's; 60 before
+    films kept one), never more than `most`, what the asker's plan gives (X-Fps). 30 or 60."""
+    got = src.record().get("fps")
+    if got not in (30, 60):
+        try:
+            with open(src.manifest, encoding="utf-8") as f:
+                got = json.load(f).get("fps")
+        except (OSError, ValueError):
+            got = None
+    return 30 if 30 in (got, most) else 60
+
+
+def rate_of(film):
+    """The rate a Short was made at: what the server chose (fps_of) and laid into its record."""
+    return 30 if film.record().get("fps") == 30 else 60
+
+
 def by_key(key, films=None):
     """The Short already made for this key (asked twice: one film), or None."""
     for f in films if films is not None else localize.recent():
@@ -268,7 +286,7 @@ def ass(headline, cues, length):
 
 
 # ------------------------------------------------------------------ the cut
-def command(master, parts, out, audio, subs="short.ass"):
+def command(master, parts, out, audio, subs="short.ass", fps=60):
     """The ffmpeg command for the Short. Each part is read from its own seek, so a long film is
     decoded only where it is kept; the words are burned in after the join, on the Short's clock."""
     argv = ["nice", "-n", "10"] if shutil.which("nice") else []
@@ -277,7 +295,7 @@ def command(master, parts, out, audio, subs="short.ass"):
     for i, (a, b) in enumerate(parts):
         d = b - a
         argv += ["-ss", "%.3f" % a, "-t", "%.3f" % d, "-i", master]
-        chain.append("[%d:v]fps=%d,trim=duration=%.3f,setpts=PTS-STARTPTS[v%d]" % (i, FPS, d, i))
+        chain.append("[%d:v]fps=%d,trim=duration=%.3f,setpts=PTS-STARTPTS[v%d]" % (i, fps, d, i))
         join += "[v%d]" % i
         if audio:
             chain.append(
@@ -329,7 +347,7 @@ def seed(film, src, parts, headline, key, version):
     title = headline.replace("|", " ").strip() or rec.get("title") or ""
     with open(film.manifest, encoding="utf-8") as f:
         m = json.load(f)
-    m.update(duration=length, poster_t=round(min(1.0, length / 2), 2), fps=FPS)
+    m.update(duration=length, poster_t=round(min(1.0, length / 2), 2), fps=rate_of(film))
     if title:
         m["title"] = title[:60]
     _write_json(film.manifest, m)
@@ -413,7 +431,7 @@ async def cut(film, src, jobs=None):
     out = film.path("outputs", "film.mp4")
     part = film.path("temp", "short.mp4")
     code, tail = await procs.run(
-        command(master, parts, part, int(was["audio"])),
+        command(master, parts, part, int(was["audio"]), fps=rate_of(film)),
         film.path("temp"),
         procs.step_env(film),
         CUT_S,

@@ -575,12 +575,13 @@ def frame_note(film):
                 w // 2 - int(w * TALL_COVERED["right"]),
             )
             text += (
-                " Stack the picture top to bottom, one idea on screen at a time, and set type for "
-                "a phone held at arm's length: a headline 90 px or more, nothing that must be read "
-                "under 44. The phone's own buttons lie over the film: at zoom 1 with the camera "
-                "at the centre, everything below y %d (the title and channel name) and the strip "
-                "right of x %d from y 0 down (like, comment, share). The picture runs under them; "
-                "nothing that must be read goes there." % (by, rx)
+                " Fill the whole frame, top edge to bottom edge, one idea on screen at a time -- "
+                "never a picture in the upper part over empty ground. Set type for a phone held at "
+                "arm's length: a headline 90 px or more, nothing that must be read under 44. The "
+                "phone's own buttons lie over the film: at zoom 1 with the camera at the centre, "
+                "everything below y %d (the title and channel name) and the strip right of x %d "
+                "from y 0 down (like, comment, share). The picture runs under them; nothing that "
+                "must be read goes there." % (by, rx)
             )
         if h > w and "paintings" in (rec.get("caps") or ()):
             # painted tall: not the wide painting looks/painted.md describes
@@ -627,11 +628,22 @@ def frame_note(film):
             "\n\nThe studio writes the captions into the picture itself: the words being spoken "
             "appear a few at a time on a dark card inside the band x %d to %d, y %d to %d (zoom 1, "
             "camera at the centre; the card stays there whatever the camera does), from the "
-            "narration's own word times. Your stills, strips and motion sheets show them. Keep that "
-            "band free of anything that must be read or that matters -- the picture's ground may "
-            "run under it -- and draw no captions or subtitles of your own: on-screen type is for "
-            "names, numbers and labels, never the narration's sentence again."
-            % (x0 - w // 2, x1 - w // 2, y0 - h // 2, y1 - h // 2)
+            "narration's own word times. Your stills, strips and motion sheets show them. %s"
+            "Draw no captions or subtitles of your own: on-screen type is for names, numbers and "
+            "labels, never the narration's sentence again."
+            % (
+                x0 - w // 2,
+                x1 - w // 2,
+                y0 - h // 2,
+                y1 - h // 2,
+                # a Short: the picture fills the frame and the card sits over it (owner, 2026-12-03:
+                # a picture kept above the band left the phone's lower third empty)
+                "The picture goes on under the card as it does everywhere else; keep only your own "
+                "words (labels, numbers, titles) out of the band, where the card would cover them. "
+                if h > w
+                else "Keep that band free of anything that must be read or that matters -- the "
+                "picture's ground may run under it. ",
+            )
         )
     return text
 
