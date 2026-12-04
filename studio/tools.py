@@ -375,8 +375,9 @@ def timeline_text(film, retake=None):
     return "\n".join(out) or "(no lines)"
 
 
-# a tall film's still stops short when its picture ends more than this far (world units) above
-# the phone's title line (film.TALL_COVERED): the owner's bar, 2026-12-04
+# a tall film's still is not spread when its picture starts more than this far (world units) below
+# the top safe line or ends more than this far above the phone's title line (film.TALL_COVERED):
+# the owner's bar, 2026-12-04
 SHORT_OF_LINE = 200
 
 
@@ -696,34 +697,37 @@ class Tools:
         return (
             "Rendered %d stills. Read %s to look at them." % (len(ts), what)
             + told
-            + await asyncio.to_thread(self.empty_below, ts)
+            + await asyncio.to_thread(self.unspread, ts)
         )
 
-    def empty_below(self, ts):
-        """For a tall film: the stills whose picture stops short of the phone's lower part, over
-        empty ground (motion.ink_bottom). A tall film is full by default (film.frame_note); a
-        template keeps its own layout, and a round its film's."""
+    def unspread(self, ts):
+        """For a tall film: the stills whose picture leaves empty ground above it (more than
+        SHORT_OF_LINE below the top safe line) or below it (more than that above the phone's
+        title line), by motion.ink_box. A tall film spreads over its height by default
+        (film.frame_note); a template keeps its own layout, and a round its film's."""
         rec = self.film.record()
         w, h = FRAMES.get(rec.get("frame") or "16:9", FRAMES["16:9"])
         if h <= w or rec.get("template") or self.round is not None:
             return ""
-        line = h // 2 - int(h * TALL_COVERED["bottom"])  # the phone's title line, in world units
-        short = []
+        top = -(h // 2 - 110)  # the top safe line (film.frame_note), in world units
+        line = h // 2 - int(h * TALL_COVERED["bottom"])  # the phone's title line
+        off = []
         for t in ts:
             p = self.film.path("outputs", "review", "%06.2f.png" % t)
             if os.path.isfile(p):
-                end = round(motion.ink_bottom(p) * h - h / 2)
-                if end < line - SHORT_OF_LINE:
-                    short.append("%g s (to y %d)" % (t, end))
-        if not short:
+                a, b = (round(v * h - h / 2) for v in motion.ink_box(p))
+                if a > top + SHORT_OF_LINE or b < line - SHORT_OF_LINE:
+                    off.append("%g s (y %d to %d)" % (t, a, b))
+        if not off:
             return ""
         return (
-            "\n\nThese stills stop short: below the y given, down to the phone's title line at "
-            "y %d, the frame is empty ground: %s. A tall film spreads over its whole height "
-            "unless the person's idea asks for another layout: space that scene's parts out "
-            "down to about y %d, or centre the stack, and let the picture or ground run on "
-            "below -- spread it, never scale it up. A frame caught in a passing transition may "
-            "stay as it is." % (line, "; ".join(short), line)
+            "\n\nThese stills do not spread over the frame's height, which runs from the top "
+            "safe line, y %d, to the phone's title line, y %d: %s. Outside the y given, the frame "
+            "is empty ground. Unless the person's idea asks for another layout, put that scene's "
+            "first part near y %d and its last near y %d with the rest spaced evenly between, and "
+            "let the picture or ground run on below -- spread it, never scale it up. A frame "
+            "caught in a passing transition may stay as it is."
+            % (top, line, "; ".join(off), top, line)
         )
 
     # ---------------------------------------------------------------- from the web

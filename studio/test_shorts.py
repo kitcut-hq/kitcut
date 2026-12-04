@@ -81,12 +81,12 @@ def module(w, h):
 
 
 def empty_bottom(short):
-    """motion.ink_bottom on frames made here, and the note a tall film's stills carry."""
+    """motion.ink_box on frames made here, and the note a tall film's stills carry."""
     import motion  # noqa: PLC0415
     import tools  # noqa: PLC0415
     from PIL import Image, ImageDraw  # noqa: PLC0415
 
-    def frame(path, to, grid=True):
+    def frame(path, top, to, grid=True):
         im = Image.new("RGB", (1080, 1920), (17, 17, 39))
         d = ImageDraw.Draw(im)
         if grid:  # a faint ground texture: not a picture
@@ -94,27 +94,34 @@ def empty_bottom(short):
                 d.line([(x, 0), (x, 1920)], fill=(24, 24, 48))
             for y in range(0, 1920, 60):
                 d.line([(0, y), (1080, y)], fill=(24, 24, 48))
-        d.rectangle([140, 200, 940, int(1920 * to)], fill=(255, 181, 46), outline=(255, 255, 255))
+        box = [140, int(1920 * top), 940, int(1920 * to)]
+        d.rectangle(box, fill=(255, 181, 46), outline=(255, 255, 255))
         im.save(path)
 
     d = short.path("outputs", "review")
     os.makedirs(d, exist_ok=True)
-    frame(os.path.join(d, "001.00.png"), 0.6)  # a scene stacked high over empty ground
-    frame(os.path.join(d, "002.00.png"), 0.95)  # a scene down to the bottom
-    low, full = (motion.ink_bottom(os.path.join(d, n)) for n in ("001.00.png", "002.00.png"))
-    expect("a frame's picture is measured where it ends", abs(low - 0.6) < 0.02, low)
-    expect("and one drawn down to the bottom reads so", full > 0.93, full)
+    frame(os.path.join(d, "001.00.png"), 0.1, 0.6)  # a stack pinned to the top over empty ground
+    frame(os.path.join(d, "002.00.png"), 0.1, 0.95)  # a scene spread down to the bottom
+    frame(os.path.join(d, "003.00.png"), 0.1, 0.72)  # ends 1382 px down: within 200 of 1536
+    frame(os.path.join(d, "004.00.png"), 0.3, 0.62)  # a block centred in the middle
+    (a1, b1), (a2, b2) = (motion.ink_box(os.path.join(d, n)) for n in ("001.00.png", "002.00.png"))
+    expect("a frame's picture is measured where it starts", abs(a1 - 0.1) < 0.02, a1)
+    expect("and where it ends", abs(b1 - 0.6) < 0.02, b1)
+    expect("and one drawn down to the bottom reads so", b2 > 0.93, b2)
     t = tools.Tools(short, None, lambda e: None)
-    said = t.empty_below([1.0, 2.0])
+    said = t.unspread([1.0, 2.0, 3.0, 4.0])
     expect(
-        "a tall film's stills name the one that stops short, and only it",
-        "1 s (to y" in said and "2 s" not in said and "never scale it up" in said,
+        "a tall film's stills name the stack pinned to the top and the block in the middle",
+        "1 s (y" in said and "4 s (y" in said and "never scale it up" in said,
         said,
     )
-    frame(os.path.join(d, "003.00.png"), 0.72)  # ends 1382 px down: within 200 of the line (1536)
-    expect("a stack ending near the phone's title line is not flagged", t.empty_below([3.0]) == "")
+    expect(
+        "and not the one spread down, nor the one ending near the title line",
+        "2 s" not in said and "3 s" not in said,
+        said,
+    )
     t.round = 1
-    expect("a round on a finished film is not told to lay it out again", t.empty_below([1.0]) == "")
+    expect("a round on a finished film is not told to lay it out again", t.unspread([1.0]) == "")
 
 
 def main():
@@ -163,7 +170,9 @@ def main():
     expect(
         "a Short is full by default, and only the person's idea asks otherwise",
         "By default every scene spreads over the whole tall frame" in note
-        and "from about y -850 down to about y 576" in note
+        and "near the top safe line, y -850" in note
+        and "at the phone's title line, y 576" in note
+        and "or centred in the middle" in note
         and "never scale it" in note
         and "large" not in note
         and "Only the person's idea can ask for another layout" in note,

@@ -229,14 +229,19 @@ message: a film with no narration has no captions, so its frame keeps no band cl
 Claude keeps its own words out of the band and draws no captions of its own; a Short's picture runs
 under the card, and a wide or square film keeps the band clear of what matters.
 
-A tall film is full by default (2026-12-04): every scene runs top edge to bottom edge, its words
-high and its pictures, people and shapes large below them, down to about y 850, unless the
-person's idea asks for another layout. Nothing to be read goes below the phone's title line. Its
-`stills` measure where each frame's picture ends (`motion.ink_bottom`: the lowest row with more
-than its ground's faint texture) and name the ones that stop above that line
-(`Tools.empty_below`); a template keeps its own layout and a round its film's, so neither is
-told. The first full-frame line alone (2026-12-03) was not enough: a music-only ad still ended
-every beat at 54-74 % of the height, its words held above a caption band it never had. Claude's
+A tall film spreads over its height by default (2026-12-04): every scene is a column justified
+top to bottom, its first part near the top safe line (y -850), its last at the phone's title line
+(y 576), the rest spaced evenly between, and the picture or ground runs on under the buttons --
+never a block pinned to the top or centred in the middle, and never scaled up to fill (the type no
+bigger than the words need), unless the person's idea asks for another layout. A narrated Short's
+words stop at the caption band's top instead. Its `stills` measure where each frame's picture
+starts and ends (`motion.ink_box`: the highest and lowest rows with more than its ground's faint
+texture) and name the ones more than 200 units short of either line (`Tools.unspread`,
+`SHORT_OF_LINE`); a template keeps its own layout and a round its film's, so neither is told.
+How it got here: the first full-frame line (2026-12-03) still had a music-only ad end every beat at
+54-74 % of the height, its words held above a caption band it never had; "fill the frame" then
+scaled it 1.5x (studio-20261204-131116-cy7lpg); "spread or centre" centred it (bakeoff
+shorts-spread). Claude's
 stills, strips and motion sheets show the cards, and so does the review. A YouTube Short needs both: YouTube shows
 no soft subtitle track. From this machine: `python studio/agent.py "..." --frame 9:16 --captions`;
 from the site: `npm run film -- make ... --short`. Not yet on the site's idea box.
