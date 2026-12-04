@@ -1799,7 +1799,8 @@ async def short_create(req, body):
             auth=auth,
             listed=listed,
             app=app,
-            fps=30,
+            # the original's frame rate, never more than the asker's plan gives (X-Fps)
+            fps=shortcut.fps_of(src, 30 if req.headers.get("X-Fps", "").strip() == "30" else 60),
             member=clients.member_of(req.headers),
             frame="9:16",
         )
