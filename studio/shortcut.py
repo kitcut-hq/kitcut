@@ -192,6 +192,11 @@ def fps_of(src, most=60):
     return 30 if 30 in (got, most) else 60
 
 
+def rate_of(film):
+    """The rate a Short was made at: what the server chose (fps_of) and laid into its record."""
+    return 30 if film.record().get("fps") == 30 else 60
+
+
 def by_key(key, films=None):
     """The Short already made for this key (asked twice: one film), or None."""
     for f in films if films is not None else localize.recent():
@@ -342,8 +347,7 @@ def seed(film, src, parts, headline, key, version):
     title = headline.replace("|", " ").strip() or rec.get("title") or ""
     with open(film.manifest, encoding="utf-8") as f:
         m = json.load(f)
-    fps = 30 if film.record().get("fps") == 30 else 60  # fps_of, as the server made it
-    m.update(duration=length, poster_t=round(min(1.0, length / 2), 2), fps=fps)
+    m.update(duration=length, poster_t=round(min(1.0, length / 2), 2), fps=rate_of(film))
     if title:
         m["title"] = title[:60]
     _write_json(film.manifest, m)
@@ -427,9 +431,7 @@ async def cut(film, src, jobs=None):
     out = film.path("outputs", "film.mp4")
     part = film.path("temp", "short.mp4")
     code, tail = await procs.run(
-        command(
-            master, parts, part, int(was["audio"]), fps=30 if film.record().get("fps") == 30 else 60
-        ),
+        command(master, parts, part, int(was["audio"]), fps=rate_of(film)),
         film.path("temp"),
         procs.step_env(film),
         CUT_S,

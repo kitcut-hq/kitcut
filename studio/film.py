@@ -575,9 +575,8 @@ def frame_note(film):
                 w // 2 - int(w * TALL_COVERED["right"]),
             )
             text += (
-                " Fill the whole frame, top edge to bottom edge: stack the picture top to bottom, "
-                "one idea on screen at a time, and let it reach the bottom of the frame -- never "
-                "a picture in the upper part over empty ground. Set type for a phone held at "
+                " Fill the whole frame, top edge to bottom edge, one idea on screen at a time -- "
+                "never a picture in the upper part over empty ground. Set type for a phone held at "
                 "arm's length: a headline 90 px or more, nothing that must be read under 44. The "
                 "phone's own buttons lie over the film: at zoom 1 with the camera at the centre, "
                 "everything below y %d (the title and channel name) and the strip right of x %d "
@@ -639,10 +638,8 @@ def frame_note(film):
                 y1 - h // 2,
                 # a Short: the picture fills the frame and the card sits over it (owner, 2026-12-03:
                 # a picture kept above the band left the phone's lower third empty)
-                "The picture goes on under the card as it does everywhere else -- draw the scene "
-                "down the whole frame, never leave that band or what is below it empty -- and keep "
-                "only your own words (labels, numbers, titles) out of the band, where the card "
-                "would cover them. "
+                "The picture goes on under the card as it does everywhere else; keep only your own "
+                "words (labels, numbers, titles) out of the band, where the card would cover them. "
                 if h > w
                 else "Keep that band free of anything that must be read or that matters -- the "
                 "picture's ground may run under it. ",
