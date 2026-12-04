@@ -537,6 +537,9 @@ TALL_COVERED = {"bottom": 0.2, "right": 0.16}
 # title line, world units (the owner's bar, 2026-12-04: a beat ending 200 above the line passes;
 # a block in the middle, or words over a thin strip, leaves 330-1030)
 TALL_GAP = 300
+# the largest type a tall film sets, px at zoom 1: the size of run 1's hero lines (2026-12-04: told
+# only "the type never grows", round 4 set its hero lines 1.2-1.7x that to fill the height)
+TALL_TYPE = 160
 # the pitched cues a film with no music may not play either: scripts/_sketchaudio.py TONAL_FX,
 # which is what drops them (test_shorts holds the two lists together)
 TONAL_FX = ("sample", "chime")
@@ -596,16 +599,18 @@ def frame_note(film):
                 "side by side in a row, a picture or a shape as wide as the frame allows. The "
                 "scene's own parts reach the title line -- never a thin strip, rule or bar put "
                 "there to reach it -- and the picture or the ground goes on under the phone's "
-                "buttons to the bottom edge. Pictures and shapes may grow to fill the height; the "
-                "type never does: set it for a phone held at arm's length, a headline 90 px or "
-                "more, nothing that must be read under 44, and no bigger than the words need. "
+                "buttons to the bottom edge. Pictures and shapes fill the height -- a tag, a card "
+                "or a band of colour behind a line, a picture as wide as the frame -- and the type "
+                "never does: set it for a phone held at arm's length, a headline 90 px or more, "
+                "nothing that must be read under 44, and no line set larger than %d px however "
+                "much room is left. "
                 "Only the person's idea can ask for another layout (space left empty, one small "
                 "thing alone in the middle); then do as it says. Your stills say when a frame "
                 "has an empty band. The phone's own buttons lie "
                 "over the film: at zoom 1 with the camera at the centre, everything below y %d "
                 "(the title and channel name) and the strip right of x %d from y 0 down (like, "
                 "comment, share). The picture runs under them; nothing that must be read goes "
-                "there." % (-(h // 2 - 110), by, TALL_GAP, by, rx)
+                "there." % (-(h // 2 - 110), by, TALL_GAP, TALL_TYPE, by, rx)
             )
         if h > w and "paintings" in (rec.get("caps") or ()):
             # painted tall: not the wide painting looks/painted.md describes

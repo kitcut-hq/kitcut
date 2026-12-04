@@ -19,6 +19,7 @@ browser, which studio/test_thumbs.py covers.
 """
 
 import os
+import re
 import sys
 import json
 import shutil
@@ -181,8 +182,9 @@ def main():
         and "from the top safe line, y -850, down to the phone's title line" in note
         and "no empty band taller than about 300" in note
         and "never a thin strip" in note
+        and "no line set larger than 160 px" in note
         and "the type never does" in note
-        and "large" not in note
+        and not re.search(r"\blarge\b", note)  # never "large below them": it scaled the type up
         and "Only the person's idea can ask for another layout" in note,
         note[:1200],
     )
