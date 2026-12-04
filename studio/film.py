@@ -533,6 +533,10 @@ def mark_note(film):
 # the title, the channel and the sound along the bottom, and the like/comment/share column down
 # the right of the lower half. The picture runs under them; nothing that must be read does.
 TALL_COVERED = {"bottom": 0.2, "right": 0.16}
+# the tallest empty band a tall film's scene may leave between the top safe line and the phone's
+# title line, world units (the owner's bar, 2026-12-04: a beat ending 200 above the line passes;
+# a block in the middle, or words over a thin strip, leaves 330-1030)
+TALL_GAP = 300
 # the pitched cues a film with no music may not play either: scripts/_sketchaudio.py TONAL_FX,
 # which is what drops them (test_shorts holds the two lists together)
 TONAL_FX = ("sample", "chime")
@@ -584,22 +588,24 @@ def frame_note(film):
             # full by default (owner, 2026-12-04): a scene stacked high over empty ground is what
             # a tall film was before, and only the person's own idea may ask for it
             text += (
-                " By default every scene spreads over the whole tall frame, one idea on screen at "
-                "a time: its first part (a headline, say) near the top safe line, y %d, its last "
-                "part down at the phone's title line, y %d, and the rest spaced evenly between -- "
-                "a column justified from top to bottom, never a block pinned to the top or "
-                "centred in the middle with empty ground above and below it. The picture or the "
-                "ground goes on under the phone's buttons to the bottom edge. Spread it, never "
-                "scale it: the height is filled with space between the parts, a picture or a "
-                "shape, not by making the type or the parts bigger. Only the person's idea "
-                "can ask for another layout (space left empty, one small thing alone in the "
-                "middle); then do as it says. Your stills say when a frame is not spread. Set type "
-                "for a phone held at arm's length: a headline 90 px or more, nothing that must be "
-                "read under 44, and no bigger than the words need. The phone's own buttons lie "
+                " By default every scene uses the whole height of the tall frame, one idea on "
+                "screen at a time: from the top safe line, y %d, down to the phone's title line, "
+                "y %d, with no empty band taller than about %d anywhere in it -- not above the "
+                "scene, not below it, not between its parts. Lay the parts along the height, not "
+                "across the width: tiles, pictures and lines of type one above another rather than "
+                "side by side in a row, a picture or a shape as wide as the frame allows. The "
+                "scene's own parts reach the title line -- never a thin strip, rule or bar put "
+                "there to reach it -- and the picture or the ground goes on under the phone's "
+                "buttons to the bottom edge. Pictures and shapes may grow to fill the height; the "
+                "type never does: set it for a phone held at arm's length, a headline 90 px or "
+                "more, nothing that must be read under 44, and no bigger than the words need. "
+                "Only the person's idea can ask for another layout (space left empty, one small "
+                "thing alone in the middle); then do as it says. Your stills say when a frame "
+                "has an empty band. The phone's own buttons lie "
                 "over the film: at zoom 1 with the camera at the centre, everything below y %d "
                 "(the title and channel name) and the strip right of x %d from y 0 down (like, "
                 "comment, share). The picture runs under them; nothing that must be read goes "
-                "there." % (-(h // 2 - 110), by, by, rx)
+                "there." % (-(h // 2 - 110), by, TALL_GAP, by, rx)
             )
         if h > w and "paintings" in (rec.get("caps") or ()):
             # painted tall: not the wide painting looks/painted.md describes

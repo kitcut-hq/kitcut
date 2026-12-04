@@ -81,12 +81,12 @@ def module(w, h):
 
 
 def empty_bottom(short):
-    """motion.ink_box on frames made here, and the note a tall film's stills carry."""
+    """motion.ink_gap on frames made here, and the note a tall film's stills carry."""
     import motion  # noqa: PLC0415
     import tools  # noqa: PLC0415
     from PIL import Image, ImageDraw  # noqa: PLC0415
 
-    def frame(path, top, to, grid=True):
+    def frame(path, top, to, strip=None, grid=True):
         im = Image.new("RGB", (1080, 1920), (17, 17, 39))
         d = ImageDraw.Draw(im)
         if grid:  # a faint ground texture: not a picture
@@ -96,27 +96,35 @@ def empty_bottom(short):
                 d.line([(0, y), (1080, y)], fill=(24, 24, 48))
         box = [140, int(1920 * top), 940, int(1920 * to)]
         d.rectangle(box, fill=(255, 181, 46), outline=(255, 255, 255))
+        if strip:  # a thin bar put down near the title line
+            d.rectangle([140, int(1920 * strip), 940, int(1920 * strip) + 10], fill=(102, 241, 194))
         im.save(path)
 
     d = short.path("outputs", "review")
     os.makedirs(d, exist_ok=True)
     frame(os.path.join(d, "001.00.png"), 0.1, 0.6)  # a stack pinned to the top over empty ground
-    frame(os.path.join(d, "002.00.png"), 0.1, 0.95)  # a scene spread down to the bottom
-    frame(os.path.join(d, "003.00.png"), 0.1, 0.72)  # ends 1382 px down: within 200 of 1536
+    frame(os.path.join(d, "002.00.png"), 0.1, 0.95)  # a scene down to the bottom
+    frame(os.path.join(d, "003.00.png"), 0.1, 0.72)  # ends 154 px above the title line (1536)
     frame(os.path.join(d, "004.00.png"), 0.3, 0.62)  # a block centred in the middle
-    (a1, b1), (a2, b2) = (motion.ink_box(os.path.join(d, n)) for n in ("001.00.png", "002.00.png"))
-    expect("a frame's picture is measured where it starts", abs(a1 - 0.1) < 0.02, a1)
-    expect("and where it ends", abs(b1 - 0.6) < 0.02, b1)
-    expect("and one drawn down to the bottom reads so", b2 > 0.93, b2)
-    t = tools.Tools(short, None, lambda e: None)
-    said = t.unspread([1.0, 2.0, 3.0, 4.0])
+    frame(os.path.join(d, "005.00.png"), 0.1, 0.45, strip=0.72)  # words high over a thin strip
+    a, b = motion.ink_gap(os.path.join(d, "001.00.png"), 0.057, 0.8)
     expect(
-        "a tall film's stills name the stack pinned to the top and the block in the middle",
-        "1 s (y" in said and "4 s (y" in said and "never scale it up" in said,
+        "the empty band under a stack is measured",
+        abs(a - 0.6) < 0.02 and abs(b - 0.8) < 0.01,
+        (a, b),
+    )
+    a, b = motion.ink_gap(os.path.join(d, "002.00.png"), 0.057, 0.8)
+    expect("and a frame drawn down to the bottom has only its top margin", b - a < 0.05, (a, b))
+    t = tools.Tools(short, None, lambda e: None)
+    said = t.unspread([1.0, 2.0, 3.0, 4.0, 5.0])
+    expect(
+        "a tall film's stills name the stack pinned to the top, the block in the middle and "
+        "the words over a thin strip",
+        all("%d s (empty from y" % n in said for n in (1, 4, 5)) and "the type never grows" in said,
         said,
     )
     expect(
-        "and not the one spread down, nor the one ending near the title line",
+        "and not the one drawn down, nor the one ending near the title line",
         "2 s" not in said and "3 s" not in said,
         said,
     )
@@ -164,16 +172,16 @@ def main():
     expect("and the whole frame note is in the first message", note in agent.ask(short))
     expect(
         "but not the band: a film with no narration has no captions to keep clear",
-        "captions into the picture" not in agent.ask(short) and "band" not in note,
+        "captions into the picture" not in agent.ask(short) and "caption" not in note,
         note[-600:],
     )
     expect(
         "a Short is full by default, and only the person's idea asks otherwise",
-        "By default every scene spreads over the whole tall frame" in note
-        and "near the top safe line, y -850" in note
-        and "at the phone's title line, y 576" in note
-        and "or centred in the middle" in note
-        and "never scale it" in note
+        "By default every scene uses the whole height of the tall frame" in note
+        and "from the top safe line, y -850, down to the phone's title line" in note
+        and "no empty band taller than about 300" in note
+        and "never a thin strip" in note
+        and "the type never does" in note
         and "large" not in note
         and "Only the person's idea can ask for another layout" in note,
         note[:1200],

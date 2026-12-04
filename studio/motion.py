@@ -34,23 +34,37 @@ FONT = os.path.join(
 )
 
 
-# where a frame's picture starts and ends (ink_box): a frame measured at INK_W px wide; a pixel
-# whose edge is stronger than INK_EDGE is drawn (a faint ground texture, a grid or grain, stays
-# under it); a row with more than INK_ROW of its pixels drawn holds something
-INK_W, INK_EDGE, INK_ROW = 270, 48, 0.01
+# what of a frame is drawn (ink_gap): a frame measured at INK_W px wide; a pixel is drawn when its
+# edge is stronger than INK_EDGE (a line, the outline of a word) or its colour is further than
+# INK_FILL (summed over R, G, B) from the ground's, the frame's commonest colour (the inside of a
+# tile or a picture); a faint ground texture, a grid or grain, stays under both. A row with more
+# than INK_ROW of its pixels drawn holds something.
+INK_W, INK_EDGE, INK_FILL, INK_ROW = 270, 48, 60, 0.01
 
 
-def ink_box(path):
-    """Where a frame's picture starts and ends, top to bottom, 0-1 of its height: the highest and
-    lowest rows that hold something more than its ground. (0.0, 1.0) for a frame drawn edge to
-    edge; (0.0, 0.0) for an empty one."""
-    im = Image.open(path).convert("L")
+def ink_gap(path, lo, hi):
+    """The tallest band of a frame between lo and hi (0-1 of its height, top down) that holds
+    nothing more than its ground, as (start, end) in the same units; (lo, lo) when there is none.
+    A thin strip in a band splits it: it is measured, as anything drawn is."""
+    im = Image.open(path).convert("RGB")
     im = im.resize((INK_W, max(2, round(im.height * INK_W / im.width))))
-    e = np.asarray(im.filter(ImageFilter.FIND_EDGES))[2:-2, 2:-2]  # FIND_EDGES marks the border
-    rows = np.flatnonzero((e > INK_EDGE).mean(axis=1) > INK_ROW)
-    if not rows.size:
-        return 0.0, 0.0
-    return (rows[0] + 2) / im.height, (rows[-1] + 3) / im.height
+    e = np.array(im.convert("L").filter(ImageFilter.FIND_EDGES))
+    e[:2] = e[-2:] = 0  # FIND_EDGES marks the border
+    rgb = np.asarray(im).astype(int)
+    bins = (rgb // 16).reshape(-1, 3) @ (256, 16, 1)
+    common = np.bincount(bins).argmax()
+    ground = rgb.reshape(-1, 3)[bins == common].mean(axis=0)
+    filled = np.abs(rgb - ground).sum(axis=2) > INK_FILL
+    drawn = ((e > INK_EDGE) | filled)[:, 2:-2].mean(axis=1) > INK_ROW
+    a, b = round(lo * im.height), round(hi * im.height)
+    best, start = (a, a), None
+    for y in range(a, b + 1):
+        if y < b and not drawn[y]:
+            start = y if start is None else start
+        elif start is not None:
+            best = max(best, (start, y), key=lambda r: r[1] - r[0])
+            start = None
+    return best[0] / im.height, best[1] / im.height
 
 
 def rate(length):

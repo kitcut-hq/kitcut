@@ -40,6 +40,7 @@ from film import (
     REPO,
     TAIL_S,
     TALL_COVERED,
+    TALL_GAP,
     _write_json,
     caption_note,
     limits,
@@ -375,12 +376,6 @@ def timeline_text(film, retake=None):
     return "\n".join(out) or "(no lines)"
 
 
-# a tall film's still is not spread when its picture starts more than this far (world units) below
-# the top safe line or ends more than this far above the phone's title line (film.TALL_COVERED):
-# the owner's bar, 2026-12-04
-SHORT_OF_LINE = 200
-
-
 class Tools:
     def __init__(self, film, sched, emit, clock=None):
         self.film, self.sched, self.emit, self.clock = film, sched, emit, clock
@@ -701,10 +696,10 @@ class Tools:
         )
 
     def unspread(self, ts):
-        """For a tall film: the stills whose picture leaves empty ground above it (more than
-        SHORT_OF_LINE below the top safe line) or below it (more than that above the phone's
-        title line), by motion.ink_box. A tall film spreads over its height by default
-        (film.frame_note); a template keeps its own layout, and a round its film's."""
+        """For a tall film: the stills with an empty band taller than film.TALL_GAP between the top
+        safe line and the phone's title line (motion.ink_gap) -- above a scene, below it or between
+        its parts. A tall film uses its whole height by default (film.frame_note); a template keeps
+        its own layout, and a round its film's."""
         rec = self.film.record()
         w, h = FRAMES.get(rec.get("frame") or "16:9", FRAMES["16:9"])
         if h <= w or rec.get("template") or self.round is not None:
@@ -715,19 +710,19 @@ class Tools:
         for t in ts:
             p = self.film.path("outputs", "review", "%06.2f.png" % t)
             if os.path.isfile(p):
-                a, b = (round(v * h - h / 2) for v in motion.ink_box(p))
-                if a > top + SHORT_OF_LINE or b < line - SHORT_OF_LINE:
-                    off.append("%g s (y %d to %d)" % (t, a, b))
+                lo, hi = (top + h / 2) / h, (line + h / 2) / h
+                a, b = (round(v * h - h / 2) for v in motion.ink_gap(p, lo, hi))
+                if b - a > TALL_GAP:
+                    off.append("%g s (empty from y %d to %d)" % (t, a, b))
         if not off:
             return ""
         return (
-            "\n\nThese stills do not spread over the frame's height, which runs from the top "
-            "safe line, y %d, to the phone's title line, y %d: %s. Outside the y given, the frame "
-            "is empty ground. Unless the person's idea asks for another layout, put that scene's "
-            "first part near y %d and its last near y %d with the rest spaced evenly between, and "
-            "let the picture or ground run on below -- spread it, never scale it up. A frame "
-            "caught in a passing transition may stay as it is."
-            % (top, line, "; ".join(off), top, line)
+            "\n\nThese stills leave an empty band taller than %d between the top safe line, y %d, "
+            "and the phone's title line, y %d: %s. Unless the person's idea asks for another "
+            "layout, lay that scene's parts along the height -- one above another, a picture or "
+            "shape as wide as the frame allows -- so its own parts fill the band; a thin strip or "
+            "rule does not, and the type never grows to fill it. A frame caught in a passing "
+            "transition may stay as it is." % (TALL_GAP, top, line, "; ".join(off))
         )
 
     # ---------------------------------------------------------------- from the web
