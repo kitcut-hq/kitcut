@@ -9,6 +9,10 @@
    Over a painting (the painted look), draw it as bare lines, no fill -- a wire-frame globe, a
    building's frame, a machine's diagram, a route -- like a mark drawn over the scene, in a
    light or bright colour that reads on it: a filled flat object over a painting looks pasted on.
+   When the lines are to land on a painting (a bridge redrawn over the bridge), choose the angle
+   first and have the painting made from it -- three-quarters and a little above, said in its
+   prompt ("seen from three-quarters, from slightly above") -- then set SK.view3 to match it. A
+   painting made from the front pulls the 3D round to face-on, where it reads flat.
 
    The view, first: call SK.view3 in draw(), before each SK.lines3 (it is set per frame, and the
    last call wins). It is a 3D eye looking at a target point:
