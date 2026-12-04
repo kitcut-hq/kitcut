@@ -353,7 +353,7 @@ def load_brand(name):
         )
     brand = load_json(path, "brand")
     # Files a brand names live in the tooling; the page needs them as URLs.
-    for key in ("logo", "font_body_file", "font_display_file"):
+    for key in ("logo", "wordmark", "font_body_file", "font_display_file"):
         if brand.get(key):
             p = _env.resolve(brand[key])
             if not os.path.exists(p):

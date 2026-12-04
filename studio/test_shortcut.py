@@ -7,8 +7,9 @@ rules, the words on the Short's clock, the refusals through the API, and one rea
 Covers: the seconds kept (in order, inside the film, at most 180 s, a result over it told to pass
 segments); subtitles moved to the Short's clock across a join; a caption that is only a number kept;
 a headline's braces never read as instructions; who may ask, and for which film (another's, not
-finished, already vertical, too long); asking twice with one key is one film; and a real ffmpeg cut
-of a small 16:9 film: 1080x1920, its length, its sound, the headline and captions on the picture,
+finished, already vertical, too long); asking twice with one key is one film; its frame rate is the
+original's, never more than the asker's plan gives; and a real ffmpeg cut of a small 16:9 film:
+1080x1920 at 60 frames a second, its length, its sound, the headline and captions on the picture,
 done in both records, with what thumbnails need beside it.
 """
 
@@ -135,8 +136,10 @@ async def api():
     client = TestClient(TestServer(server.make_app(TOKEN)))
     await client.start_server()
 
-    async def ask(short, who=ALICE):
+    async def ask(short, who=ALICE, fps=None):
         h = {"Authorization": "Bearer " + TOKEN, "X-Client-Ip": who}
+        if fps:
+            h["X-Fps"] = str(fps)
         return await client.post("/api/films", json={"short": short, "listed": False}, headers=h)
 
     try:
@@ -169,6 +172,13 @@ async def api():
         ok(not rec.get("project"), "never an episode: the next one must not start from it")
         again = await ask(want)
         ok((await again.json())["id"] == body["id"] and len(started) == 1, "one key is one film")
+        ok(rec["fps"] == 60, "a paid plan's Short is 60 frames a second, as its film is")
+        r = await ask({"from": src.id, "key": "k6"}, fps=30)
+        ok(Film.open((await r.json())["id"]).record()["fps"] == 30, "a Free asker's Short is 30")
+        slow = finished()
+        slow.update(fps=30)
+        r = await ask({"from": slow.id, "key": "k7"}, fps=60)
+        ok(Film.open((await r.json())["id"]).record()["fps"] == 30, "a 30 fps film's Short is 30")
         return f
     finally:
         await client.close()
@@ -193,6 +203,14 @@ async def real_cut(film):
     with open(film.manifest, encoding="utf-8") as f:
         m = json.load(f)
     ok(m["frame"] == [1080, 1920] and m["duration"] == 8.0, "its manifest is the Short's")
+    ok(m["fps"] == 60, "its manifest says 60 frames a second")
+    rate = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=r_frame_rate"]
+        + ["-of", "csv=p=0", film.path("outputs", "film.mp4")],
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    ok(rate == "60/1", "the Short's video is 60 frames a second, got %s" % rate)
     with open(film.path("audio", "vo", "timeline.json"), encoding="utf-8") as f:
         lines = json.load(f)["lines"]
     ok(lines[-1]["text"] == "The words after the cut", "its words are the film's own")

@@ -1333,3 +1333,12 @@ were also each added in full, so overlapping waits counted twice.
 overlap once. `Pool.hold` waits inside it. The phase's wall time (`film.limits` `wall_s`, an hour
 for a short film) still bounds a film that waits too long. `studio/test_sched.py` checks the
 clock mid-wait and with two waits at once.
+
+## KI-070: Films encoded in the browser played too contrasty until 2026-12-02 (fixed)
+
+Edge's software H.264 writes full-range luma and says so; `sketch-render.py` wrote
+`video_full_range_flag=0` over it, and the web copy was made from that. A `#3a1c0d` brown came out
+`#2d0d00`, a `#d3ecdd` mint `#e3ffee`. Every film rendered on the studio with
+`VIDEDIT_WEBCODECS=software` before the fix carries it (films seen back to October). Now the stream's own
+range is kept on the master and the web copy is converted to limited. A film made before can be put
+right only by rendering it again.

@@ -311,6 +311,11 @@ def test_webcodecs():
     except ValueError:
         check("an unknown webcodecs choice is refused", True)
     check("a keyframe every 2 s unless gop says", w16["gop"] == 120)
+    check(
+        "a full-range stream keeps its flag, a limited one its own",
+        "video_full_range_flag=1" in _encode.webcodecs_bsf(True)
+        and "video_full_range_flag=0" in _encode.webcodecs_bsf(False),
+    )
     check("gop is honoured", _encode.webcodecs({"gop": 30}, 60)["gop"] == 30)
     check(
         "the wrap tags BT.709 (the matrix the browser encodes with)",

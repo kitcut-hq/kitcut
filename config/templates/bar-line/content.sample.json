@@ -1,0 +1,26 @@
+{
+ "lines": [
+  "Light low.",
+  "Glass full.",
+  "Stay late."
+ ],
+ "glass": "wine",
+ "piece": "fish",
+ "name": "Vesper & Rye",
+ "logo": null,
+ "name_in_logo": false,
+ "news": "Open until one",
+ "address": [
+  "12 Lantern Row",
+  "Savannah, Georgia"
+ ],
+ "brand": {
+  "ground": "#6e1a35",
+  "ground2": "#0f4a45",
+  "ground3": "#40204f",
+  "line": "#f0c269",
+  "paper": "#fff3dc",
+  "pour": "#e2503f",
+  "glow": "#ffb347"
+ }
+}

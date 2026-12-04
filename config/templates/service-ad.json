@@ -1,0 +1,43 @@
+{
+ "_about": "The spec of kitcut.ai's 'Service ad' template. Its film is projects/service-ad (made-up sample). No narration: sound is film.js's own. Search phrases: video ad maker, service business ad. One idea on purpose: the word that gets fixed.",
+ "title": "Service ad",
+ "description": "An 8-second looping video ad for a freelancer or a service business, told by one giant word. It starts wrong in the way your service fixes: letters tilted, scrambled, scattered over the frame, or the words repeated until nothing can be read. A line runs under it and every letter drops home on the beat; the line opens into your brand colour; your promise, your name or logo and one contact line land under it, and it loops. Pure type in your own colours, no photo needed, music only. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/service-ad",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 2
+ },
+ "moments": [
+  0,
+  0.8,
+  1.4,
+  1.65,
+  2.12,
+  3.2,
+  4.1,
+  5.8
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Your",
+  "books.",
+  "Your books.",
+  "that"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for my bookkeeping studio, Evenly Bookkeeping: numbers that add up. Dark green and yellow. Call (207) 555-0142.",
+ "brief": "An 8-second looping service ad, 60 fps, no narration, on a 120 bpm clock that never moves with the content: the giant words are WRONG until 1.2 s, a rule runs under them and each letter drops home by 2 s, the rules open into brand.main, the words step up at 3.4 s, then the promise (3.8), the name or logo (4.5) and the contact (5.0) hold until 7.2, and it all slips again into the first frame. It is ONE scene on purpose: never add scenes, pictures, photos, icons, captions or people. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit: it writes score.json and sfx.json from the film and mixes them.\n\nThe frame is 9:16 unless asked for a feed (1:1). The one film.js lays both out.\n\nFields:\n- word: 1-3 short lines, each 3-9 characters, 2 lines is best ('Your' / 'books.'). It is the THING the service puts right, or the state it leaves it in ('Every' / 'room.', 'Clean' / 'copy.', 'Your' / 'bike.'): it must read well both broken and fixed, so never a word for the mess itself ('Messy', 'Errors') and never the business name. Lines of similar length look best. Sentence case.\n- mess: how it is wrong, the way this service fixes: 'tilted' (letters knocked crooked: repair, handyman, carpentry, physio, tailoring), 'scrambled' (letters in the wrong order: editing, proofreading, web and IT repair, translation, tutoring), 'scattered' (letters strewn over the frame: bookkeeping, organising, cleaning, planning, virtual assistance), 'many' (the words over and over filling the frame, folding into one: decluttering, copy cutting, design, inbox and admin work). Choose by the job, not at random. With 'scrambled' look at the first frame: if the jumbled letters spell anything rude, choose 'tilted'.\n- promise: 1-2 lines of up to ~16 characters each: what the customer gets, in the person's own words or their page's. Never a claim, number, guarantee, price or award they did not state.\n- name; name_in_logo: true when the logo already spells the name (then the name is not set again).\n- logo: the key template_pictures(logo='upload1') answers with, or null: then the name is set large. It stands flat and still on logo_panel (a colour it reads on, default near white), or with logo_panel false straight on brand.main when it reads there.\n- contact: ONE line: the web address without https, a phone number, or a handle; only what was given or their page states. '' when there is none. Never a made-up address or number, and never the sample's.\n- brand: {paper, ink, main, accent}. paper is the ground while things are wrong: a light or pale colour clearly different from main; ink the word colour on it; main the strong signature colour the rules open into (deep or vivid, not near white); accent a second bright colour that stands out on main (the line, the name and the contact tab). Take them from the logo or site; with only one brand colour given, make it main and choose a pale tint of it for paper and a light warm accent. Contrast of words is kept by the film.\n\nLook at stills at 0, 1.6, 3.2, 5.5 and 7.6 s: the first frame looks wrong on purpose and still full of big letters, the fixed words inside the frame, the contact readable. In another language translate every word; the faces carry Latin, Greek and Cyrillic."
+}

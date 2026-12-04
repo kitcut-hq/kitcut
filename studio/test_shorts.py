@@ -117,6 +117,13 @@ def main():
         "the band is clear of what a phone covers", y1 < 1920 * (1 - 0.2) and x1 < 1080, (y1, x1)
     )
     expect("and the whole of it is in the first message", note in agent.ask(short))
+    expect(
+        "a Short's picture fills the frame, under the captions too",
+        "Fill the whole frame" in note
+        and "goes on under the card" in note
+        and "that matters" not in note,
+        note[-900:],
+    )
     with open(short.path("vo.json"), encoding="utf-8") as f:
         lead = json.load(f).get("lead")
     expect("it speaks at once", lead == films.TALL_LEAD, lead)

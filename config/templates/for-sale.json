@@ -1,0 +1,45 @@
+{
+ "_about": "The spec of kitcut.ai's 'For sale video' template. Its film is projects/for-sale (local). No narration: sound is film.js's own. One scene on purpose: the thing stands still, one paper tag swings (owner, 2026-12-02: one idea, the motion does the work).",
+ "title": "For sale video",
+ "description": "A 9.5-second for-sale ad for one thing: a car, a bike, a sofa, a laptop. Your photo stands large on flat colour and a paper price tag on a string does the talking. It hangs there saying it is for sale; then on each turn of the music it swings across, spins to a new fact and drags the next colour over the frame behind it. Three facts, then the tag spins up large with the price, then how to reach you. Big type, music only. Vertical for stories and reels, square for a listing or a feed.",
+ "author": "KitCut",
+ "source_film": "projects/for-sale",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 4
+ },
+ "moments": [
+  0.4,
+  1.6,
+  2.3,
+  3.8,
+  5.3,
+  6.2,
+  7.1,
+  9.2
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "For sale",
+  "Text",
+  "Call",
+  "Call or text",
+  "Message",
+  "one owner",
+  "or best offer",
+  "Asking"
+ ],
+ "watch": [],
+ "identity": [],
+ "example": "I'm selling my 2017 Vespa Primavera 150, mint green, 6,200 miles, one owner, serviced in April. $3,400 or best offer. Text Marco at 555-0136, Oakland. A photo is attached.",
+ "brief": "A 9.5-second for-sale ad, 60 fps, no narration, 120 bpm in threes: a turn every 1.5 s, and the clock never moves with the content. The thing for sale stands still; one paper tag on a string is all that moves: it says it is for sale (0), shows three facts (1.5, 3 and 4.5 s), the price (6) and how to reach the seller (7.5 to the end). It is ONE scene on purpose: never add scenes, captions, people or other objects. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit.\n\nThe frame is 9:16 unless asked for a listing or a feed (1:1); the one film.js lays both out.\n\nFields:\n- kicker: what the small tag says at the start: 'For sale', 'To a good home', 'For rent', up to ~12 characters.\n- name: what it is, as the seller would head the listing, up to ~22 characters ('Gravel bike', '2014 Honda Fit'). Only what they said.\n- facts: exactly three pairs [big, small]. big up to ~16 characters and short enough to read in a second ('1,240 miles', 'Size M', 'Solid oak'); small up to ~24, or ''. Each fact is the person's own or plainly on the listing page they gave: never a condition, age, mileage, size, history or guarantee they did not state, and nothing read off the photo as a claim. Too few facts: split one ('2021' / 'bought new'), use the colour, the place or the pick-up, or leave the third out (the film closes up). Keep a number with its unit by a no-break space.\n- price: {label, big, small}. big is the price alone, up to ~8 characters, in the person's currency and style ('$890', '1.250 €'); anything beside it goes in small ('or best offer', 'helmet included') or label ('Asking'). No price given: big 'Free', 'Offers' or whatever they said, never a made-up number. Do not ask.\n- reach: {label, line, where}. label up to ~18 ('Text Dana'); line a list of 1-2 short lines: the phone, handle, email (split before the @) or 'Message me' when no contact was given; where is the town or the pick-up, or ''. Never invent a contact.\n- item: {image, cut, focus}. THE picture: the person's own photo. cut true only when the file has a transparent ground round the thing (then it stands on the colour). Any other photo: cut false, and the film puts it in a large rounded window: choose focus [x, y] (0-1) on the thing. A picture on the listing page they linked counts as theirs (the picture tool, image 'web_...'). Nothing attached and no link: image '' and the name fills the place in huge type, which is a real ad too. NEVER a stock or generated picture: it is a listing and the buyer must see the real thing. The sample's own picture must not remain.\n- brand: {a, b, c, ink, paper}. a, b, c are three flat grounds in turn (a again under the third fact, b under the price, c at the end): clear, warm, different from each other and from the thing's own colour so it stands out, light or mid tones unless they asked for dark; none of them near white (the tag is). A shop's own colours when it has them. ink is the dark word colour (also the price tag's ground), paper the tag's own near-white. Words change by themselves to what reads.\n\nLook at stills at 0.4, 2.3, 5.3, 7.1 and 9.2 s: words whole, the thing seen past the tag, the price biggest of all. In another language translate every word, the kicker and 'Text' too; the face carries Latin, Cyrillic and Hebrew."
+}

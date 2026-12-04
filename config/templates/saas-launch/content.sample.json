@@ -1,0 +1,51 @@
+{
+ "piece": "rows",
+ "before": "Expenses, as they come in.",
+ "after": "Sorted.",
+ "rows": {
+  "items": [
+   {
+    "text": "Hosting",
+    "value": 240
+   },
+   {
+    "text": "Design",
+    "value": 1150
+   },
+   {
+    "text": "Travel",
+    "value": 386
+   },
+   {
+    "text": "Software",
+    "value": 94
+   }
+  ],
+  "format": {
+   "pre": "$",
+   "post": "",
+   "dec": 0,
+   "sep": ",",
+   "point": "."
+  },
+  "total": {
+   "text": "This month",
+   "value": null
+  }
+ },
+ "name": "Pennyline",
+ "logo": null,
+ "name_in_logo": false,
+ "mark": "dot",
+ "line": "Expenses that add themselves up.",
+ "url": "pennyline.example",
+ "brand": {
+  "ground": "#10131f",
+  "win": "#ff6f4e",
+  "end": "#10131f",
+  "panel": "#1a1f30",
+  "ink": "#f3f5fb",
+  "accent": "#ff8a5c",
+  "good": "#4fd6a0"
+ }
+}

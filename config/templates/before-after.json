@@ -1,0 +1,46 @@
+{
+ "_about": "The spec of kitcut.ai's 'Before and after ad' template. Its film is projects/before-after (made-up sample). No narration: sound is film.js's own. Search phrases: before and after video, instagram ad video, skincare ad. One idea on purpose: one divider that gives each side its room.",
+ "title": "Before and after ad",
+ "description": "A 9-second looping before and after video ad for skincare, dentists, detailers, renovation, fitness, software or repair, told by one divider. On its left three grey words for the problem, letters shoving each other for room; on its right three bright words for what the customer gets. The bar rides the beat between them, each side's type squeezing and opening with it, widens to say the turn, then sweeps across so the after has the whole frame; a number can count from its before to its after as it goes. At the end the bar opens into your own colour with your name or logo and offer, its grip becomes the link, and it shuts to loop. Give two of your own photos and the bar wipes between them; with none it is type and flat colour. Nothing is ever faked. Music only. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/before-after",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 3
+ },
+ "moments": [
+  0,
+  0.6,
+  1.8,
+  2.6,
+  3.4,
+  4.6,
+  6.4,
+  7.6
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Before",
+  "After",
+  "Cracked",
+  "Slow",
+  "Clear",
+  "Quick",
+  "Meet"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "A before and after ad for Little Volt Phone Repair: cracked, slow, 3% battery; then clear, quick, 100%. Screens and batteries, done while you wait.",
+ "brief": "A 9-second looping before-and-after ad, 60 fps, no narration, on a 120 bpm clock that never moves with the content: the problem's three words stand left of the bar until 2 s; the bar swings to the middle, rides the beat and says the turn until 4; it sweeps left and the result's three words have the frame until 6; the bar opens into the name, offer and link until 8.5, then shuts and loops. It is ONE scene on purpose: never add scenes, pictures, captions, people or icons. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit: it writes score.json and sfx.json from the film and mixes them.\n\nThe frame is 9:16 unless asked for a feed (1:1). The one film.js lays both out.\n\nNEVER: never generate, edit, retouch or stand in a before or after photo: only the person's own two photos, both of the same thing, ever go on the two sides. Never claim a medical, dental, cosmetic, weight or body result, a cure, a guarantee, a time or a percentage the person did not state. For skincare, dentists, fitness and health the words are about the visit, the routine or the feeling (a full shelf to one bottle, guessing to a plan, waiting to booked), never about a skin, teeth or body outcome, and never shame a body; leave number null and photos of bodies, skin or teeth out of the two sides.\n\nFields:\n- labels: [\"Before\", \"After\"] in the film's language.\n- before: exactly three single words, up to ~9 characters each, the problem as the customer lives it. after: exactly three single words answering them row by row (Cracked -> Clear). The person's own words first; keep them plain, no punctuation. Neutral words when they gave none, never a promise they did not make.\n- number: null, or {row: 1-3, from, to, pre, post, dec}: that row is a number which counts from its before value to its after value (3% to 100%, $400 to $90, 9 to 1). Only numbers the person stated; from/to are plain numbers, pre and post the signs round them. Keep that row's word in before/after as the same text.\n- turn: the words that run up the bar, up to ~18 characters: 'Meet <short name>', or the person's own turn ('One Saturday'). '' leaves the bar narrow. Never an invented duration.\n- photos: {before, after, focus_before, focus_after}. Both given (the keys template_pictures answers with): the bar wipes between them under the words; focus is [x, y] 0..1, what must stay in view, so the two line up. Exactly one photo: it stands over the name at the end, the rest is type. None: leave both ''. A photo holding both halves side by side is one photo.\n- name; name_in_logo: true when the logo already spells the name (then the name is not set again).\n- logo: the key template_pictures(logo='upload1') answers with, or null. It stands flat and still on brand.bar; logo_panel is a colour behind it when it does not read there, else ''.\n- offer: one line up to ~50 characters, what they do or offer, only as stated; '' to leave out.\n- link: one short web address without https or www, a handle or a phone number, only what was given or their page states; '' when there is none. Never the sample's, never made up.\n- brand: {before, main, bar}. before is a tired grey or beige (a hint of the trade is fine, never a brand colour); main the bright ground of the after, the brand's strongest light or vivid colour; bar the brand's deep or second colour, clearly different from main: the divider and the final ground. With one brand colour: make it main, and bar a very dark or very light partner. Contrast is kept by the film.\n\nLook at stills at 0, 1.8, 2.8, 3.4, 5.5 and 7.6 s: words whole on both sides of the bar, the name and link readable. In another language translate every word; the face carries Latin, Greek and Cyrillic."
+}

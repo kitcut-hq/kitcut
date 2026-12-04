@@ -316,6 +316,12 @@ def ensure_token():
     return tok
 
 
+def plan_fps(req):
+    """The frame rate the asker's plan gives: the site sends it (X-Fps, trusted like X-Priority),
+    30 on Free, 60 on a paid plan; 60 unless it says 30."""
+    return 30 if req.headers.get("X-Fps", "").strip() == "30" else 60
+
+
 def from_this_machine(req):
     """A request straight from this machine, not one relayed by the tunnel (which also connects
     from 127.0.0.1, but adds Cloudflare's headers and keeps the public host name)."""
@@ -1512,9 +1518,7 @@ async def create(req):
     # (the site sends both, trusted like X-Priority)
     source = "mcp" if req.headers.get("X-Source", "").strip() == "mcp" else "web"
     app = req.headers.get("X-App", "").strip()[:40] or None
-    # the frame rate the film renders at: the plan's (the site sends it, trusted like X-Priority:
-    # Free films are 30 fps, paid ones 60); 60 unless it says 30
-    fps = 30 if req.headers.get("X-Fps", "").strip() == "30" else 60
+    fps = plan_fps(req)  # the frame rate the film renders at: the plan's
     prune()
     # only the leader admits films (peers.py): during a handover this waits the second or two it
     # takes for the new server to lead
@@ -1664,7 +1668,7 @@ async def localize_create(req, body):
     listed = body.get("listed") is not False and src.record().get("listed") is not False
     source = "mcp" if req.headers.get("X-Source", "").strip() == "mcp" else "web"
     app = req.headers.get("X-App", "").strip()[:40] or None
-    fps = 30 if req.headers.get("X-Fps", "").strip() == "30" else 60
+    fps = plan_fps(req)
     prune()
     if not await leading():
         return web.json_response({"error": RESTARTING}, status=503)
@@ -1799,7 +1803,8 @@ async def short_create(req, body):
             auth=auth,
             listed=listed,
             app=app,
-            fps=30,
+            # the original's frame rate, never more than the asker's plan gives (X-Fps)
+            fps=shortcut.fps_of(src, plan_fps(req)),
             member=clients.member_of(req.headers),
             frame="9:16",
         )
@@ -3201,7 +3206,7 @@ async def unbrand_film(req):
         job = unbrand.start(
             f,
             SCHED,
-            fps=30 if req.headers.get("X-Fps", "").strip() == "30" else 60,
+            fps=plan_fps(req),
             priority=1 if req.headers.get("X-Priority", "").strip() == "1" else 0,
             by=req.headers.get("X-Member", "").strip() or client_of(req),
         )
