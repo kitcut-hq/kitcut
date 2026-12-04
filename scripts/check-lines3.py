@@ -123,6 +123,14 @@ SK.view3({ x: 0, y: 0, z: 0, sx: 0, sy: 0, d: 1500, pitch: -.3 });
 const vr = SK.lines3([L.lathe({ profile: prof })], { draw: false, hidden: .3 });
 check('lathe: its shoulder rims and outline are drawn, its back is hidden', vr.filter((l) => !l.hidden).length >= 4 && vr.some((l) => l.hidden), [vr.filter((l) => !l.hidden).length, vr.filter((l) => l.hidden).length]);
 
+// the probe's flatness (SK.L3_SEEN while SK.PROBING): straight on is flat, three-quarters is not
+const seenFlat = (items, v) => { SK.view3({ x: 0, y: 0, z: 0, sx: 0, sy: 0, d: 1500, ...v }); SK.PROBING = true; SK.L3_SEEN = [];
+  SK.lines3(items, { draw: false }); const r = SK.L3_SEEN; SK.PROBING = false; SK.L3_SEEN = null; return r; };
+check('probe: a box straight on is seen flat, at three-quarters it is not', seenFlat([L.box({ w: 200, h: 200, d: 200 })], {})[0][0] === 1 && seenFlat([L.box({ w: 200, h: 200, d: 200 })], { yaw: .6, pitch: -.3 })[0][0] === 0);
+check('probe: an extrusion turned to face us is flat, turned away it is not', seenFlat([L.extrude({ shape: star, d: 40, ry: .05 })], { pitch: -.1 })[0][0] === 1 && seenFlat([L.extrude({ shape: star, d: 40, ry: .6 })], { pitch: -.3 })[0][0] === 0);
+check('probe: a lathe exactly side-on is flat, looked down on it is not', seenFlat([L.lathe({ profile: prof })], {})[0][0] === 1 && seenFlat([L.lathe({ profile: prof })], { pitch: -.35 })[0][0] === 0);
+check('probe: a globe is never flat (no entry), and nothing is recorded outside the probe', seenFlat([L.sphere({ r: 200 })], {}).length === 0 && (SK.lines3([L.box({})], { draw: false }), SK.L3_SEEN === null));
+
 // a box seen from the front and above: its back edges hidden
 SK.view3({ x: 0, y: 0, z: 0, sx: 0, sy: 0, d: 1500, pitch: -.4, yaw: .5 });
 const bx = SK.lines3([L.box({ w: 300, h: 300, d: 300 })], { draw: false, hidden: .3 });
@@ -226,6 +234,31 @@ def main():
         "painted: no lines3 (its films paint their 3D things)",
         "Reference: line-drawn 3D" not in agent.system_prompt("painted")
         and "lines3" not in film.modules(film.RECIPES["painted"]),
+    )
+
+    # the motion check: line-drawn 3D held straight on is told to the author and to the fix turn
+    motion, tools, review = __import__("motion"), __import__("tools"), __import__("review")
+    frames = lambda l3s: {"frames": [{"t": round(i * 0.1, 1), "l3": v} for i, v in enumerate(l3s)]}  # noqa: E731
+    held = motion._flat3d(frames([0] * 5 + [1.0] * 15 + [0] * 5), [i * 0.1 for i in range(25)], 0.1)
+    check(
+        "motion: 1.5 s of 3D straight on is a flat3d event",
+        len(held) == 1 and held[0]["kind"] == "flat3d" and held[0]["t0"] == 0.5,
+        held,
+    )
+    check(
+        "motion: half a second straight on, or 3D at three-quarters, is not",
+        not motion._flat3d(frames([1.0] * 5 + [0] * 20), [i * 0.1 for i in range(25)], 0.1)
+        and not motion._flat3d(frames([0.3] * 25), [i * 0.1 for i in range(25)], 0.1),
+    )
+    told = review.measured([], held)
+    check(
+        "review: a flat3d event goes to the fix turn as a camera finding, and the author is told",
+        "flat3d" in motion.KINDS
+        and "flat3d" in tools.EVENTS_TOLD
+        and len(told) == 1
+        and told[0]["kind"] == "camera"
+        and "three-quarters" in told[0]["fix"],
+        told,
     )
 
     r = subprocess.run(

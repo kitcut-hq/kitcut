@@ -17,7 +17,12 @@
    a studio film. d: the eye's distance (1200 strong perspective .. 3000 nearly flat). yaw turns
    the eye round the target (radians, + looks from its left), pitch tilts it (- looks down on it).
    A thing at the target's depth is drawn at its true size. Space: x right, y DOWN, z away from
-   the viewer. What comes out is drawn in the film's world, so the film's own camera (SK.camera:
+   the viewer.
+   The angle: a 3D thing reads as 3D from three-quarters -- yaw .4 to .9 (25-50 degrees) round it,
+   and a little from above, pitch -.15 to -.4 -- where two of its faces and its top show. Straight
+   on (yaw 0, pitch 0, or a box or an extrusion turned to face us) it is a flat drawing that did
+   not need 3D, and the studio's motion check says so when it is held. Keep it straight on only for
+   a moment that must line up with a flat picture, and turn away from it. What comes out is drawn in the film's world, so the film's own camera (SK.camera:
    a pan, a push in) moves it with everything else; yaw and pitch are what turn round it.
 
      const L = SK.L3;
@@ -167,15 +172,15 @@
       lines(eL) {
         const out = [];
         for (let k = 1; k <= nLat; k++) {
-          const φ = -Math.PI / 2 + Math.PI * k / (nLat + 1), y = -r * Math.sin(φ), rr = r * Math.cos(φ), pts = [];
+          const phi = -Math.PI / 2 + Math.PI * k / (nLat + 1), y = -r * Math.sin(phi), rr = r * Math.cos(phi), pts = [];
           for (let i = 0; i <= N; i++) { const a = TAU * i / N; pts.push([rr * Math.sin(a), y, -rr * Math.cos(a)]); }
           out.push({ pts, snap: onS });
         }
         for (let j = 0; j < nLng; j++) {
-          const λ = TAU * j / nLng, pts = [];
+          const lam = TAU * j / nLng, pts = [];
           for (let i = 0; i <= N / 2; i++) {
-            const φ = Math.PI / 2 - Math.PI * i / (N / 2);
-            pts.push([r * Math.cos(φ) * Math.sin(λ), -r * Math.sin(φ), -r * Math.cos(φ) * Math.cos(λ)]);
+            const phi = Math.PI / 2 - Math.PI * i / (N / 2);
+            pts.push([r * Math.cos(phi) * Math.sin(lam), -r * Math.sin(phi), -r * Math.cos(phi) * Math.cos(lam)]);
           }
           out.push({ pts, snap: onS });
         }
@@ -304,7 +309,7 @@
   function mesh(o) {
     const m = meshData(o.tris || []), cosC = Math.cos((o.crease ?? 30) * RAD);
     return {
-      kind: 'mesh', o, P: pose(o), br: m.br,
+      kind: 'mesh', o, P: pose(o), br: m.br, flatBy: o.flatBy,
       hit(lo, ld) { // Moller-Trumbore, every triangle
         let best = Infinity;
         for (const f of m.F) {
@@ -393,7 +398,7 @@
     const prof = o.profile || [[0, -100], [80, -100], [80, 100], [0, 100]];
     const ribs = o.ribs ?? 0, n0 = o.n ?? 48, n = ribs ? Math.ceil(n0 / ribs) * ribs : n0;
     const P = (k, i) => { const a = TAU * i / n, [r, y] = prof[k]; return [r * Math.cos(a), y, r * Math.sin(a)]; };
-    const it = mesh({ ...o, tris: cachedTris({ profile: prof, n }, () => {
+    const it = mesh({ ...o, flatBy: 'axis', tris: cachedTris({ profile: prof, n }, () => {
       const tris = [];
       for (let k = 0; k + 1 < prof.length; k++) {
         for (let i = 0; i < n; i++) {
@@ -420,7 +425,7 @@
     let sh = (o.shape || [[-100, -100], [100, -100], [100, 100], [-100, 100]]).slice();
     if (sh.length > 2 && Math.hypot(sh[0][0] - sh[sh.length - 1][0], sh[0][1] - sh[sh.length - 1][1]) < 1e-9) sh.pop();
     const hd = (o.d ?? 60) / 2, F = (p) => [p[0], p[1], -hd], B = (p) => [p[0], p[1], hd];
-    return mesh({ ...o, tris: cachedTris({ shape: sh, d: hd * 2 }, () => {
+    return mesh({ ...o, flatBy: 'faces', tris: cachedTris({ shape: sh, d: hd * 2 }, () => {
       let area = 0;
       sh.forEach((p, i) => { const q = sh[(i + 1) % sh.length]; area += p[0] * q[1] - q[0] * p[1]; });
       const tris = [];
@@ -470,8 +475,8 @@
 
   /* ------------------------------------------------------------ globe helpers */
   const ll = (lat, lng, r = 1) => {
-    const φ = lat * RAD, λ = lng * RAD;
-    return [r * Math.cos(φ) * Math.sin(λ), -r * Math.sin(φ), -r * Math.cos(φ) * Math.cos(λ)];
+    const phi = lat * RAD, lam = lng * RAD;
+    return [r * Math.cos(phi) * Math.sin(lam), -r * Math.sin(phi), -r * Math.cos(phi) * Math.cos(lam)];
   };
   function arc(a, b, r, o = {}) {
     const A = ll(a[0], a[1]), B = ll(b[0], b[1]), n = o.n ?? 64, lift = o.lift ?? 0;
@@ -654,9 +659,28 @@
   const span2 = (q) => q.reduce((m, p, i) => (i ? m + Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) : 0), 0);
   const depth = (W) => W.reduce((m, w) => { const q = SK.proj3(w); return m + (q ? q[2] : 1e9); }, 0) / W.length;
 
+  // seen flat: a box or an extrusion with a face dead on to the eye (within 12 degrees), a cylinder
+  // or a lathe seen exactly from the side (its rims straight lines) or from straight above. A globe
+  // is round from everywhere. While the studio's probe plays the film (SK.PROBING), each call adds
+  // [the share of its solids, by size, seen flat, how many] to SK.L3_SEEN (probe.js: a frame's l3)
+  const FACE_ON = Math.cos(12 * RAD), SIDE_ON = Math.sin(8 * RAD);
+  function flatness(list, eye) {
+    let flat = 0, all = 0;
+    for (const it of list) {
+      const how = it.flatBy || (it.kind === 'box' ? 'faces' : it.kind === 'cylinder' ? 'axis' : null);
+      if (!how) continue;
+      const d = unit(it.P.local(eye)), w = it.bw;
+      const isFlat = how === 'faces' ? Math.max(Math.abs(d[0]), Math.abs(d[1]), Math.abs(d[2])) > FACE_ON
+        : Math.abs(d[1]) < SIDE_ON || Math.abs(d[1]) > FACE_ON;
+      all += w; if (isFlat) flat += w;
+    }
+    return all ? [Math.round(flat / all * 1000) / 1000, list.length] : null;
+  }
+
   SK.lines3 = function (items, o = {}) {
     const eye = SK.eye3(), list = items.filter(Boolean);
     for (const it of list) { it.bc = it.P.T; it.bw = it.br * it.P.s; }
+    if (SK.PROBING && SK.L3_SEEN) { const f = flatness(list, eye); if (f) SK.L3_SEEN.push(f); }
     const solids = list.filter((it) => it.hit);
     const seed0 = o.seed ?? 3, draw = o.draw !== false, drawn = [];
     // the collage look's stop-motion nudge (kit.js; [0, 0, 0] in every other look), one per item,

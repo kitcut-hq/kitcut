@@ -83,6 +83,7 @@ EVENTS_TOLD, EVENTS_MAX = (
         "jump",
         "squash",
         "fast",
+        "flat3d",
         "edge",
         "small",
     ),
