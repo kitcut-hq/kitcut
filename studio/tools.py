@@ -40,6 +40,7 @@ from film import (
     REPO,
     TAIL_S,
     TALL_COVERED,
+    TALL_EDGE,
     TALL_GAP,
     _write_json,
     caption_note,
@@ -697,8 +698,8 @@ class Tools:
 
     def unspread(self, ts):
         """For a tall film: the stills with an empty band taller than film.TALL_GAP between the top
-        safe line and the phone's title line (motion.ink_gap) -- above a scene, below it or between
-        its parts. A tall film uses its whole height by default (film.frame_note); a template keeps
+        safe line and the bottom edge (motion.ink_gap, down to film.TALL_EDGE above it) -- above a
+        scene, below it or between its parts. A tall film uses its whole height by default (film.frame_note); a template keeps
         its own layout, and a round its film's."""
         rec = self.film.record()
         w, h = FRAMES.get(rec.get("frame") or "16:9", FRAMES["16:9"])
@@ -706,11 +707,12 @@ class Tools:
             return ""
         top = -(h // 2 - 110)  # the top safe line (film.frame_note), in world units
         line = h // 2 - int(h * TALL_COVERED["bottom"])  # the phone's title line
+        edge = h // 2 - TALL_EDGE  # the bottom edge, as far as the scene's shapes reach
         off = []
         for t in ts:
             p = self.film.path("outputs", "review", "%06.2f.png" % t)
             if os.path.isfile(p):
-                lo, hi = (top + h / 2) / h, (line + h / 2) / h
+                lo, hi = (top + h / 2) / h, (edge + h / 2) / h
                 a, b = (round(v * h - h / 2) for v in motion.ink_gap(p, lo, hi))
                 if b - a > TALL_GAP:
                     off.append("%g s (empty from y %d to %d)" % (t, a, b))
@@ -718,11 +720,13 @@ class Tools:
             return ""
         return (
             "\n\nThese stills leave an empty band taller than %d between the top safe line, y %d, "
-            "and the phone's title line, y %d: %s. Unless the person's idea asks for another "
-            "layout, lay that scene's parts along the height -- one above another, a picture or "
-            "shape as wide as the frame allows -- so its own parts fill the band; a thin strip or "
-            "rule does not, and the type never grows to fill it. A frame caught in a passing "
-            "transition may stay as it is." % (TALL_GAP, top, line, "; ".join(off))
+            "and the bottom edge, y %d: %s. Unless the person's idea asks for another layout, lay "
+            "that scene's parts along the height -- one above another, a picture or shape as wide "
+            "as the frame allows, balanced on the middle, y 0 -- so its own parts fill the band: "
+            "its words above the phone's title line, y %d, and its shapes, cards, pictures and "
+            "colour on below it to the bottom edge. A thin strip or rule does not fill it, and the "
+            "type never grows to. A frame caught in a passing transition may stay as it is."
+            % (TALL_GAP, top, edge, "; ".join(off), line)
         )
 
     # ---------------------------------------------------------------- from the web

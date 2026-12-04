@@ -87,7 +87,7 @@ def empty_bottom(short):
     import tools  # noqa: PLC0415
     from PIL import Image, ImageDraw  # noqa: PLC0415
 
-    def frame(path, top, to, strip=None, grid=True):
+    def frame(path, top, to, strip=None, below=None, grid=True):
         im = Image.new("RGB", (1080, 1920), (17, 17, 39))
         d = ImageDraw.Draw(im)
         if grid:  # a faint ground texture: not a picture
@@ -97,6 +97,8 @@ def empty_bottom(short):
                 d.line([(0, y), (1080, y)], fill=(24, 24, 48))
         box = [140, int(1920 * top), 940, int(1920 * to)]
         d.rectangle(box, fill=(255, 181, 46), outline=(255, 255, 255))
+        if below:  # a card under the title line, down towards the bottom edge
+            d.rectangle([80, int(1920 * below[0]), 1000, int(1920 * below[1])], fill=(255, 90, 31))
         if strip:  # a thin bar put down near the title line
             d.rectangle([140, int(1920 * strip), 940, int(1920 * strip) + 10], fill=(102, 241, 194))
         im.save(path)
@@ -105,7 +107,7 @@ def empty_bottom(short):
     os.makedirs(d, exist_ok=True)
     frame(os.path.join(d, "001.00.png"), 0.1, 0.6)  # a stack pinned to the top over empty ground
     frame(os.path.join(d, "002.00.png"), 0.1, 0.95)  # a scene down to the bottom
-    frame(os.path.join(d, "003.00.png"), 0.1, 0.72)  # ends 154 px above the title line (1536)
+    frame(os.path.join(d, "003.00.png"), 0.1, 0.72, below=(0.74, 0.95))  # words, a card below
     frame(os.path.join(d, "004.00.png"), 0.3, 0.62)  # a block centred in the middle
     frame(os.path.join(d, "005.00.png"), 0.1, 0.45, strip=0.72)  # words high over a thin strip
     a, b = motion.ink_gap(os.path.join(d, "001.00.png"), 0.057, 0.8)
@@ -125,7 +127,7 @@ def empty_bottom(short):
         said,
     )
     expect(
-        "and not the one drawn down, nor the one ending near the title line",
+        "and not the one drawn down, nor words to the title line over a card to the bottom",
         "2 s" not in said and "3 s" not in said,
         said,
     )
@@ -178,8 +180,10 @@ def main():
     )
     expect(
         "a Short is full by default, and only the person's idea asks otherwise",
-        "By default every scene uses the whole height of the tall frame" in note
-        and "from the top safe line, y -850, down to the phone's title line" in note
+        "By default every scene uses the whole tall frame, top to bottom" in note
+        and "from the top safe line, y -850, to the bottom edge, y 900" in note
+        and "balanced on the frame's middle, y 0" in note
+        and "What must be read stays above the phone's title line, y 576" in note
         and "no empty band taller than about 300" in note
         and "never a thin strip" in note
         and "no line set larger than 160 px" in note
