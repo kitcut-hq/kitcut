@@ -5228,6 +5228,20 @@ the API the studio's prompt carries; `SK.L3` builds the items, `SK.lines3(items,
   once and kept by its numbers (`cachedTris`), so a film rebuilding its items every frame does not
   rebuild them. Mesh fills are flat colour shaded per face, each stroked in its own colour: a
   wash's ragged edge showed every triangle's seam.
+- **The angle, and the motion check's `flat3d` (2026-12-03/04).** In the lines3-all bakeoff the
+  aqueduct film swung its bridge to a front elevation (`yaw 0, pitch 0`) so its 3D lines would land
+  on a sunset painting it had ordered painted from the front: the painting came first and dragged
+  the 3D flat, and every other view in that film sat at eye level. The owner: show it at an angle,
+  not almost 90 degrees. The header now says a 3D thing reads as 3D from three-quarters (yaw .4-.9,
+  pitch -.15 to -.4), straight on only for a moment that must line up with a flat picture. And it
+  is measured: while the probe plays a film (`SK.PROBING`), each `SK.lines3` call adds the share of
+  its solids, by size, the eye sees flat -- a box's or an extrusion's face within 12 degrees of dead
+  on (`flatBy: 'faces'`), a cylinder or a lathe within 8 degrees of side-on or straight from above
+  (`flatBy: 'axis'`); a globe never -- and probe.js keeps the frame's most face-on as `l3`.
+  `motion.py` makes a `flat3d` event of `FLAT3D_SHARE` .6 held `FLAT3D_S` 1 s; the author is told
+  it (`tools.EVENTS_TOLD`), and the review sends one (`MAX_FLAT3D`) to the fix turn as a `camera`
+  finding, like a too-fast move. End to end on a box held straight on for 3 s, then turned: one
+  event, 0:00.0-0:02.9.
 - **A curve is tested on the surface, not on its chord.** A parallel sampled as a polygon has
   chord midpoints inside the globe, and a point inside a solid sees the solid between it and the
   eye: the front of a globe came out dashed. Each curved line carries `snap` (back onto the
@@ -5268,7 +5282,9 @@ the API the studio's prompt carries; `SK.L3` builds the items, `SK.lines3(items,
   on by its length, a torus's rings come out one stroke each, the x-ray marks its hidden pieces,
   a line laid on a globe at its radius is drawn on the near side, a concave star extruded is cut
   into n - 2 triangles that cover it and faces out, a lathe faces out whichever way its profile
-  runs and is built once per shape, `spin` keeps a tilted globe's
+  runs and is built once per shape, the probe sees a box or an extrusion straight on and a lathe
+  side-on as flat and three-quarters as not, a held `flat3d` becomes an event and a fix-turn
+  finding and a short one does not, `spin` keeps a tilted globe's
   pole where it is, `L.at` sees the near side and not the far one,
   and every call is a pure function of its arguments; the drawn and collage prompts carry the
   header and not the code (and no `{LINEART...}` placeholder left: a placeholder is capitals and
