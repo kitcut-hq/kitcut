@@ -1027,9 +1027,9 @@ def _overtext(report, frames, people, t_of, step):
 #     more on each side. The topmost surface under them that holds most of them (BACKING) is their
 #     backing -- their own pill or card too: what lies under it does not count, and running a little
 #     off it is running off it. Words on a ground of their own (a tape, a label) or outlined read on
-#     anything and never straddle; a stamp's ink does. A tile of a pattern is no card (TILES). A
-#     stamp's ink over other words is told here too, not as covered: a stamp is often the gag.
-#     Words on words, with nothing opaque drawn between them, are covered.
+#     anything and never straddle; a stamp's ink does. A tile of a pattern is no card (TILES), nor
+#     are a figure's own fills (NOT_GROUND). Words on words, with nothing opaque drawn between
+#     them, are covered -- a stamp's ink only when it covers them whole.
 # Never compared: words with the thing that drew them or holds them (a card's own title, a tape's
 # own word), the narration's captions, the same words twice (a shadow under them). Typed words are
 # measured to their line: their box runs a descender's depth below it (INK), and a title sitting
@@ -1045,6 +1045,13 @@ PUT_AWAY = 0.9  # of the words under what is drawn over them, all of it together
 # words never straddle them nor are covered by them -- cards, strips, tapes, stamps, pictures and the
 # film's own fills count (2026-12-04)
 DRAWN_FILLS = ("wash", "ink", "hatch", "scratch", "face", "mark", "sketchRect")
+# ... nor the fills of a figure the film draws in its own code (an SK.at group, the probe's figure):
+# its parts, as a cast member's are. A count written on a palm on purpose ran past one finger's fill
+# (dnufdq "7 / 21", its owner: "placed on the hand by design", 2026-12-04). And a stamp's ink lies
+# over other words as it likes, so long as they still show ("a stamp can be placed over other text
+# if it does not fully cover it"): only words a stamp covers whole are told.
+FIGURE_FILLS = ("at",)
+NOT_GROUND = DRAWN_FILLS + FIGURE_FILLS + ("stamp",)
 # a tile of a pattern: a surface with TILES or more others of its size (within TILE_SIZE) on the frame --
 # a striped wall (The Last Star's title), a brick wall (a4ucu2's counters), bunting (dg7vsy's "TY!").
 # Words run across a pattern, not off a card. One thing drawn twice in one place is one (the tax
@@ -1169,7 +1176,7 @@ def _covered(report, t_of, step):
             hiders = [
                 (s[:4], _surface_name(s[7]))
                 for s in sfs
-                if s[4] > order and s[6] and not mine(s) and str(s[7]).partition(":")[0] not in DRAWN_FILLS
+                if s[4] > order and s[6] and not mine(s) and str(s[7]).partition(":")[0] not in NOT_GROUND
             ]
             hiders += [
                 (x[0][:4], "the words %r" % x[0][4])
@@ -1194,7 +1201,7 @@ def _covered(report, t_of, step):
             floor = back[5] if back else -1
             maybe = [s for s in under if s[5] > floor] + ([back] if back and cov(back) < ON_WHOLE else [])
             for s in maybe:
-                if str(s[7]).partition(":")[0] in DRAWN_FILLS or s[6][0] in tiles:
+                if str(s[7]).partition(":")[0] in NOT_GROUND or s[6][0] in tiles:
                     continue
                 if _bite(w, s) == 1 and _off_too(w, s):
                     at.setdefault(("straddle", w[4], _surface_name(s[7])), set()).add(i)
@@ -1215,9 +1222,11 @@ def _covered(report, t_of, step):
                     for s in sfs
                 ):
                     continue  # something opaque drawn between them hides the lower ones there: a book on a book
-                if wb[4] == 2:  # a stamp's ink over words: the gag of a stamp as often as not
+                if wb[4] == 2:  # a stamp's ink: over words as it likes, unless it covers them whole
+                    if _bite(wa[0], wb[0]) != 2:
+                        continue
                     what = "the stamp %r" % wb[0][4]
-                    at.setdefault(("straddle", wa[0][4], what), set()).add(i)
+                    at.setdefault(("covered", wa[0][4], what), set()).add(i)
                 else:
                     what = "the words %r" % wb[0][4]
                     at.setdefault(("covered", wa[0][4], what), set()).add(i)
@@ -1229,10 +1238,10 @@ def _covered(report, t_of, step):
                 continue
             a, b = _clock2(t_of[i0]), _clock2(t_of[i1])
             place = _where(*where[(words, what)])
-            if kind == "straddle" and what.startswith("the stamp "):
+            if what.startswith("the stamp "):
                 text = (
-                    "the words %r (%s of the frame) lie under %s from %s to %s: if the stamp is not "
-                    "the point, move it off them" % (words, place, what, a, b)
+                    "the words %r (%s of the frame) lie wholly under %s from %s to %s: move the stamp "
+                    "so some of them show" % (words, place, what, a, b)
                 )
             elif kind == "straddle":
                 text = (

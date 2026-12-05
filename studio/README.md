@@ -707,18 +707,19 @@ film, and nothing reframes a shot by itself (it would fight the author's camera 
   not its whole canvas, which ran a big figure twice its height onto the line under it.
   `covered`: something drawn after the words lies over a letter of them (`COVER_CH`, 35% of a
   letter's width, by `COVER_H`, 30% of their height), unless everything over them hides them
-  whole (`PUT_AWAY`, 90%: a slip inside its envelope, under its label); or type or a stamp's ink
-  lies on them. `straddle`: words lie partly on a card, strip, tape or picture drawn before them
+  whole (`PUT_AWAY`, 90%: a slip inside its envelope, under its label); or type lies on them, or a
+  stamp's ink covers them whole -- a stamp over words that still show is fine (the owner, 2026-12-04). `straddle`: words lie partly on a card, strip, tape or picture drawn before them
   and partly off it, a letter or more on each side; the topmost one under them that holds them
   whole is their backing, and what lies under it does not count. A label with its own ground never
-  straddles, and the drawn look's own fills (`DRAWN_FILLS`: `SK.wash` under every shape) are not
-  cards: a comic's "KRCH!" by a door is drawn half over it. Never compared: words with the thing
+  straddles, and neither the drawn look's own fills (`DRAWN_FILLS`: `SK.wash` under every shape; a
+  comic's "KRCH!" by a door is drawn half over it) nor the fills of a figure the film draws in an
+  `SK.at` group are cards or covers (`NOT_GROUND`): a count written on a palm on purpose ran past one
+  finger's fill (dnufdq). Never compared: words with the thing
   that drew them or holds them (a card's title, a tape's word), the narration's captions, the same
   words twice (a shadow). Held 1.2 s. The tax film of the motion-copy bakeoff (2026-12-04) typed
   "25-30%" with its "2" on a red strip of the same red, and its plain twin stamped "NOT FOR
-  FREELANCERS" across "$1,400" and half off the payslip. Both reach the fix turn as `text`
-  (`review.COVERED_TO_FIX`): covered a must, straddle a could-be-better it takes, up to
-  `MAX_COVERED` (3).
+  FREELANCERS" half off the payslip. Both reach the fix turn as `text` (`review.COVERED_TO_FIX`):
+  covered a must, straddle a could-be-better it takes, up to `MAX_COVERED` (3).
 - **Who a figure is.** A cast member's calls (its whole box, as the shared checks use), an actor or
   a head the engine draws for a film's own code (`fg`), and a tall cut-out picture of the film's own
   (`im`; not a page from `pics`). For the new checks a cast call is measured round its opaque marks
@@ -759,15 +760,15 @@ the motion-copy bakeoff. The first version raised 33 findings on 10 films; each 
 rule above: a label's own pill is its backing (name tabs on portraits), outlined words read on
 anything ("THEY FORGOT", "TY!", a shirt's print), a tile of a pattern is no card (a striped wall, a
 brick wall, bunting), a pile of drawn books hides its own spines, a label is measured by its ink
-(a big figure's canvas ran onto the line under it), type by its font's metrics, and a stamp's ink
-over words is a could-be-better, not a must. The last version raises 4 films: three real -- dnufdq's
-pink "ЗНОВУ ВОНА!" half off a pink room plan and "7 / 21" off a palm, dg7vsy's "24/7 PRACA OD ZARAZ"
-running past its own pill, a4ucu2's neon "TURBO SERWIS" chopped by counters, a card and a handle laid
-over it -- and one false: 27w3sx's "This week" across the seam of a card's header, a rounded fill
-and a square one in the same green (fill colours are not recorded). On the tax films: "25-30%" on
-the strip, the stamp across "$1,400" and half off the payslip, a "COVERED" stamp over a "$600"
-label, and "DUE" over the envelope's corner. Missed: "STAWKA x100" a few pixels past its highlight,
-under `COVER_CH` once measured by its letters. `COVERED_TO_FIX` is on.
+(a big figure's canvas ran onto the line under it), and type by its font's metrics. Then the owner's
+two rules: a figure the film draws itself is no card ("7 / 21" written on a palm, "placed on the
+hand by design"), and a stamp may lie over words that still show. The last version raises 2 films,
+both real: dg7vsy's "24/7 PRACA OD ZARAZ" running past its own pill, and a4ucu2's neon "TURBO SERWIS"
+chopped by counters, a card and a handle laid over it (its first moment, 0:05-0:07, is doubtful:
+the card hides the sign there). On the tax films: "25-30%" on the strip, "NOT FOR FREELANCERS" half
+off the payslip and "DUE" over the envelope's corner. Missed: "STAWKA x100" a few pixels past its
+highlight. Not recorded, so not told apart: two fills of one colour meeting (a card's header made
+of a rounded fill and a square one). `COVERED_TO_FIX` is on.
 
 A film whose drawing is wrapped by hand after it was made (episode 2's living opening calls the
 episode through `SK.drawInto`) is invisible to the probe: it reported 1,048 empty frames. To read

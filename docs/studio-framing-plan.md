@@ -170,8 +170,9 @@ is words over a figure, and the strip was a plain `SK.layer` + `SK.sheet`, invis
 - To the fix turn as `text` (`review.COVERED_TO_FIX`): covered a must, straddle a could-be-better,
   up to `MAX_COVERED`. prompt.md "Lay the frame out": a plan, margins, nothing over words, words
   wholly on their card or clear of it.
-- Calibrated 2026-12-04 on 68 films and the two tax films (studio/README.md): 4 of the 68 raise
-  it, 3 of them real; covered words go to the fix turn as a must from the start.
+- Calibrated 2026-12-04 on 68 films and the two tax films (studio/README.md): with the owner's
+  two rules (a figure the film draws is no card; a stamp may lie over words that still show), 2 of
+  the 68 raise it, both real; covered words go to the fix turn as a must from the start.
 - Known limit: the seam between two fills of one colour reads as an edge (fill colours are not
   recorded); a card's header made of a rounded fill and a square one under it.
 - Not measured yet: things other than words overlapping without a reason (two cut-outs, a stamp on a

@@ -691,6 +691,12 @@ def main():
     tag = [530, 130, 600, 250, "KAI", -1, 7, 50, [50]]
     pill = [520, 120, 620, 260, 6, 6, [50], "label"]
     stripes = [[x, 0, x + 60, 1000, 2, 2, [60 + x], ""] for x in (560, 680, 790)]
+    palm = [573, 418, 681, 633, 3, 3, [90, 89], "at"]
+    expect(
+        "covered: a figure the film draws itself (SK.at) is no card: a count written on its palm runs "
+        "past a finger's fill on purpose (dnufdq)",
+        cov(layered([[657, 526, 763, 642, "7 / 21", -1, 7, 91, [91]]], [palm])) == [],
+    )
     expect(
         "covered: words on their own pill sit on it, whatever card the pill half covers (a name tab on a "
         "portrait); and words across a striped wall run off no card",
@@ -712,11 +718,11 @@ def main():
         and cov(layered(twin, [strip])) == []
         and cov(layered([reklama], bricks)) == [],
     )
-    stamp = [600, 150, 760, 400, 9, 9, [40], "stamp:a stamp"]
+    stamp = [600, 150, 760, 400, 9, 9, [40], "card:a card"]  # a card laid over the words
     got = cov(layered([rate], [stamp]))
     expect(
         "covered: something opaque drawn after the words over some of their letters covers them, named",
-        [x["kind"] for x in got] == ["covered"] and "covered by an SK.stamp (a stamp)" in got[0]["text"],
+        [x["kind"] for x in got] == ["covered"] and "covered by an SK.card (a card)" in got[0]["text"],
         got,
     )
     plant = [400, 100, 900, 400, 9, 9, [41], ":plant"]
@@ -749,14 +755,16 @@ def main():
     )
     caught = [*nff[:6], 9, 32, [32], 2]
     got = cov(layered([take, caught], []))
+    partly = cov(layered([take, [700, 420, 950, 470, "PAID", -1, 9, 33, [33], 2]], []))
     book = [600, 350, 1000, 480, 7, 7, [46], ""]
     overflow = [520, 120, 820, 260, "24/7 PRACA OD ZARAZ", -1, 7, 47, [47]]
     own = [530, 110, 800, 270, 6, 6, [47], "label"]
     expect(
-        "covered: a stamp's ink over words is told as a could-be-better (often the gag), words on words "
-        "with a book drawn between them are hidden by it, and words running a little off their own "
-        "pill run off it",
-        [x["kind"] for x in got] == ["straddle"] and "under the stamp 'NOT FOR FREELANCERS'" in got[0]["text"]
+        "covered: a stamp's ink over words is quiet while they still show, and told as covered when it "
+        "covers them whole (the owner's rule); words on words with a book drawn between them are "
+        "hidden by it; and words running a little off their own pill run off it",
+        partly == [] and [x["kind"] for x in got] == ["covered"]
+        and "wholly under the stamp 'NOT FOR FREELANCERS'" in got[0]["text"]
         and cov(layered([take, nff], [book])) == []
         and [x["kind"] for x in cov(layered([overflow], [own]))] == ["straddle"],
         got,
