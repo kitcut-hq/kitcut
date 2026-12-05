@@ -655,6 +655,149 @@ def main():
         told,
     )
 
+    # ---- words covered, run off their card, or on other words (probe.js `sf` and `tx`'s order)
+    def layered(tx, sf, n=40, cap=None):
+        r = film(lambda i: [], n=n)
+        for i, f in enumerate(r["frames"]):
+            f["tx"], f["sf"] = (tx(i) if callable(tx) else tx), (sf(i) if callable(sf) else sf)
+        if cap:
+            r["cap"] = cap
+        return r
+
+    def cov(r, kind=None):
+        return [x for x in motion.events(r) if x["kind"] in ((kind,) if kind else ("covered", "straddle"))]
+
+    # the tax film: "25-30%" typed after a red strip of the invoice, its "2" half on the strip
+    rate = [529, 130, 812, 250, "25-30%", -1, 7, 21, [21]]
+    strip = [440, 140, 555, 850, 3, 3, [12, 5], "sheet"]
+    got = cov(layered([rate], [strip]))
+    expect(
+        "covered: words drawn half on a strip under them, a letter on each side, are told as straddle, "
+        "with the words, where, and what they run off",
+        [x["kind"] for x in got] == ["straddle"] and "'25-30%'" in got[0]["text"]
+        and "the top right of the frame" in got[0]["text"] and "an SK.sheet" in got[0]["text"]
+        and got[0]["t1"] - got[0]["t0"] >= 3.5,
+        got,
+    )
+    card = [500, 100, 900, 300, 5, 5, [14], "card"]
+    expect(
+        "covered: ... but not words wholly on a card, nor on a card laid over the strip's edge (their backing "
+        "hides what is under it), nor words a tape draws on itself, nor a strip edge grazing a letter",
+        cov(layered([rate], [card])) == []
+        and cov(layered([rate], [strip, card])) == []
+        and cov(layered([[529, 130, 812, 250, "25-30%", -1, 7, 30, [30, 12, 5]]], [strip])) == []
+        and cov(layered([rate], [[440, 140, 535, 850, 3, 3, [12], "sheet"]])) == [],
+    )
+    tag = [530, 130, 600, 250, "KAI", -1, 7, 50, [50]]
+    pill = [520, 120, 620, 260, 6, 6, [50], "label"]
+    stripes = [[x, 0, x + 60, 1000, 2, 2, [60 + x], ""] for x in (560, 680, 790)]
+    expect(
+        "covered: words on their own pill sit on it, whatever card the pill half covers (a name tab on a "
+        "portrait); and words across a striped wall run off no card",
+        cov(layered([tag], [strip, pill])) == [] and [x["kind"] for x in cov(layered([tag], [strip]))] == ["straddle"]
+        and cov(layered([rate], stripes)) == [],
+    )
+    week = [213, 303, 336, 357, "This week", -1, 5, 70, [70], 0]
+    band = [115, 282, 435, 340, 3, 3, [71], "card"]
+    body = [115, 329, 435, 374, 4, 4, [72], ""]
+    twin = [[*rate[:6], 6, 73, [73], 1], [*rate[:6], 7, 74, [74], 0]]
+    bricks = [[0, 114, 49, 143, 2, 2, [80], ""], [57, 114, 198, 143, 2, 2, [81], ""], [206, 114, 347, 143, 2, 2, [82], ""]]
+    reklama = [29, 125, 156, 139, "REKLAMA", -1, 7, 83, [83]]
+    expect(
+        "covered: type is measured where its letters are when the font says (the calendar's 'This week' "
+        "inside its band), an outline drawn as words of their own outlines the words over it, and a "
+        "brick the frame cuts is still a brick",
+        cov(layered([week + [[213, 312, 336, 335]]], [band, body])) == []
+        and [x["kind"] for x in cov(layered([week], [band, body]))] == ["straddle"]
+        and cov(layered(twin, [strip])) == []
+        and cov(layered([reklama], bricks)) == [],
+    )
+    stamp = [600, 150, 760, 400, 9, 9, [40], "stamp:a stamp"]
+    got = cov(layered([rate], [stamp]))
+    expect(
+        "covered: something opaque drawn after the words over some of their letters covers them, named",
+        [x["kind"] for x in got] == ["covered"] and "covered by an SK.stamp (a stamp)" in got[0]["text"],
+        got,
+    )
+    plant = [400, 100, 900, 400, 9, 9, [41], ":plant"]
+    title = [100, 100, 400, 160, "The tax slice", -1, 5, 42, [42]]
+    expect(
+        "covered: ... but words hidden whole are put away (a slip inside its envelope), a card under a "
+        "title's descender room touches nothing, and a picture the film draws is named as one",
+        cov(layered([rate], [plant])) == []
+        and cov(layered([title], [[150, 150, 600, 700, 9, 9, [43], "sheet:a paper sheet"]])) == []
+        and "the picture plant" in motion._surface_name(":plant")
+        and motion._surface_name("layer") == "a shape the film's own code fills in an SK.layer",
+    )
+    tape = [520, 120, 820, 260, "25-30%", -1, 7, 44, [44], 1]
+    inked = [520, 120, 820, 260, "25-30%", -1, 7, 44, [44], 2]
+    expect(
+        "covered: words on a ground of their own (a tape) never straddle, and laid wholly over other "
+        "words hide them; a stamp's ink straddles like type",
+        cov(layered([tape], [strip])) == []
+        and cov(layered([[600, 150, 700, 200, "old", -1, 5, 45, [45]], [*tape[:6], 9, 44, [44], 1]], [])) == []
+        and [x["kind"] for x in cov(layered([inked], [strip]))] == ["straddle"],
+    )
+    take = [700, 400, 900, 440, "Take home $1,400", -1, 5, 31, [31]]
+    nff = [620, 380, 950, 460, "NOT FOR FREELANCERS", -1, 9, 32, [32]]
+    got = cov(layered([take, nff], []))
+    expect(
+        "covered: words drawn over other words are told against the ones under, as covered",
+        [x["kind"] for x in got] == ["covered"] and "'Take home $1,400'" in got[0]["text"]
+        and "under the words 'NOT FOR FREELANCERS'" in got[0]["text"],
+        got,
+    )
+    caught = [*nff[:6], 9, 32, [32], 2]
+    got = cov(layered([take, caught], []))
+    book = [600, 350, 1000, 480, 7, 7, [46], ""]
+    overflow = [520, 120, 820, 260, "24/7 PRACA OD ZARAZ", -1, 7, 47, [47]]
+    own = [530, 110, 800, 270, 6, 6, [47], "label"]
+    expect(
+        "covered: a stamp's ink over words is told as a could-be-better (often the gag), words on words "
+        "with a book drawn between them are hidden by it, and words running a little off their own "
+        "pill run off it",
+        [x["kind"] for x in got] == ["straddle"] and "under the stamp 'NOT FOR FREELANCERS'" in got[0]["text"]
+        and cov(layered([take, nff], [book])) == []
+        and [x["kind"] for x in cov(layered([overflow], [own]))] == ["straddle"],
+        got,
+    )
+    expect(
+        "covered: ... but not the same words twice (a shadow), nor a headline's lines (one thing), nor "
+        "a pass over for half a second, nor the narration's captions",
+        cov(layered([take, [702, 402, 902, 442, "Take home $1,400", -1, 9, 33, [33]]], [])) == []
+        and cov(layered([[700, 400, 900, 440, "one", -1, 5, 30, [30]], [700, 420, 900, 460, "two", -1, 6, 30, [30]]], [])) == []
+        and cov(layered([rate], lambda i: [stamp] if 10 <= i < 15 else [])) == []
+        and cov(layered([rate], [stamp], cap=[500, 100, 900, 300])) == [],
+    )
+    expect(
+        "covered: a report from before the order was recorded (tx rows of six) says nothing",
+        cov(layered([rate[:6]], [stamp])) == [],
+    )
+    worded_ = layered([rate], [strip, stamp])
+    ev = [x for x in motion.events(worded_) if x["kind"] in ("covered", "straddle")]
+    got = review.measured([], ev)
+    expect(
+        "covered: to the fix turn as text -- covered a must, first; straddle a could-be-better it takes",
+        [(f["kind"], f["must"], f["measured"]) for f in got] == [("text", True, True), ("text", False, True)]
+        and got[0]["what"].startswith("Measured in the drawing code: the words '25-30%'")
+        and got[0]["fix"] == "Move the words clear of it, or it clear of them."
+        and got[1]["fix"] == "Set them wholly on it, or wholly clear of it."
+        and review.to_fix(got) == got,
+        got,
+    )
+    mine = [{"t0": 1.0, "t1": 2.0, "kind": "text", "must": False, "what": "the 2 is lost on the strip"}]
+    expect(
+        "covered: ... where the reader called it text, its own words go, marked measured (a must when covered)",
+        review.measured(mine, ev) == [] and mine[0]["measured"] and mine[0]["must"],
+        mine,
+    )
+    shipped, review.COVERED_TO_FIX = review.COVERED_TO_FIX, False
+    expect(
+        "covered: with COVERED_TO_FIX off they stay with the author: the reader is not told them",
+        review.measured([], ev) == [] and {"covered", "straddle"} <= set(review.not_read()),
+    )
+    review.COVERED_TO_FIX = shipped
+
     # ---- the shot list as data (studio/shots.py) and its sizes against the frame's
     with open(os.path.join(HERE, "prompt.md"), encoding="utf-8") as f:
         example = f.read().split("// Shots:", 1)[1].split("```", 1)[0]

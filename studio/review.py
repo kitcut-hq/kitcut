@@ -88,7 +88,9 @@ MAX_STRIPS = 12  # ... and all the studio renders: its own moments first come fi
 SHEET_W = 1568  # what a sheet is sent at: the model sees no more of a wider one
 # which of the machine's moments get a close-up, most telling first (a wash shows on the sheets;
 # a pop is usually a thing meant: a character coming out from behind something)
-STRIP_KINDS = ("double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "overtext", "edge", "fast")
+STRIP_KINDS = (
+    "double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "overtext", "covered", "edge", "straddle", "fast"
+)
 # the machine's notes the reader is not given: how a shot is composed round its subject (headroom,
 # walking room, the shot list's sizes), words over a body that may be its label, and what a [meant]
 # shot set aside. The author is told them in the motion check; a reader given them judged taste.
@@ -96,8 +98,9 @@ NOT_READ = ("shot", "headroom", "room", "text", "meant")
 
 
 def not_read():
-    """NOT_READ, and words over a face until they are promoted (FACES_TO_FIX, below)."""
-    return NOT_READ + (() if FACES_TO_FIX else ("overtext",))
+    """NOT_READ, and words over a face and words covered until they are promoted (FACES_TO_FIX,
+    COVERED_TO_FIX, below)."""
+    return NOT_READ + (() if FACES_TO_FIX else ("overtext",)) + (() if COVERED_TO_FIX else ("covered", "straddle"))
 
 
 def system():
@@ -573,12 +576,19 @@ MAX_FAST = 2  # camera moves measured faster than the film (motion.py `fast`), t
 # Off, only the author is told, in the motion check; the reader neither gets the note nor spends a
 # close-up on it.
 FACES_TO_FIX = True
+# ... and words covered by what is drawn over them, or run half off the card or strip they lie on, or
+# lying on other words (motion.py `covered`, `straddle`): the tax film's "25-30%" with its "2" on a red
+# strip of the same red (2026-12-04). Covered words are a must: nobody can read what is not there.
+# Words run off their card are a could-be-better the fix turn takes (`text` is an EASY kind). Where the
+# reader called the same moment `text`, its words go, marked measured. Up to MAX_COVERED, on their own
+# count.
+COVERED_TO_FIX, MAX_COVERED = True, 3
 
 
 def measured(findings, events):
     """The machine's own findings to add to the reader's: a figure in two pieces for MEASURED_S or
     more, where the reader reported no `apart` in that stretch; camera moves too fast; words over a
-    face (a must); what the frame's edge cuts. Where the reader saw the same, its finding is marked
+    face (a must); words covered (a must) or run half off their card; what the frame's edge cuts. Where the reader saw the same, its finding is marked
     measured instead."""
     out = []
     for e in events or ():
@@ -648,6 +658,31 @@ def measured(findings, events):
                 "what": "Measured in the drawing code: " + what + ".",
                 "fix": fix_[:1].upper() + fix_[1:] + "." if fix_ else "Move the words clear of the face.",
                 "must": True,
+                "measured": True,
+            }
+        )
+    covered = []
+    for e in events or ():
+        if not COVERED_TO_FIX or e.get("kind") not in ("covered", "straddle") or e["t1"] - e["t0"] < EDGE_MEASURED_S - 0.15:
+            continue
+        seen = [f for f in findings if f["kind"] == "text" and f["t0"] <= e["t1"] and f["t1"] >= e["t0"]]
+        for f in seen:
+            f["measured"] = True
+            if e["kind"] == "covered":
+                f["must"] = True
+        if not seen:
+            covered.append(e)
+    covered.sort(key=lambda e: (e["kind"] != "covered", e["t0"] - e["t1"]))  # covered first, the longest
+    for e in covered[:MAX_COVERED]:
+        what, _, fix_ = e["text"].rpartition(": ")
+        out.append(
+            {
+                "t0": round(e["t0"], 1),
+                "t1": round(e["t1"], 1),
+                "kind": "text",
+                "what": "Measured in the drawing code: " + what + ".",
+                "fix": fix_[:1].upper() + fix_[1:] + ".",
+                "must": e["kind"] == "covered",
                 "measured": True,
             }
         )

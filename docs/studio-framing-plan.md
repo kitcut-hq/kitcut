@@ -150,6 +150,33 @@ frame like `e`), kept separate so `_small` is untouched.
 - Tests: text over a head fires and reaches `measured`; the same text over the legs is author-only;
   a caption under the figure is quiet; a 0.5 s pass-over is quiet.
 
+## 4b. Words covered, run off their card, or on other words (added 2026-12-04)
+
+The owner, on the motion-copy bakeoff: the tax film's "25-30%" had its "2" on a red strip of the
+same red from 0:07, and "objects not aligned, placed at random at the edges of the frame, or
+covering each other without a proper reason" is a frequent fault. Nothing measured it: `overtext`
+is words over a figure, and the strip was a plain `SK.layer` + `SK.sheet`, invisible to the probe.
+
+- probe.js `sf`: every call of an SK function is a thing; what it paints opaque itself (fills and
+  pictures, a picture only where opaque, a collage canvas inside its shadow margin; not lines,
+  words, light, nor anything a cast member draws) is its surface, with its draw order and the
+  things it sits in. `tx` rows gain the thing that drew the words, its chain, and how they are
+  drawn (type, a label with its own ground, a stamp's ink); a collage label's box is its ink.
+- `motion._covered`: `covered` (something drawn after the words over a letter of them, unless
+  everything over them hides them whole -- put away on purpose; or other words on them) and
+  `straddle` (words partly on a card, strip, tape or picture drawn before them, a letter or more
+  on each side; their backing hides what is under it; a label with its own ground never straddles;
+  the drawn look's own fills are not cards). Held `EDGE_S`.
+- To the fix turn as `text` (`review.COVERED_TO_FIX`): covered a must, straddle a could-be-better,
+  up to `MAX_COVERED`. prompt.md "Lay the frame out": a plan, margins, nothing over words, words
+  wholly on their card or clear of it.
+- Calibrated 2026-12-04 on 68 films and the two tax films (studio/README.md): 4 of the 68 raise
+  it, 3 of them real; covered words go to the fix turn as a must from the start.
+- Known limit: the seam between two fills of one colour reads as an edge (fill colours are not
+  recorded); a card's header made of a rounded fill and a square one under it.
+- Not measured yet: things other than words overlapping without a reason (two cut-outs, a stamp on a
+  photo), and things merely crowding an edge without being cut by it (`edge` measures the cut).
+
 ## 5. Tangency between figures (COMP-03), optional
 
 Two figures' boxes that stop within `TANGENT` (0.01 of the shorter frame side) of each other

@@ -330,7 +330,9 @@ KINDS = (
     "fast",
     "choppy",
     "overtext",
+    "covered",
     "edge",
+    "straddle",
     "headroom",
     "room",
     "shot",
@@ -1011,6 +1013,248 @@ def _overtext(report, frames, people, t_of, step):
     return sorted(out[:OVER_MAX], key=lambda e: e["t0"])
 
 
+# Words covered, run off what they lie on, or on top of other words (probe.js `sf`, the surfaces
+# near words, and `tx`'s order). The tax film of the motion-copy bakeoff (2026-12-04) typed
+# "25-30%" in red with its first figure on a red strip of the invoice, drawn just before it: the
+# "2" was gone for six seconds, and neither the reader nor the author saw it ("it is an often
+# problem: objects placed at random at the edges, or covering each other without a reason", said
+# its owner). Its plain twin stamped "NOT FOR FREELANCERS" across "Take home $1,400". What is
+# measured, held EDGE_S:
+#   - covered: something opaque drawn after the words lies over a letter of them (a card, a stamp, a
+#     cut-out, a tape), or other words lie on them. Words hidden whole by what is over them, all of
+#     it together (PUT_AWAY), are put away on purpose: a slip inside its envelope, under its label;
+#   - straddle: the words lie partly on a surface drawn before them and partly off it -- a letter or
+#     more on each side. The topmost surface under them that holds most of them (BACKING) is their
+#     backing -- their own pill or card too: what lies under it does not count, and running a little
+#     off it is running off it. Words on a ground of their own (a tape, a label) or outlined read on
+#     anything and never straddle; a stamp's ink does. A tile of a pattern is no card (TILES). A
+#     stamp's ink over other words is told here too, not as covered: a stamp is often the gag.
+#     Words on words, with nothing opaque drawn between them, are covered.
+# Never compared: words with the thing that drew them or holds them (a card's own title, a tape's
+# own word), the narration's captions, the same words twice (a shadow under them). Typed words are
+# measured to their line: their box runs a descender's depth below it (INK), and a title sitting
+# on a card's top edge, or a line of small type under a big figure, touched nothing (2026-12-04).
+COVER_CH = 0.35  # of one letter's width (the words' width over their letters): under this, a touch.
+# The tax film's strip took 0.55 of an average letter of "25-30%" -- most of its "2"
+COVER_H = 0.3  # of the words' height: under this, a card's corner grazes the top of a line
+ON_WHOLE = 0.97  # of the words' box on a surface: they sit on it
+INK = 0.8  # of a typed line's box from its top: the letters (the rest is room for descenders)
+PUT_AWAY = 0.9  # of the words under what is drawn over them, all of it together: hidden on purpose
+# the drawn look's own fills, under every shape (a wall, a table): a sound word half over one is how a
+# comic is drawn ("KRCH!" by a door), and a pile of drawn books lies spine over spine (cc2ol7), so
+# words never straddle them nor are covered by them -- cards, strips, tapes, stamps, pictures and the
+# film's own fills count (2026-12-04)
+DRAWN_FILLS = ("wash", "ink", "hatch", "scratch", "face", "mark", "sketchRect")
+# a tile of a pattern: a surface with TILES or more others of its size (within TILE_SIZE) on the frame --
+# a striped wall (The Last Star's title), a brick wall (a4ucu2's counters), bunting (dg7vsy's "TY!").
+# Words run across a pattern, not off a card. One thing drawn twice in one place is one (the tax
+# film's strip: its paper, then its red).
+TILES, TILE_SIZE = 2, 0.1
+BACKING = 0.85  # of the words on one surface: their backing, though they run a little off it
+# ("STAWKA x100" past its highlight, "24/7 PRACA OD ZARAZ" past its own pill: dg7vsy)
+COVER_MAX = 6
+# a group's own fills are the film's code drawing in it: "a shape the film fills" (probe.js GROUP)
+GROUPS = ("layer", "at", "depth", "scene", "drawInto", "shake", "fx", "magic", "morph", "camera", "nudge", "inkOn")
+
+
+def _bite(w, s):
+    """How the box s lies over the words w (x0, y0, x1, y1, text): 0 not over a letter of them,
+    1 over some of them, 2 over all of them."""
+    x0, y0, x1, y1, text = w[:5]
+    ox = min(x1, s[2]) - max(x0, s[0])
+    oy = min(y1, s[3]) - max(y0, s[1])
+    ww, wh = max(1e-9, x1 - x0), max(1e-9, y1 - y0)
+    ch = ww / max(1, len(str(text).strip()))
+    if ox < COVER_CH * ch or oy < COVER_H * wh:
+        return 0
+    return 2 if ox * oy >= ON_WHOLE * ww * wh else 1
+
+
+def _off_too(w, s):
+    """... and enough of the words off s to read as off it: a letter's width, or a third of a line."""
+    x0, y0, x1, y1, text = w[:5]
+    ox = min(x1, s[2]) - max(x0, s[0])
+    oy = min(y1, s[3]) - max(y0, s[1])
+    ch = (x1 - x0) / max(1, len(str(text).strip()))
+    return (x1 - x0) - ox >= COVER_CH * ch or (y1 - y0) - oy >= COVER_H * (y1 - y0)
+
+
+def _tiles(sfs):
+    """The ids of the surfaces that are tiles of a pattern (TILES)."""
+    boxes = {}
+    for s in sfs:
+        boxes.setdefault(tuple(round(v / 5) for v in s[:4]), s)  # one thing drawn twice: once
+    out = set()
+    cut = lambda b: (b[0] <= 0 or b[2] >= 1000, b[1] <= 0 or b[3] >= 1000)  # noqa: E731 -- by the frame
+    for k, s in boxes.items():
+        w, h = s[2] - s[0], s[3] - s[1]
+        cx, cy = cut(s)
+        if cx and cy:
+            continue  # a ground cut on both sides: no tile
+        like = 0
+        for k2, o in boxes.items():
+            ox, oy = cut(o)
+            if k2 == k or (ox and oy):
+                continue
+            # a brick the frame cuts is a brick: only its uncut side is compared
+            same_w = cx or ox or abs((o[2] - o[0]) - w) <= TILE_SIZE * max(w, 1)
+            same_h = cy or oy or abs((o[3] - o[1]) - h) <= TILE_SIZE * max(h, 1)
+            like += bool(same_w and same_h)
+        if like >= TILES:
+            out.add(s[6][0])
+    return out
+
+
+def _hidden(w, boxes, nx=16, ny=4):
+    """The share of the words' box w under any of boxes."""
+    x0, y0, x1, y1 = w[:4]
+    n = 0
+    for i in range(nx):
+        cx = x0 + (i + 0.5) * (x1 - x0) / nx
+        for j in range(ny):
+            cy = y0 + (j + 0.5) * (y1 - y0) / ny
+            n += any(b[0] <= cx <= b[2] and b[1] <= cy <= b[3] for b in boxes)
+    return n / (nx * ny)
+
+
+def _surface_name(name):
+    """probe.js's name for a surface -> words for the author."""
+    fn, _, pic = str(name or "").partition(":")
+    if not fn or fn in GROUPS:
+        if pic:
+            return "the picture %s" % pic
+        return "a shape the film's own code fills" + (" in an SK.%s" % fn if fn else "")
+    return "an SK.%s (%s)" % (fn, pic) if pic else "an SK.%s" % fn
+
+
+def _covered(report, t_of, step):
+    """Events for words covered by what is drawn over them, run half off what they lie on, or lying
+    on other words: covered / straddle."""
+    cap = report.get("cap")
+    at = {}  # (kind, words, what) -> {frame index}
+    where = {}
+    for i, f in enumerate(report["frames"]):
+        ws = []
+        for row in f.get("tx") or ():
+            if len(row) < 7:
+                continue  # a report from before the order was recorded
+            x0, y0, x1, y1, text = row[:5]
+            if cap and cap[0] <= (x0 + x1) / 2 <= cap[2] and cap[1] <= (y0 + y1) / 2 <= cap[3]:
+                continue
+            own = row[7] if len(row) > 7 else 0
+            chain = set(row[8]) if len(row) > 8 and row[8] else set()
+            as_ = row[9] if len(row) > 9 else 0
+            ink = row[10] if len(row) > 10 and row[10] else None
+            if ink:  # the letters themselves, from the font's metrics
+                box = [*ink[:4], text]
+            else:  # typed: to its line
+                box = [x0, y0, x1, y0 + INK * (y1 - y0) if not as_ else y1, text]
+            ws.append([box, row[6], own, chain, as_])
+        for w_ in ws:  # an outline drawn as words of its own under the same words: both outlined
+            if not w_[4] and any(
+                o[4] == 1 and str(o[0][4]).strip() == str(w_[0][4]).strip() and _overlap(o[0], w_[0]) >= 0.8 * max(1e-9, (w_[0][2] - w_[0][0]) * (w_[0][3] - w_[0][1]))
+                for o in ws
+            ):
+                w_[4] = 1
+        if not ws:
+            continue
+        sfs = f.get("sf") or ()
+        tiles = _tiles(sfs)
+        related = lambda a, b: (a[2] and a[2] in b[3]) or (b[2] and b[2] in a[3])  # noqa: E731
+        away = set()  # words hidden whole by what is drawn over them
+        for n_, (w, order, own, chain, as_) in enumerate(ws):
+            mine = lambda s: s[6][0] in chain or (own and own in s[6])  # noqa: E731
+            under = [s for s in sfs if s[5] < order and s[6] and not mine(s)]
+            # what hides them: surfaces drawn after them, and labels with a ground of their own
+            hiders = [
+                (s[:4], _surface_name(s[7]))
+                for s in sfs
+                if s[4] > order and s[6] and not mine(s) and str(s[7]).partition(":")[0] not in DRAWN_FILLS
+            ]
+            hiders += [
+                (x[0][:4], "the words %r" % x[0][4])
+                for x in ws
+                if x[4] == 1 and x[1] > order and not related(x, ws[n_]) and str(x[0][4]).strip() != str(w[4]).strip()
+            ]
+            if hiders and _hidden(w, [h for h, _ in hiders]) >= PUT_AWAY:
+                away.add(n_)
+                continue
+            bit = [(_overlap(w, h), name) for h, name in hiders if _bite(w, h)]
+            if bit:
+                name = max(bit)[1]
+                at.setdefault(("covered", w[4], name), set()).add(i)
+                where.setdefault((w[4], name), w[:4])
+            if as_ == 1:
+                continue  # words on a ground of their own
+            # their backing, their own pill or card among them: what is under it is hidden, and words
+            # running a little off it run off it
+            cov = lambda s: _overlap(w, s) / max(1e-9, (w[2] - w[0]) * (w[3] - w[1]))  # noqa: E731
+            backs = [s for s in sfs if s[5] < order and s[6] and cov(s) >= BACKING]
+            back = max(backs, key=lambda s: s[5], default=None)
+            floor = back[5] if back else -1
+            maybe = [s for s in under if s[5] > floor] + ([back] if back and cov(back) < ON_WHOLE else [])
+            for s in maybe:
+                if str(s[7]).partition(":")[0] in DRAWN_FILLS or s[6][0] in tiles:
+                    continue
+                if _bite(w, s) == 1 and _off_too(w, s):
+                    at.setdefault(("straddle", w[4], _surface_name(s[7])), set()).add(i)
+                    where.setdefault((w[4], _surface_name(s[7])), w[:4])
+        # words laid on other words: type, or a stamp's ink, over them -- both read at once
+        for a in range(len(ws)):
+            for b in range(len(ws)):
+                wa, wb = ws[a], ws[b]
+                if a in away or wb[4] == 1 or wa[1] >= wb[1] or str(wa[0][4]).strip() == str(wb[0][4]).strip():
+                    continue  # b drawn after a, not a shadow of the same; a label's ground hides (above)
+                if related(wa, wb):
+                    continue  # one drawn inside the other's thing: a counter's digits, a headline's lines
+                if not (_bite(wa[0], wb[0]) or _bite(wb[0], wa[0])):
+                    continue
+                both = (max(wa[0][0], wb[0][0]), max(wa[0][1], wb[0][1]), min(wa[0][2], wb[0][2]), min(wa[0][3], wb[0][3]))
+                if any(
+                    wa[1] < s[4] and s[5] < wb[1] and s[0] <= both[0] and s[1] <= both[1] and s[2] >= both[2] and s[3] >= both[3]
+                    for s in sfs
+                ):
+                    continue  # something opaque drawn between them hides the lower ones there: a book on a book
+                if wb[4] == 2:  # a stamp's ink over words: the gag of a stamp as often as not
+                    what = "the stamp %r" % wb[0][4]
+                    at.setdefault(("straddle", wa[0][4], what), set()).add(i)
+                else:
+                    what = "the words %r" % wb[0][4]
+                    at.setdefault(("covered", wa[0][4], what), set()).add(i)
+                where.setdefault((wa[0][4], what), wa[0][:4])
+    out = []
+    for (kind, words, what), fr in at.items():
+        for i0, i1 in _index_runs(fr):
+            if (i1 - i0 + 1) * step < EDGE_S:
+                continue
+            a, b = _clock2(t_of[i0]), _clock2(t_of[i1])
+            place = _where(*where[(words, what)])
+            if kind == "straddle" and what.startswith("the stamp "):
+                text = (
+                    "the words %r (%s of the frame) lie under %s from %s to %s: if the stamp is not "
+                    "the point, move it off them" % (words, place, what, a, b)
+                )
+            elif kind == "straddle":
+                text = (
+                    "the words %r (%s of the frame) run off the edge of %s under them from %s to %s, "
+                    "partly on it and partly off: set them wholly on it, or wholly clear of it"
+                    % (words, place, what, a, b)
+                )
+            elif what.startswith("the words "):
+                text = (
+                    "the words %r (%s of the frame) lie under %s from %s to %s, one over the other: "
+                    "move one of them clear" % (words, place, what, a, b)
+                )
+            else:
+                text = (
+                    "the words %r (%s of the frame) are covered by %s drawn over them from %s to %s: "
+                    "move the words clear of it, or it clear of them" % (words, place, what, a, b)
+                )
+            out.append({"t0": round(t_of[i0], 2), "t1": round(t_of[i1], 2), "kind": kind, "who": words, "text": text})
+    out.sort(key=lambda e: (e["t0"] - e["t1"], e["t0"]))
+    return sorted(out[:COVER_MAX], key=lambda e: e["t0"])
+
+
 # The shot list against the frame (studio/shots.py; prompt.md "Directing"): a shot the author planned
 # close that shows its subject small, or one planned wide that the subject fills. Only two steps
 # apart, and for the whole of the shot (a push in to close starts wider), so a medium called close
@@ -1463,6 +1707,7 @@ def events(report, step=None, shots=None):
     places = {k.partition(".")[0] for k in sets}
     framed = {k for k in people if k.partition(".")[0] not in places}
     out += _overtext(report, frames, framed, t_of, step)
+    out += _covered(report, t_of, step)
     out += _headroom(report, frames, framed, t_of, step)
     out += _room(report, frames, framed, t_of, step)
     out += _shot_sizes(report, frames, framed, t_of, step, shots)

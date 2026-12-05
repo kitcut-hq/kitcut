@@ -694,6 +694,31 @@ film, and nothing reframes a shot by itself (it would fight the author's camera 
   with under 5% of the frame ahead of it and over 30% behind, unless it crosses that edge within
   a second (an exit). Room towards a gaze is not measured: the probe does not know which way a
   figure faces. Both are told to the author only.
+- **Words covered, run off their card, or on other words** (`covered`, `straddle`; probe.js `sf`).
+  Every call of one of SK's own functions is a thing, and what it paints opaque itself -- fills
+  and pictures, not lines, words or light (a glow is a gradient), a picture only where it is
+  opaque, a collage canvas inside its shadow margin -- is its surface, named for the call the film
+  made (`SK.sheet`, not the `SK.place` inside it); the film's own fills, in a group (`SK.layer`,
+  `SK.at` ...) or outside any, are each a surface of their own. What a cast member draws is a
+  figure, the face check's, never a surface. The probe keeps the surfaces near words, with when
+  each was drawn and the things it was drawn inside; the words (`tx`) carry the same, and how they
+  are drawn: type (measured to its line, `INK`, not the descenders' room under it), a collage
+  label with a ground of its own (a tape), or a stamp's ink -- a label's box is where it is opaque,
+  not its whole canvas, which ran a big figure twice its height onto the line under it.
+  `covered`: something drawn after the words lies over a letter of them (`COVER_CH`, 35% of a
+  letter's width, by `COVER_H`, 30% of their height), unless everything over them hides them
+  whole (`PUT_AWAY`, 90%: a slip inside its envelope, under its label); or type or a stamp's ink
+  lies on them. `straddle`: words lie partly on a card, strip, tape or picture drawn before them
+  and partly off it, a letter or more on each side; the topmost one under them that holds them
+  whole is their backing, and what lies under it does not count. A label with its own ground never
+  straddles, and the drawn look's own fills (`DRAWN_FILLS`: `SK.wash` under every shape) are not
+  cards: a comic's "KRCH!" by a door is drawn half over it. Never compared: words with the thing
+  that drew them or holds them (a card's title, a tape's word), the narration's captions, the same
+  words twice (a shadow). Held 1.2 s. The tax film of the motion-copy bakeoff (2026-12-04) typed
+  "25-30%" with its "2" on a red strip of the same red, and its plain twin stamped "NOT FOR
+  FREELANCERS" across "$1,400" and half off the payslip. Both reach the fix turn as `text`
+  (`review.COVERED_TO_FIX`): covered a must, straddle a could-be-better it takes, up to
+  `MAX_COVERED` (3).
 - **Who a figure is.** A cast member's calls (its whole box, as the shared checks use), an actor or
   a head the engine draws for a film's own code (`fg`), and a tall cut-out picture of the film's own
   (`im`; not a page from `pics`). For the new checks a cast call is measured round its opaque marks
@@ -727,6 +752,22 @@ cannot see (a tiger's face; one of two round heads in omq5q7) and titles over a 
 which are not counted. Each fix of the rules is in `_faces.py` and `motion.py`: YuNet's box runs
 to the hairline (brows to mouth is the face); a face whose eyes or brows the frame has cut is an
 edge's; a score under 0.7 was a bottle, a string of lights, an emu. `FACES_TO_FIX` is on.
+
+Words covered or run off their card (2026-12-04), calibrated on the same 65 films and three more
+(68 re-probed with `review.folder_events`, none made to show the fault) and on the two tax films of
+the motion-copy bakeoff. The first version raised 33 findings on 10 films; each false kind became a
+rule above: a label's own pill is its backing (name tabs on portraits), outlined words read on
+anything ("THEY FORGOT", "TY!", a shirt's print), a tile of a pattern is no card (a striped wall, a
+brick wall, bunting), a pile of drawn books hides its own spines, a label is measured by its ink
+(a big figure's canvas ran onto the line under it), type by its font's metrics, and a stamp's ink
+over words is a could-be-better, not a must. The last version raises 4 films: three real -- dnufdq's
+pink "ЗНОВУ ВОНА!" half off a pink room plan and "7 / 21" off a palm, dg7vsy's "24/7 PRACA OD ZARAZ"
+running past its own pill, a4ucu2's neon "TURBO SERWIS" chopped by counters, a card and a handle laid
+over it -- and one false: 27w3sx's "This week" across the seam of a card's header, a rounded fill
+and a square one in the same green (fill colours are not recorded). On the tax films: "25-30%" on
+the strip, the stamp across "$1,400" and half off the payslip, a "COVERED" stamp over a "$600"
+label, and "DUE" over the envelope's corner. Missed: "STAWKA x100" a few pixels past its highlight,
+under `COVER_CH` once measured by its letters. `COVERED_TO_FIX` is on.
 
 A film whose drawing is wrapped by hand after it was made (episode 2's living opening calls the
 episode through `SK.drawInto`) is invisible to the probe: it reported 1,048 empty frames. To read
