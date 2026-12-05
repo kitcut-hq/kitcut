@@ -1,0 +1,23 @@
+{
+ "about": "Framing (docs/studio-framing-plan.md, step 7): does the review's framing work -- words over a face, words covered or run off their card (covered, straddle), headroom, walking room, the shot list's sizes, and prompt.md's 'Lay the frame out' -- give films a cleaner frame without costing them? Arms: before = main f9b0142 (the branch's base), framing = branch framing 1eeb6b2. The directing set's four, a walking figure, a conversation with name plates, and two films thick with words on screen (the motion-copy tax explainer, a vertical Short of numbers). Compare by eye: words clear of faces and of each other, nothing half under a card, people with air above them and room ahead; that the films are no worse otherwise; and the machine's own count of what is left in each finished film (review.folder_events with the framing tree).",
+ "seconds": 30,
+ "grade_extra": ["legible"],
+ "prompts": [
+  {"id": "star", "look": "drawn", "audience": "families: children 4-10 and their grown-ups",
+   "prompt": "A 30-second story for families. Two brothers finish decorating the Christmas tree. Only the star is left, and the little one cannot reach the top. The big brother lifts him onto his shoulders, and the star goes on a little crooked. Then the tree lights come on."},
+  {"id": "keeper", "look": "painted", "audience": "grown-ups",
+   "prompt": "A 30-second short story for grown-ups. An old lighthouse keeper on his last night before the light becomes automatic. He climbs the stairs one more time, lights the lamp, and watches a fishing boat find its way home. In the morning he locks the door and leaves the key under the mat."},
+  {"id": "vaccine", "look": "drawn", "audience": "teenagers and adults",
+   "prompt": "How a vaccine teaches your body to fight a virus, explained in 30 seconds."},
+  {"id": "umbrella", "look": "collage", "audience": "grown-ups",
+   "prompt": "A 30-second film about a lost umbrella crossing a rainy city on its own: blown off a bus stop, through a market, onto a tram, and back into the hand of the girl who lost it. A wry narrator."},
+  {"id": "walk", "look": "drawn", "audience": "children 4-8",
+   "prompt": "A 30-second story for small children: a little fox walks across a snowy field and through the woods to bring her grandmother a scarf she knitted, and they wear it together by the fire."},
+  {"id": "interview", "look": "collage", "audience": "adults: a neighbourhood's people",
+   "prompt": "A 30-second street interview for a neighbourhood channel: the host asks the baker and the florist on the corner what they love about their street. Show each speaker's name and shop on screen while they talk."},
+  {"id": "tax", "look": "collage", "audience": "adults: freelancers",
+   "prompt": "Why freelancers should set aside 25-30% of every payment for tax: what an employer does for you that nobody does when you work for yourself, and the simple habit that fixes it."},
+  {"id": "money", "look": "drawn", "audience": "young adults on YouTube Shorts", "frame": "9:16",
+   "prompt": "A YouTube Short: three money mistakes people make with their first paycheck, each with its number on screen, and the one habit that fixes all three."}
+ ]
+}
