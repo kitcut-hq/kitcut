@@ -533,6 +533,16 @@ def mark_note(film):
 # the title, the channel and the sound along the bottom, and the like/comment/share column down
 # the right of the lower half. The picture runs under them; nothing that must be read does.
 TALL_COVERED = {"bottom": 0.2, "right": 0.16}
+# the tallest empty band a tall film's scene may leave between the top safe line and the phone's
+# title line, world units (the owner's bar, 2026-12-04: a beat ending 200 above the line passes;
+# a block in the middle, or words over a thin strip, leaves 330-1030)
+TALL_GAP = 300
+# the largest type a tall film sets, px at zoom 1: the size of run 1's hero lines (2026-12-04: told
+# only "the type never grows", round 4 set its hero lines 1.2-1.7x that to fill the height)
+TALL_TYPE = 160
+# how far above a tall frame's bottom edge its scenes' shapes and pictures reach, px at zoom 1
+# (2026-12-04: held above the title line, round 5's ads left their bottom quarter empty)
+TALL_EDGE = 60
 # the pitched cues a film with no music may not play either: scripts/_sketchaudio.py TONAL_FX,
 # which is what drops them (test_shorts holds the two lists together)
 TONAL_FX = ("sample", "chime")
@@ -581,14 +591,30 @@ def frame_note(film):
                 h // 2 - int(h * TALL_COVERED["bottom"]),
                 w // 2 - int(w * TALL_COVERED["right"]),
             )
+            # full by default (owner, 2026-12-04): a scene stacked high over empty ground is what
+            # a tall film was before, and only the person's own idea may ask for it
             text += (
-                " Fill the whole frame, top edge to bottom edge, one idea on screen at a time -- "
-                "never a picture in the upper part over empty ground. Set type for a phone held at "
-                "arm's length: a headline 90 px or more, nothing that must be read under 44. The "
-                "phone's own buttons lie over the film: at zoom 1 with the camera at the centre, "
-                "everything below y %d (the title and channel name) and the strip right of x %d "
-                "from y 0 down (like, comment, share). The picture runs under them; nothing that "
-                "must be read goes there." % (by, rx)
+                " By default every scene uses the whole tall frame, top to bottom, one idea on "
+                "screen at a time: from the top safe line, y %d, to the bottom edge, y %d, with no "
+                "empty band taller than about %d anywhere in it -- not above the scene, not below "
+                "it, not between its parts -- and its weight balanced on the frame's middle, y 0, "
+                "never sitting high. What must be read stays above the phone's title line, y %d; "
+                "the scene's shapes, cards, pictures and colour go on below it to the bottom edge "
+                "(the phone's title lies over them as over any picture), never empty ground. Lay "
+                "the parts along the height, not across the width: tiles, pictures and lines of "
+                "type one above another rather than side by side in a row, a picture or a shape "
+                "as wide as the frame allows -- never a thin strip, rule or bar put down to reach "
+                "the bottom. Pictures and shapes fill the height -- a tag, a card or a band of "
+                "colour behind a line, a picture as wide as the frame -- and the type never does: "
+                "set it for a phone held at arm's length, a headline 90 px or more, nothing that "
+                "must be read under 44, and no line set larger than %d px however much room is "
+                "left. Only the person's idea can ask for another layout (space left empty, one "
+                "small thing alone in the middle); then do as it says. Your stills say when a "
+                "frame has an empty band. The phone's own buttons lie over the film: at zoom 1 "
+                "with the camera at the centre, everything below y %d (the title and channel "
+                "name) and the strip right of x %d from y 0 down (like, comment, share). The "
+                "picture runs under them; nothing that must be read goes there."
+                % (-(h // 2 - 110), h // 2 - TALL_EDGE, TALL_GAP, by, TALL_TYPE, by, rx)
             )
         if h > w and "paintings" in (rec.get("caps") or ()):
             # painted tall: not the wide painting looks/painted.md describes
@@ -629,30 +655,43 @@ def frame_note(film):
             "(the studio drops %s). Short, quiet, unpitched sounds on the cuts are welcome."
             % " and ".join('"%s"' % n for n in TONAL_FX)
         )
-    if "captions" in (rec.get("caps") or ()):
-        x0, y0, x1, y1 = caption_band(w, h)
-        text += (
-            "\n\nThe studio writes the captions into the picture itself: the words being spoken "
-            "appear a few at a time on a dark card inside the band x %d to %d, y %d to %d (zoom 1, "
-            "camera at the centre; the card stays there whatever the camera does), from the "
-            "narration's own word times. Your stills, strips and motion sheets show them. %s"
-            "Draw no captions or subtitles of your own: on-screen type is for names, numbers and "
-            "labels, never the narration's sentence again."
-            % (
-                x0 - w // 2,
-                x1 - w // 2,
-                y0 - h // 2,
-                y1 - h // 2,
-                # a Short: the picture fills the frame and the card sits over it (owner, 2026-12-03:
-                # a picture kept above the band left the phone's lower third empty)
-                "The picture goes on under the card as it does everywhere else; keep only your own "
-                "words (labels, numbers, titles) out of the band, where the card would cover them. "
-                if h > w
-                else "Keep that band free of anything that must be read or that matters -- the "
-                "picture's ground may run under it. ",
-            )
-        )
     return text
+
+
+def caption_note(film):
+    """For a narrated film with burned captions: the band they take. Told with the narration's
+    first recording (tools.voice), not in the first message: a film with no narration has no
+    captions, and its frame no band to keep clear (owner, 2026-12-04)."""
+    rec = film.record()
+    if rec.get("template") or "captions" not in (rec.get("caps") or ()):
+        return ""
+    w, h = FRAMES.get(rec.get("frame") or "16:9", FRAMES["16:9"])
+    x0, y0, x1, y1 = caption_band(w, h)
+    return (
+        "\n\nThe studio writes the captions into the picture itself: the words being spoken "
+        "appear a few at a time on a dark card inside the band x %d to %d, y %d to %d (zoom 1, "
+        "camera at the centre; the card stays there whatever the camera does), from the "
+        "narration's own word times. Your stills, strips and motion sheets show them. %s"
+        "Draw no captions or subtitles of your own: on-screen type is for names, numbers and "
+        "labels, never the narration's sentence again."
+        % (
+            x0 - w // 2,
+            x1 - w // 2,
+            y0 - h // 2,
+            y1 - h // 2,
+            # a Short: the picture fills the frame and the card sits over it (owner, 2026-12-03:
+            # a picture kept above the band left the phone's lower third empty)
+            (
+                "The picture goes on under the card and below it as it does everywhere else; keep "
+                "only your own words (labels, numbers, titles) out of the band, where the card "
+                "would cover them: what must be read spreads down to the band's top, y %d, "
+                "instead of the phone's title line. " % (y0 - h // 2)
+            )
+            if h > w
+            else "Keep that band free of anything that must be read or that matters -- the "
+            "picture's ground may run under it. ",
+        )
+    )
 
 
 def paint_kinds(caps):

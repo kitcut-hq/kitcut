@@ -1,0 +1,34 @@
+{
+  "about": "Round 2 of shorts-fill: spread, don't scale (2026-12-04). Run 3 of the KitCut ad on release 2afbb10 (studio-20261204-131116-cy7lpg) started every beat near the top and ended it 380-660 px above the bottom, its type 1.5x run 1's. The prompt and pictures are run 3's, unchanged, with no layout hints; made twice to see the spread between runs. Pass: each beat's content spans about 110 to 1530 px of 1920, no beat ends more than about 200 px above the phone's title line, type no bigger than run 1 (studio-20261203-165541-wewfe7), 60 fps. groceries: a narrated Short, its lower third used under the caption band.",
+  "seconds": 10,
+  "frame": "9:16",
+  "grade_extra": [
+    "legible"
+  ],
+  "prompts": [
+    {
+      "id": "ad-1",
+      "audience": "small-business owners and marketers scrolling a phone feed",
+      "attach": [
+        "/srv/kitcut/kitcut-studio-bakeoff/shorts-spread/inputs/kitcut-mark.png",
+        "/srv/kitcut/kitcut-studio-bakeoff/shorts-spread/inputs/reference.png"
+      ],
+      "prompt": "A 10-second vertical ad for KitCut. Music only, no narration: every word is on screen, with no periods.\n\nThe words, one beat at a time on a 120 bpm clock, each beat replacing the last:\n1. \"Cut to\" / \"your ad\": sliced on the beat by an aquamarine stroke; the cut opens as an aquamarine wedge and the two halves fly apart.\n2. \"Your offer\": \"30% off\" is typed, then marked in amber.\n3. \"Your brand\": a logo tile and a brand colors tile (navy #14213d, orange #ff5a1f, amber #ffc43d, cream #f7f2e6, two by two).\n4. \"Your reference\": the reference picture @picture2 joins the brand tiles on the right; the two slide left to make room.\n5. The KitCut mark @picture1 lands, then \"KitCut\", \"Made from one sentence\", an amber \"KitCut\" button pressed on the beat, and \"kitcut.ai\" close under it.\n\nLook: midnight #111127 from the first frame to the last, with a faint split-flap texture. KitCut's colors only: amber #ffb52e, aquamarine #66f1c2, white. DM Sans, heavy and tight. Flat, no grain. The mark is the real picture, flat and upright: never redraw it."
+    },
+    {
+      "id": "ad-2",
+      "audience": "small-business owners and marketers scrolling a phone feed",
+      "attach": [
+        "/srv/kitcut/kitcut-studio-bakeoff/shorts-spread/inputs/kitcut-mark.png",
+        "/srv/kitcut/kitcut-studio-bakeoff/shorts-spread/inputs/reference.png"
+      ],
+      "prompt": "A 10-second vertical ad for KitCut. Music only, no narration: every word is on screen, with no periods.\n\nThe words, one beat at a time on a 120 bpm clock, each beat replacing the last:\n1. \"Cut to\" / \"your ad\": sliced on the beat by an aquamarine stroke; the cut opens as an aquamarine wedge and the two halves fly apart.\n2. \"Your offer\": \"30% off\" is typed, then marked in amber.\n3. \"Your brand\": a logo tile and a brand colors tile (navy #14213d, orange #ff5a1f, amber #ffc43d, cream #f7f2e6, two by two).\n4. \"Your reference\": the reference picture @picture2 joins the brand tiles on the right; the two slide left to make room.\n5. The KitCut mark @picture1 lands, then \"KitCut\", \"Made from one sentence\", an amber \"KitCut\" button pressed on the beat, and \"kitcut.ai\" close under it.\n\nLook: midnight #111127 from the first frame to the last, with a faint split-flap texture. KitCut's colors only: amber #ffb52e, aquamarine #66f1c2, white. DM Sans, heavy and tight. Flat, no grain. The mark is the real picture, flat and upright: never redraw it."
+    },
+    {
+      "id": "groceries",
+      "seconds": 20,
+      "audience": "adults on a budget",
+      "prompt": "Three ways to spend less on groceries this week, each with its number and a short label on screen."
+    }
+  ]
+}

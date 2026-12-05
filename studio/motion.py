@@ -34,6 +34,39 @@ FONT = os.path.join(
 )
 
 
+# what of a frame is drawn (ink_gap): a frame measured at INK_W px wide; a pixel is drawn when its
+# edge is stronger than INK_EDGE (a line, the outline of a word) or its colour is further than
+# INK_FILL (summed over R, G, B) from the ground's, the frame's commonest colour (the inside of a
+# tile or a picture); a faint ground texture, a grid or grain, stays under both. A row with more
+# than INK_ROW of its pixels drawn holds something.
+INK_W, INK_EDGE, INK_FILL, INK_ROW = 270, 48, 60, 0.01
+
+
+def ink_gap(path, lo, hi):
+    """The tallest band of a frame between lo and hi (0-1 of its height, top down) that holds
+    nothing more than its ground, as (start, end) in the same units; (lo, lo) when there is none.
+    A thin strip in a band splits it: it is measured, as anything drawn is."""
+    im = Image.open(path).convert("RGB")
+    im = im.resize((INK_W, max(2, round(im.height * INK_W / im.width))))
+    e = np.array(im.convert("L").filter(ImageFilter.FIND_EDGES))
+    e[:2] = e[-2:] = 0  # FIND_EDGES marks the border
+    rgb = np.asarray(im).astype(int)
+    bins = (rgb // 16).reshape(-1, 3) @ (256, 16, 1)
+    common = np.bincount(bins).argmax()
+    ground = rgb.reshape(-1, 3)[bins == common].mean(axis=0)
+    filled = np.abs(rgb - ground).sum(axis=2) > INK_FILL
+    drawn = ((e > INK_EDGE) | filled)[:, 2:-2].mean(axis=1) > INK_ROW
+    a, b = round(lo * im.height), round(hi * im.height)
+    best, start = (a, a), None
+    for y in range(a, b + 1):
+        if y < b and not drawn[y]:
+            start = y if start is None else start
+        elif start is not None:
+            best = max(best, (start, y), key=lambda r: r[1] - r[0])
+            start = None
+    return best[0] / im.height, best[1] / im.height
+
+
 def rate(length):
     """Frames a second to look at: every 0.25 s for a short film, fewer for a long one."""
     return 4 if length <= 45 else 3 if length <= 80 else 2
