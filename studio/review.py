@@ -89,7 +89,8 @@ SHEET_W = 1568  # what a sheet is sent at: the model sees no more of a wider one
 # which of the machine's moments get a close-up, most telling first (a wash shows on the sheets;
 # a pop is usually a thing meant: a character coming out from behind something)
 STRIP_KINDS = (
-    "double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "overtext", "covered", "edge", "straddle", "fast"
+    "double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "overtext", "covered", "edge", "straddle", "crowded",
+    "fast"
 )
 # the machine's notes the reader is not given: how a shot is composed round its subject (headroom,
 # walking room, the shot list's sizes), words over a body that may be its label, and what a [meant]
@@ -98,9 +99,14 @@ NOT_READ = ("shot", "headroom", "room", "text", "meant")
 
 
 def not_read():
-    """NOT_READ, and words over a face and words covered until they are promoted (FACES_TO_FIX,
-    COVERED_TO_FIX, below)."""
-    return NOT_READ + (() if FACES_TO_FIX else ("overtext",)) + (() if COVERED_TO_FIX else ("covered", "straddle"))
+    """NOT_READ, and words over a face, words covered and things crowded until they are promoted
+    (FACES_TO_FIX, COVERED_TO_FIX, CROWDED_TO_FIX, below)."""
+    return (
+        NOT_READ
+        + (() if FACES_TO_FIX else ("overtext",))
+        + (() if COVERED_TO_FIX else ("covered", "straddle"))
+        + (() if CROWDED_TO_FIX else ("crowded",))
+    )
 
 
 def system():
@@ -583,13 +589,19 @@ FACES_TO_FIX = True
 # reader called the same moment `text`, its words go, marked measured. Up to MAX_COVERED, on their own
 # count.
 COVERED_TO_FIX, MAX_COVERED = True, 3
+# ... and things laid out with no room (motion.py `crowded`): two cards or tags almost touching, a
+# thing jammed against the edge of the card or border holding it, a card against the frame's edge.
+# The owner, on the money Short's last seconds and the heist film's tags, stars and name cards: "the
+# number of objects is ok - the problem is the distance between all of them" (2026-12-07). A must,
+# up to MAX_CROWDED, the longest first; the reader is not asked about it, only shown the close-up.
+CROWDED_TO_FIX, MAX_CROWDED = True, 3
 
 
 def measured(findings, events):
     """The machine's own findings to add to the reader's: a figure in two pieces for MEASURED_S or
     more, where the reader reported no `apart` in that stretch; camera moves too fast; words over a
-    face (a must); words covered (a must) or run half off their card; what the frame's edge cuts. Where the reader saw the same, its finding is marked
-    measured instead."""
+    face (a must); words covered (a must) or run half off their card; things crowded (a must); what
+    the frame's edge cuts. Where the reader saw the same, its finding is marked measured instead."""
     out = []
     for e in events or ():
         if e.get("kind") != "apart" or e["t1"] - e["t0"] < MEASURED_S:
@@ -683,6 +695,23 @@ def measured(findings, events):
                 "what": "Measured in the drawing code: " + what + ".",
                 "fix": fix_[:1].upper() + fix_[1:] + ".",
                 "must": e["kind"] == "covered",
+                "measured": True,
+            }
+        )
+    crowded = [
+        e for e in events or ()
+        if CROWDED_TO_FIX and e.get("kind") == "crowded" and e["t1"] - e["t0"] >= motion.SPACE_S - 0.15
+    ]
+    for e in sorted(crowded, key=lambda e: e["t0"] - e["t1"])[:MAX_CROWDED]:
+        what, _, fix_ = e["text"].rpartition(": ")
+        out.append(
+            {
+                "t0": round(e["t0"], 1),
+                "t1": round(e["t1"], 1),
+                "kind": "crowded",
+                "what": "Measured in the drawing code: " + what + ".",
+                "fix": fix_[:1].upper() + fix_[1:] + ".",
+                "must": True,
                 "measured": True,
             }
         )

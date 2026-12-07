@@ -176,7 +176,35 @@ is words over a figure, and the strip was a plain `SK.layer` + `SK.sheet`, invis
 - Known limit: the seam between two fills of one colour reads as an edge (fill colours are not
   recorded); a card's header made of a rounded fill and a square one under it.
 - Not measured yet: things other than words overlapping without a reason (two cut-outs, a stamp on a
-  photo), and things merely crowding an edge without being cut by it (`edge` measures the cut).
+  photo). Crowding is 4c.
+
+## 4c. Room between things (added 2026-12-07)
+
+The owner, on the framing bakeoff's money Short: "the main problem here is the distance between
+objects ... the number of objects is ok - the problem is the distance between all of them", and on
+the heist film (k3a7z3): its tags almost touching in their card, its stars against their meter's
+border, its name cards against the frame's white border. 4b measures words over things; nothing
+measured the room between them.
+
+- probe.js `ly`, every 4th step: every surface as in `sf` (anywhere, not only by words) and every
+  shape the film outlines (a star, a border round the frame), each with its draw order.
+  `SK.screen` is a group now (it only draws in screen space).
+- `motion._spacing` -> `crowded`, three ways:
+  - **crowd**: two pieces side by side or stacked closer than `GAP_ROOM` of the smaller one's side;
+  - **pad**: a thing closer than `PAD_ROOM` of its side (`PAD_WORDS` for words) to an edge of the
+    card, meter or border holding it;
+  - **edge**: a whole piece held by nothing, closer than `EDGE_ROOM` of the frame to its edge.
+  A piece is words, a picture, a thing an SK call drew, something with words drawn just after it
+  (`NEAR_DRAW`), or a meter of outlines. Never measured: scenery the film fills (houses), a
+  figure's parts, the drawn look's fills, a pattern's tiles, what lies over a picture (a picture
+  holds nothing), a thing fitted centred in its holder (a screen in a phone), one set against two
+  sides of it (a jar's fill, a header strip), words a holder sets itself, lines of words, anything
+  moving more than `SPACE_STILL` a step, and anything held less than `SPACE_S`. Touching or overlapping
+  siblings are one thing; the room asked for grows with a thing up to `SIDE_CAP`; things bigger
+  than `BIG` are scenery. Repeats against one edge in a row (four name cards) are one finding.
+- To the fix turn as a must, kind `crowded` (`review.CROWDED_TO_FIX`, `MAX_CROWDED`). prompt.md
+  "Lay the frame out" gives the numbers: a third of the smaller one between neighbours, half a
+  thing's height inside what holds it, 5% of the frame at its edge.
 
 ## 5. Tangency between figures (COMP-03), optional
 

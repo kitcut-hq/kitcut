@@ -806,6 +806,127 @@ def main():
     )
     review.COVERED_TO_FIX = shipped
 
+    # ---- room between things (probe.js `ly`, every 4th step): the heist film's tags, stars and name cards
+    def spaced(ly, tx=(), n=40):
+        r = film(lambda i: [], n=n)
+        for i, f in enumerate(r["frames"]):
+            if i % 4 == 0:
+                f["ly"] = ly(i) if callable(ly) else ly
+            f["tx"] = tx(i) if callable(tx) else list(tx)
+        return r
+
+    def crowd(r):
+        return [x for x in motion.events(r) if x["kind"] == "crowded"]
+
+    def word(x0, y0, x1, y1, text, order, chain=()):
+        return [x0, y0, x1, y1, text, -1, order, chain[0] if chain else 0, list(chain), 0, [x0, y0, x1, y1]]
+
+    objective = [29, 32, 362, 310, "f", 75, [100], "card"]
+    pills = [
+        [47, 173, 162, 231, "f", 78, [101], "pill"], [198, 173, 304, 231, "f", 80, [102], "pill"],
+        [47, 237, 156, 296, "f", 82, [103], "pill"], [198, 237, 310, 296, "f", 84, [104], "pill"],
+    ]
+    tags = [word(47, 59, 163, 82, "OBJECTIVE", 76)] + [
+        word(p[0] + 30, p[1] + 14, p[2] - 14, p[3] - 19, t, p[5] + 1, [p[6][0]])
+        for p, t in zip(pills, ("written", "drawn", "voiced", "scored"))
+    ]
+    got = crowd(spaced([objective] + pills, tags))
+    texts = " | ".join(x["text"] for x in got)
+    expect(
+        "crowded: two rows of tags 6 px apart in their card, the bottom row 15 px from its edge (the heist "
+        "film at 0:21): told, naming both tags, the room asked for, and the card's edge",
+        "the SK.pill holding 'voiced' and the SK.pill holding 'written'" in texts and "are 6 px apart" in texts
+        and "sits 15 px from the bottom edge of the SK.card holding 'OBJECTIVE'" in texts
+        and all(x["t1"] - x["t0"] >= 3.5 for x in got),
+        got,
+    )
+    meter = [767, 41, 963, 122, "f", 10, [200], "card"]
+    stars = [[774 + 38 * k, 55, 802 + 38 * k, 103, "l", 11 + k, [201 + k], "icon"] for k in range(5)]
+    got = crowd(spaced([meter] + stars))
+    expect(
+        "crowded: a row of outlined stars 13 px from the left edge of their meter's card",
+        len(got) == 1 and "an outlined shape (SK.icon)" in got[0]["text"] and "13 px from the left edge of an SK.card" in got[0]["text"],
+        got,
+    )
+    border = [16, 27, 985, 972, "l", 1, [300], ""]
+    names = ("THE WRITER", "THE ANIMATOR", "THE VOICE", "THE COMPOSER")
+    cards = lambda i: [border, [578, 388, 976, 592, "f", 5, [310 + i // 10], "card"]]  # noqa: E731
+    names_tx = lambda i: [word(643, 445, 909, 529, names[min(3, i // 10)], 6, [310 + i // 10])]  # noqa: E731
+    got = crowd(spaced(cards, names_tx))
+    expect(
+        "crowded: four name cards one after another, each 17 px from the right edge of the border drawn "
+        "round the frame: one finding naming them all",
+        len(got) == 1 and "the SK.card holding 'THE WRITER' (and the SK.card holding 'THE ANIMATOR', the SK.card "
+        "holding 'THE VOICE', the SK.card holding 'THE COMPOSER' after it)" in got[0]["text"]
+        and "17 px from the right edge of the border drawn round the frame" in got[0]["text"],
+        got,
+    )
+    paycheck = [299, 314, 778, 449, "f", 18, [400], "card"]
+    auto = [326, 456, 817, 535, "f", 22, [401], "card"]
+    money_tx = [word(334, 322, 575, 344, "PAYCHECK", 19, [400]), word(352, 469, 667, 491, "Auto-transfer", 23, [401])]
+    got = crowd(spaced([paycheck, auto], money_tx))
+    expect(
+        "crowded: two cards 7 thousandths apart, one above the other (the money Short's last seconds)",
+        len(got) == 1 and "the SK.card holding 'Auto-transfer' and the SK.card holding 'PAYCHECK'" in got[0]["text"],
+        got,
+    )
+    roomy = [326, 520, 817, 600, "f", 22, [401], "card"]
+    roomy_tx = [money_tx[0], word(352, 533, 667, 555, "Auto-transfer", 23, [401])]
+    phone = [450, 300, 600, 600, "f", 30, [500], "card"]
+    screen = [460, 318, 590, 582, "f", 31, [501], "card"]
+    jar = [562, 562, 798, 689, "f", 2, [600], ""]
+    level = [562, 608, 798, 689, "f", 3, [601], ""]
+    houses = [[100 + 40 * k, 400, 136 + 40 * k, 565, "f", 1 + k, [700 + k], ""] for k in range(4)]
+    sign = [[600, 300, 900, 700, "f", 1, [800], "cutout:tram"], [610, 310, 700, 360, "f", 2, [801], "sheet"]]
+    edge_frame = [[0, 0, 1000, 1000, "l", 1, [900], ""], [578, 388, 976, 592, "f", 5, [901], "card"]]
+    lines_tx = [word(100, 100, 400, 140, "first line", 5), word(100, 142, 400, 182, "second line", 6)]
+    sheet = [100, 600, 500, 800, "f", 5, [950], "sheet"]
+    sheet_tx = [word(104, 604, 300, 650, "its own label", 6, [950])]
+    expect(
+        "crowded: ... but not cards with room between them, a screen centred in its phone, a jar's fill set "
+        "against its sides, scenery the film fills (a row of houses), a sheet over a cut-out picture, an outline "
+        "on the frame's own edge, lines of words, nor a sheet's own label",
+        crowd(spaced([paycheck, roomy], roomy_tx)) == []
+        and crowd(spaced([phone, screen])) == []
+        and crowd(spaced([jar, level])) == []
+        and crowd(spaced(houses)) == []
+        and crowd(spaced(sign)) == []
+        and crowd(spaced(edge_frame, [word(643, 445, 909, 529, "THE VOICE", 6, [901])])) == []
+        and crowd(spaced([], lines_tx)) == []
+        and crowd(spaced([sheet], sheet_tx)) == [],
+    )
+    sliding = lambda i: [paycheck, [326, 456 + 2 * (40 - i), 817, 535 + 2 * (40 - i), "f", 22, [401], "card"]]  # noqa: E731
+    sliding_tx = lambda i: [money_tx[0], word(352, 469 + 2 * (40 - i), 667, 491 + 2 * (40 - i), "Auto-transfer", 23, [401])]  # noqa: E731
+    brief = lambda i: [paycheck, auto] if i < 4 else [paycheck, roomy]  # noqa: E731
+    expect(
+        "crowded: ... nor a card sliding past another, nor two cards close for a single beat (0.4 s)",
+        crowd(spaced(sliding, sliding_tx)) == [] and crowd(spaced(brief, money_tx)) == [],
+        crowd(spaced(sliding, sliding_tx)),
+    )
+    tag_ = [[900, 600, 990, 650, "f", 5, [960], "pill"]]
+    got = crowd(spaced(tag_, [word(910, 612, 980, 640, "STREET TALK", 6, [960])]))
+    expect(
+        "crowded: a tag 19 px from the frame's right edge is told; a picture there is left to the edge check",
+        len(got) == 1 and "19 px from the right edge of the frame" in got[0]["text"]
+        and crowd(spaced([[900, 300, 990, 650, "f", 5, [970], "cutout:lamp"]])) == [],
+        got,
+    )
+    ev = crowd(spaced([objective] + pills, tags))
+    got = review.measured([], ev)
+    expect(
+        "crowded: to the fix turn as a must, measured, the longest first, MAX_CROWDED at most",
+        got and all(f["kind"] == "crowded" and f["must"] and f["measured"] for f in got)
+        and len(got) <= review.MAX_CROWDED and got[0]["what"].startswith("Measured in the drawing code: ")
+        and got[0]["fix"].endswith(".") and set(map(id, got)) <= set(map(id, review.to_fix(got))),
+        got,
+    )
+    shipped, review.CROWDED_TO_FIX = review.CROWDED_TO_FIX, False
+    expect(
+        "crowded: with CROWDED_TO_FIX off they stay with the author: the reader is not told them",
+        review.measured([], ev) == [] and "crowded" in review.not_read(),
+    )
+    review.CROWDED_TO_FIX = shipped
+
     # ---- the shot list as data (studio/shots.py) and its sizes against the frame's
     with open(os.path.join(HERE, "prompt.md"), encoding="utf-8") as f:
         example = f.read().split("// Shots:", 1)[1].split("```", 1)[0]

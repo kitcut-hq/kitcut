@@ -720,6 +720,25 @@ film, and nothing reframes a shot by itself (it would fight the author's camera 
   "25-30%" with its "2" on a red strip of the same red, and its plain twin stamped "NOT FOR
   FREELANCERS" half off the payslip. Both reach the fix turn as `text` (`review.COVERED_TO_FIX`):
   covered a must, straddle a could-be-better it takes, up to `MAX_COVERED` (3).
+- **Room between things** (`crowded`; probe.js `ly`, every 4th step). Two pieces side by side or
+  stacked closer than a fifth of the smaller one (`GAP_ROOM`); a thing closer than 0.3 of its size
+  (words 0.2) to an edge of the card, meter, strip or border holding it (`PAD_ROOM`); a whole piece
+  held by nothing closer than 2.5% of the frame to its edge (`EDGE_ROOM`). A piece is words, a
+  picture, what an SK call drew, something with words drawn just after it, or a meter of outlines;
+  scenery the film fills, a figure's parts, the drawn look's fills, a pattern's tiles, outlines on
+  their own, a photo in its frame, a pill round its words, what lies over a picture, what is
+  fitted centred, what is moving, and anything held under 0.8 s are never measured. One finding per
+  thing; the same kind crowded at once, or the same edge one after another, is one. The owner on
+  the framing bakeoff's money Short ("the problem is the distance between all of them") and the
+  heist film k3a7z3 (tags 6 px apart, stars 13 px off their meter's edge, name cards 15 px off the
+  frame's border; all four told). A must for the fix turn (`review.CROWDED_TO_FIX`), up to
+  `MAX_CROWDED` (3); prompt.md "Lay the frame out" gives the numbers.
+  Calibrated 2026-12-07 on the 67 films of the covered words' calibration, the two tax films and
+  the framing bakeoff's interview, tax, money and umbrella pairs, frame by frame: it fires on 26 of
+  the 67; of what it tells about half is real (cards and pills stacked almost touching, a day
+  planner's rows 8 px apart, labels and strips against the frame's edge, a disclaimer 5 px off the
+  bottom), a quarter borderline (a kicker label set right on its headline, a subtitle pill under a
+  title), a quarter not (phone screens a film draws in its own code, pictures on a wanted poster).
 - **Who a figure is.** A cast member's calls (its whole box, as the shared checks use), an actor or
   a head the engine draws for a film's own code (`fg`), and a tall cut-out picture of the film's own
   (`im`; not a page from `pics`). For the new checks a cast call is measured round its opaque marks

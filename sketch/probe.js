@@ -86,7 +86,12 @@
    type, 2 a canvas without (a stamp's ink) -- a canvas's box is where it is opaque; ink: where
    type's letters are, from the font's metrics, or null). motion.py finds words covered
    by what is drawn after them, run half off what they lie on, or on top of other words: the tax
-   film's "25-30%" half on a red strip of the same red (2026-12-04). */
+   film's "25-30%" half on a red strip of the same red (2026-12-04).
+   ly: where everything is, for the spacing check, every 4th step -- [x0, y0, x1, y1, kind, first, chain,
+   name], kind 'f' a surface as in sf (anywhere on the frame, not only by words) and 'l' a shape the
+   film outlines (a star's outline, a border drawn round the frame); first: when it was drawn, counted
+   with tx's order: two cards almost
+   touching, stars against their card's border, name cards against the frame's (2026-12-07). */
 (function () {
   'use strict';
   const SK = window.SK;
@@ -100,7 +105,7 @@
   // figures: every open cast call (not a place) and SK.at group, each collecting the boxes of what is
   // drawn inside it; `split` and `texts` are what this frame found
   const figs = [], PARTS = 400, FIG_DEPTH = 8, SMALL_TEXT = 0.055;
-  let split = null, texts = null, inText = false, pics = null, edge = null, imgName = null, alltx = null, ims = null, people = null, pps = null, seq = 0, surfs = null;
+  let split = null, texts = null, inText = false, pics = null, edge = null, imgName = null, alltx = null, ims = null, people = null, pps = null, seq = 0, surfs = null, lines = null;
   const picIx = new Map(), picNames = []; // the film's large pictures (p), by their image
   const PIC = /^(upload\d+|web_[a-z0-9_]+|pic_[a-z0-9_]+|brand_pic_[a-z0-9_]+)$/;
   function openFig(k) { const f = { k, parts: [], over: false, skip: figs.length >= FIG_DEPTH }; if (!f.skip) figs.push(f); return f; }
@@ -361,7 +366,7 @@
   /* ---------------------------------------------------------------- surfaces: what words lie on or under */
   // a group holds other things and paints nothing of its own; the rest never paint (the clock, the eases,
   // a path, a measure): not wrapped, so a film's thousand calls of SK.win a frame cost nothing
-  const GROUP = new Set(['layer', 'at', 'depth', 'scene', 'drawInto', 'shake', 'fx', 'magic', 'morph', 'camera', 'nudge', 'inkOn']);
+  const GROUP = new Set(['layer', 'at', 'depth', 'scene', 'drawInto', 'shake', 'fx', 'magic', 'morph', 'camera', 'nudge', 'inkOn', 'screen']);
   const PURE = new Set(['render', 'init', 'film', 'ctx', 'step', 'stepFps', 'steps', 'kf', 'win', 'inv', 'lerp', 'clamp', 'mix', 'bump',
     'pulse', 'breath', 'fmt', 'mulberry', 'measure', 'fit', 'typed', 'units', 'w', 'palette', 'read', 'readable', 'contrast', 'rrPath',
     'safe', 'captionBox', 'actorBox', 'headBox', 'actorHas', 'soundData', 'cues', 'tw', 'alpha', 'setStyle', 'setGround', 'makeTextures',
@@ -433,6 +438,18 @@
     else { if (v[0] < s[0]) s[0] = v[0]; if (v[1] < s[1]) s[1] = v[1]; if (v[2] > s[2]) s[2] = v[2]; if (v[3] > s[3]) s[3] = v[3]; }
     t.o1 = o;
   }
+  // a shape the film outlines (a star, a ring, a border round the frame): no surface for words, but a
+  // thing with a place, for the spacing check; a line (a stroke thinner than 1% of the frame each way)
+  // is not one
+  function markLine(c, b) {
+    if (!lines || c !== main || !inFilm || inOverlay || inText || !b) return;
+    if (!(c.globalAlpha >= 0.6) || !(c.lineWidth >= 1.5) || c.globalCompositeOperation !== 'source-over') return;
+    if (stack.length || open.some((t) => LIGHT.has(t.name))) return;
+    const cb = st(c).clip, v = onFrame(cb ? meet(b, cb) : b);
+    if (v[2] - v[0] < 0.01 * H || v[3] - v[1] < 0.01 * H) return;
+    const t = open.length ? open[open.length - 1] : null;
+    if (lines.length < 80) lines.push([v, t ? t.chain : [], t ? t.top : '', ++seq]);
+  }
   const boxOf = (c, fn) => { const S = st(c), keep = S.path; S.path = null; fn(); const b = S.path; S.path = keep; return b; };
   const HOOK = {
     save() { NAT.save.call(this); const s = st(this); s.saved.push(s.clip); },
@@ -456,9 +473,9 @@
     roundRect(x, y, w, h) { corners(this, x, y, w, h); },
     clip() { const s = st(this); if (s.path) s.clip = meet(s.clip, s.path.slice()); },
     fill() { const b = st(this).path; veil(this, b); count(this, b); mark(this, b); },
-    stroke() { count(this, st(this).path); },
+    stroke() { const b = st(this).path; count(this, b); markLine(this, b); },
     fillRect(x, y, w, h) { const b = boxOf(this, () => corners(this, x, y, w, h)); veil(this, b); count(this, b); mark(this, b); },
-    strokeRect(x, y, w, h) { count(this, boxOf(this, () => corners(this, x, y, w, h))); },
+    strokeRect(x, y, w, h) { const b = boxOf(this, () => corners(this, x, y, w, h)); count(this, b); markLine(this, b); },
     clearRect() {},
     putImageData() {},
     drawImage(im, ...a) {
@@ -551,7 +568,7 @@
     install(); on = true; SK.PROBING = true; // a dissolve draws one shot, not two
     try {
       const one = (t) => {
-        frame = []; cam = null; stack.length = 0; veiled = 0; figs.length = 0; split = []; texts = []; pics = []; edge = []; alltx = []; ims = []; people = []; pps = []; seq = 0; surfs = []; open.length = 0; stroked = null;
+        frame = []; cam = null; stack.length = 0; veiled = 0; figs.length = 0; split = []; texts = []; pics = []; edge = []; alltx = []; ims = []; people = []; pps = []; seq = 0; surfs = []; lines = []; open.length = 0; stroked = null;
         states.delete(main); // a frame starts from a clean state (SK.render sets the transform itself)
         try { SK.render(t); } catch (e) { if (!out.error) out.error = t + ': ' + String(e && e.message || e); }
       };
@@ -592,6 +609,12 @@
             }
             if (sf.length) row.sf = sf;
           }
+          if (i % 4 === 0 && (surfs.length || lines.length)) { // where everything is, for the spacing check
+            const ly = [];
+            for (const [v, o0, , chain, name] of surfs) if (ly.length < 120) ly.push([...th(v), 'f', o0, chain, name]);
+            for (const [v, chain, name, o] of lines) if (ly.length < 160) ly.push([...th(v), 'l', o, chain, name]);
+            row.ly = ly;
+          }
           const fc = F.camera;
           if (fc && fc.start) row.sh = Math.round(fc.start(t) * 1000) / 1000;
           if (fc && fc.cut && fc.cut(t)) row.d = 1;
@@ -606,7 +629,7 @@
       out.frame_ms = done ? r3(spent / done) : 0;
       out.frames = [...got.keys()].sort((a, b) => a - b).map((i) => got.get(i));
     } finally {
-      on = false; SK.PROBING = false; remove(); F.draw = draw; if (overlay) F.overlay = overlay; frame = null; split = null; texts = null; pics = null; edge = null; imgName = null; alltx = null; ims = null; people = null; pps = null; surfs = null; open.length = 0; figs.length = 0;
+      on = false; SK.PROBING = false; remove(); F.draw = draw; if (overlay) F.overlay = overlay; frame = null; split = null; texts = null; pics = null; edge = null; imgName = null; alltx = null; ims = null; people = null; pps = null; surfs = null; lines = null; open.length = 0; figs.length = 0;
     }
     out.ms = Math.round(performance.now() - t0);
     return out;

@@ -1,0 +1,19 @@
+{
+ "about": "Room between things (docs/studio-framing-plan.md 4c): does the spacing check (motion.py crowded -- two pieces almost touching, a thing jammed against the card or border holding it, a card against the frame's edge -- sent to the fix turn as a must) and prompt.md's numbers give films a frame with room in it, without costing them otherwise? Arms: cover = branch framing 6f78173 (covered words, no spacing), spacing = branch framing with the check. The owner's two films (the heist film k3a7z3, its idea word for word with its two pictures; the money Short of the framing set), the tax explainer and the street interview of the framing set, and two films thick with cards and tags (a budget dashboard, a collage list of tips). Compare by eye: tags, cards and labels with even room between them and inside what holds them, nothing jammed against a border or the frame's edge; the films no worse otherwise; and the machine's count of what is left in each finished film.",
+ "seconds": 30,
+ "grade_extra": ["legible"],
+ "prompts": [
+  {"id": "heist", "look": "drawn", "seconds": 35, "attach": ["studio/bakeoff/spacing/slice.png", "studio/bakeoff/spacing/logo.png"],
+   "prompt": "A drawn heist film about one person making a film with no studio. No narration: music, sounds and on-screen words only.\n\n1. 3am. A young creator's phone shows a note: \"a film about my grandma's bakery\". In the corner, an empty meter of five stars. Words: \"everyone said: you need a studio.\"\n2. Heist-movie crew montage, words: \"for this job, I need a crew.\" Four freeze-frames with name cards: the writer, the animator, the voice, the composer. Each one is the same citrus slice from the KitCut logo, @picture1, in a different hat. The last card reveals it: the crew is one slice.\n3. The getaway drive through a neon beach city at sunset, palms passing. Top left, an objective: \"make a film. no studio.\" A small round minimap with a route; its checkpoints light up in turn: written, drawn, voiced, scored.\n4. The star meter fills, one star at a time, and a label shows they are views. Hearts and comments chase the car instead of police.\n5. A banner: \"job done\". Then the KitCut logo, @picture2, and the line: \"No studio. No crew. No 13-year wait.\"\n\nMidnight and amber, with the logo's aquamarine for the stars and checkpoints. Music: a laid-back retro synth groove that builds to the end."},
+  {"id": "money", "look": "drawn", "frame": "9:16",
+   "prompt": "A YouTube Short: three money mistakes people make with their first paycheck, each with its number on screen, and the one habit that fixes all three."},
+  {"id": "tax", "look": "collage",
+   "prompt": "Why freelancers should set aside 25-30% of every payment for tax: what an employer does for you that nobody does when you work for yourself, and the simple habit that fixes it."},
+  {"id": "interview", "look": "collage",
+   "prompt": "A 30-second street interview for a neighbourhood channel: the host asks the baker and the florist on the corner what they love about their street. Show each speaker's name and shop on screen while they talk."},
+  {"id": "budget", "look": "drawn",
+   "prompt": "A 30-second explainer of a simple monthly budget: the month's pay comes in, four spending categories fill up as cards with their amounts (rent, food, transport, fun), a progress bar creeps toward a savings goal, and a small badge cheers when the month ends with money left."},
+  {"id": "tips", "look": "collage",
+   "prompt": "Five tips for your first apartment in 30 seconds, each one a paper tag pinned to a corkboard as it is said, with a small picture beside it; at the end all five hang together on the board."}
+ ]
+}

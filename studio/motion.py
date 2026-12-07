@@ -333,6 +333,7 @@ KINDS = (
     "covered",
     "edge",
     "straddle",
+    "crowded",
     "headroom",
     "room",
     "shot",
@@ -1061,7 +1062,7 @@ BACKING = 0.85  # of the words on one surface: their backing, though they run a 
 # ("STAWKA x100" past its highlight, "24/7 PRACA OD ZARAZ" past its own pill: dg7vsy)
 COVER_MAX = 6
 # a group's own fills are the film's code drawing in it: "a shape the film fills" (probe.js GROUP)
-GROUPS = ("layer", "at", "depth", "scene", "drawInto", "shake", "fx", "magic", "morph", "camera", "nudge", "inkOn")
+GROUPS = ("layer", "at", "depth", "scene", "drawInto", "shake", "fx", "magic", "morph", "camera", "nudge", "inkOn", "screen")
 
 
 def _bite(w, s):
@@ -1262,6 +1263,368 @@ def _covered(report, t_of, step):
             out.append({"t0": round(t_of[i0], 2), "t1": round(t_of[i1], 2), "kind": kind, "who": words, "text": text})
     out.sort(key=lambda e: (e["t0"] - e["t1"], e["t0"]))
     return sorted(out[:COVER_MAX], key=lambda e: e["t0"])
+
+
+# Room between things (probe.js `ly`): two cards or tags almost touching, a thing jammed against the
+# edge of the card or border holding it, a whole card against the frame's edge. The owner, on the
+# money Short's last seconds and the heist film (k3a7z3, 2026-12-07): "the number of objects is ok -
+# the problem is the distance between all of them" -- its tags 6 px apart, its stars 13 px from
+# their card's border, its name cards 17 px from the frame's white border. Measured on what the film
+# lays out (cards, tags, pictures, words, and what holds them), never on scenery: a skyline's houses,
+# a figure's parts, the drawn look's fills (DRAWN_FILLS), a pattern's tiles. Things touching or
+# overlapping are one (a lid on its jar, a tab on its card, a card on its shadow).
+GAP_ROOM = 0.2  # of the smaller one's smaller side: two pieces closer than this crowd each other
+PAD_ROOM = 0.3  # of a thing's smaller side: closer than this to the edge of what holds it, jammed in
+PAD_WORDS = 0.2  # ... of words' height: type sits closer in a pill, and a tilted card's box runs tall
+CENTRED = 0.35  # a thing centred in what holds it, both ways to this, was fitted: a screen in its
+# phone, a photo in its mat, words in their pill (money-b's phone, 2026-12-07)
+NEAR_DRAW = 20  # draws: what is drawn on a card is drawn just after it; hearts flying over a house
+# much later are not the house's (k3a7z3)
+SIDE_CAP = 0.15  # of the frame's shorter side: the room asked for grows with a thing to this size, no
+# further -- two big pictures 84 px apart are not crowded (the tax film's envelope and freelancer)
+BIG = 0.4  # ... and a thing whose smaller side passes this is scenery (a shop front, a tram, a person):
+# the edge and headroom checks frame it
+# a picture holds nothing: what lies over a shop front or a tram is not laid out inside it (umbrella,
+# interview: a timetable on a bus-stop sign, a sheet on a tram)
+PICTURE_FNS = ("cutout", "image", "logo", "map", "newsprint", "window", "phone")
+BAR = 250  # thousandths: a fill across the whole frame this thin or thinner is a strip holding things
+SPACE_STILL = 10  # thousandths a row: a thing moving faster is passing, not laid out (hearts chasing a car)
+EDGE_ROOM = 0.025  # of the frame's shorter side: a whole piece closer than this to the frame's edge
+GAP_WANT, PAD_WANT = 0.35, 0.45  # what the author is asked to leave
+FLUSH = 2.5  # px: closer than this, joined on purpose
+NEST = 2  # thousandths: a box this far out of another still lies in it
+SPACE_TILES = 5  # like-sized others among its neighbours: a tile of a pattern (bricks, bunting)
+GROUND = 900  # thousandths: a fill this wide or tall is the ground, not a piece
+FACING = 0.3  # of the smaller one's side: they face each other across the gap only when they share this
+SPACE_S = 0.8  # held this long: a name card frozen for a beat is seen, and so is its crowding
+SPACE_MAX = 4
+
+
+def _space_items(f, cap):
+    """The things in one frame's layout (ly) and its words, each {b, kind, name, words, chain}."""
+    items = []
+    for x0, y0, x1, y1, kind, first, chain, name in f.get("ly") or ():
+        if x1 - x0 < 1 or y1 - y0 < 1:
+            continue
+        fn = str(name or "").partition(":")[0]
+        if fn in DRAWN_FILLS or fn in ("at",):
+            continue  # the drawn look's own fills, and a figure's parts: scenery
+        if cap and cap[0] <= (x0 + x1) / 2 <= cap[2] and cap[1] <= (y0 + y1) / 2 <= cap[3]:
+            continue
+        ground = False
+        if kind == "f" and ((x1 - x0 >= GROUND and y1 - y0 <= BAR) or (y1 - y0 >= GROUND and x1 - x0 <= BAR)):
+            ground = True  # a strip across the frame (an episode's step bar): it holds its tags
+        elif x1 - x0 >= GROUND or y1 - y0 >= GROUND:
+            if kind != "l" or x1 - x0 < GROUND or y1 - y0 < GROUND:
+                continue  # the ground, a road's line
+            if x0 <= 5 and y0 <= 5 and x1 >= 995 and y1 >= 995:
+                continue  # an outline on the frame's own edge: the frame
+            ground = True  # an outline round the whole frame: a border, and it holds things
+        b = [x0, y0, x1, y1]
+        twin = next((o for o in items if o["kind"] != "w" and all(abs(p - q) <= NEST for p, q in zip(o["b"], b))), None)
+        if twin:  # its fill and its outline: one thing
+            continue
+        items.append({"b": b, "kind": kind, "name": str(name or ""), "border": ground, "chain": set(chain or ()), "order": first or 0,
+                      "id": chain[0] if chain else None})
+    for row in f.get("tx") or ():
+        x0, y0, x1, y1, text = row[:5]
+        if cap and cap[0] <= (x0 + x1) / 2 <= cap[2] and cap[1] <= (y0 + y1) / 2 <= cap[3]:
+            continue
+        ink = row[10] if len(row) > 10 and row[10] else None
+        b = list(ink[:4]) if ink else [x0, y0, x1, y0 + INK * (y1 - y0)]
+        if b[2] - b[0] < 1 or b[3] - b[1] < 1 or not str(text).strip():
+            continue
+        chain = set(row[8]) if len(row) > 8 and row[8] else set()
+        items.append({"b": b, "kind": "w", "name": "", "text": str(text).strip(), "border": False, "chain": chain, "order": row[6] if len(row) > 6 else 0,
+                      "id": None})
+    return items
+
+
+def _inside(a, b):
+    """a's box lies in b's (NEST of room)."""
+    return a[0] >= b[0] - NEST and a[1] >= b[1] - NEST and a[2] <= b[2] + NEST and a[3] <= b[3] + NEST
+
+
+def _area(b):
+    return max(0, b[2] - b[0]) * max(0, b[3] - b[1])
+
+
+def _space_label(it, kids):
+    """Words for the author naming one thing: its words, its picture, or what drew it."""
+    if it["kind"] == "w":
+        return "the words %r" % it["text"]
+    if it["border"]:
+        return "the border drawn round the frame" if it["kind"] == "l" else "the strip across the frame"
+    fn, _, pic = it["name"].partition(":")
+    words = sorted((k for k in kids if k["kind"] == "w"), key=lambda k: (k["b"][1], k["b"][0]))
+    what = "card" if not fn or fn in GROUPS else "SK.%s" % fn
+    if words:
+        return "the %s holding %r" % (what, words[0]["text"])
+    if pic:
+        return "the picture %s" % pic
+    if it["kind"] == "l":
+        return "an outlined shape" + (" (SK.%s)" % fn if fn and fn not in GROUPS else "")
+    return _surface_name(it["name"])
+
+
+def _space_frame(f, cap, W, H):
+    """[(kind, a, b, gap px, want px, box)] for one frame: crowd (two pieces almost touching), pad (a
+    thing jammed against the edge of what holds it), edge (a whole piece against the frame's)."""
+    items = _space_items(f, cap)
+    sx, sy = W / 1000.0, H / 1000.0
+    n = len(items)
+    # what holds each: the smallest thing (not words) its box lies in
+    parent = [None] * n
+    for i, it in enumerate(items):
+        best = None
+        for j, o in enumerate(items):
+            if i == j or o["kind"] == "w" or _area(o["b"]) <= 1.05 * _area(it["b"]) or not _inside(it["b"], o["b"]):
+                continue
+            fn, _, pic = o["name"].partition(":")
+            if pic or fn in PICTURE_FNS:
+                continue  # a picture holds nothing
+            if best is None or _area(o["b"]) < _area(items[best]["b"]):
+                best = j
+        parent[i] = best
+    kids = [[] for _ in range(n)]
+    for i, p in enumerate(parent):
+        if p is not None:
+            kids[p].append(items[i])
+    # what each holds, all the way down (a card's words inside its pill)
+    def under(j, seen=None):
+        seen = seen if seen is not None else set()
+        out = []
+        for i, p in enumerate(parent):
+            if p == j and i not in seen:
+                seen.add(i)
+                out.append(items[i])
+                out += under(i, seen)
+        return out
+    holds = [under(j) if items[j]["kind"] != "w" else [] for j in range(n)]
+
+    # a piece of the layout: words, a picture, a thing SK's own call drew (a card, a pill, a tape),
+    # something holding words, or something holding two or more outlines or pieces (a meter of stars);
+    # never scenery the film's code fills (a building and its sign)
+    pieces = [False] * n
+
+    def on_it(i, k):  # k drawn on i: just after it
+        return 0 <= k["order"] - items[i]["order"] <= NEAR_DRAW
+
+    def is_piece(i):
+        it = items[i]
+        fn = it["name"].partition(":")[0]
+        if it["kind"] == "l":
+            return False  # an arrow, a ring, a road's line: only a meter's row of them counts, in it
+        if it["kind"] == "w" or ":" in it["name"] or (fn and fn not in GROUPS):
+            return True
+        if any(k["kind"] == "w" and on_it(i, k) for k in holds[i]):
+            return True
+        ks = [items[j] for j, p in enumerate(parent) if p == i]
+        return len(ks) >= 2 and all(k["kind"] == "l" and on_it(i, k) for k in ks)
+
+    for i in range(n):
+        pieces[i] = not items[i]["border"] and is_piece(i)
+
+    def gaps(a, b):  # px apart across x and y (negative: they overlap that way)
+        return max(b[0] - a[2], a[0] - b[2]) * sx, max(b[1] - a[3], a[1] - b[3]) * sy
+
+    # siblings touching or overlapping are one thing
+    groups = {}
+    for i in range(n):
+        groups.setdefault(parent[i], []).append(i)
+    out = []
+    for p, ids in groups.items():
+        root = {i: i for i in ids}
+
+        def find(i):
+            while root[i] != i:
+                root[i] = root[root[i]]
+                i = root[i]
+            return i
+
+        for x in range(len(ids)):
+            for y in range(x + 1, len(ids)):
+                a, b = ids[x], ids[y]
+                if items[a]["kind"] == "w" and items[b]["kind"] == "w":
+                    continue  # lines of words are set as their type is
+                gx, gy = gaps(items[a]["b"], items[b]["b"])
+                if gx <= FLUSH and gy <= FLUSH:
+                    root[find(a)] = find(b)
+        clusters = {}
+        for i in ids:
+            clusters.setdefault(find(i), []).append(i)
+        cl = []
+        for members in clusters.values():
+            box = [min(items[i]["b"][0] for i in members), min(items[i]["b"][1] for i in members),
+                   max(items[i]["b"][2] for i in members), max(items[i]["b"][3] for i in members)]
+            if any(items[i]["border"] for i in members):
+                continue  # a border holds things; it is no neighbour
+            words = all(items[i]["kind"] == "w" for i in members)
+            piece = any(pieces[i] for i in members)
+            big = max(members, key=lambda i: (_area(items[i]["b"]) * (2 if items[i]["kind"] != "w" else 1)))
+            if min((box[2] - box[0]) * sx, (box[3] - box[1]) * sy) > BIG * min(W, H):
+                continue  # scenery
+            by = set().union(*(items[i]["chain"] for i in members if items[i]["kind"] == "w"))
+            pic = ":" in items[big]["name"] or items[big]["name"].partition(":")[0] in PICTURE_FNS
+            outline = all(items[i]["kind"] == "l" for i in members)
+            cl.append({"b": box, "words": words, "piece": piece, "by": by, "pic": pic, "outline": outline, "label": _space_label(items[big], holds[big]),
+                       "w": (box[2] - box[0]) * sx, "h": (box[3] - box[1]) * sy,
+                       "ink": min((items[i]["b"][3] - items[i]["b"][1]) * sy for i in members) if words else None})
+        # a pattern's tiles: many of one size
+        for c in cl:
+            c["tile"] = sum(
+                1 for o in cl
+                if o is not c and abs(o["w"] - c["w"]) <= TILE_SIZE * max(c["w"], 1) and abs(o["h"] - c["h"]) <= TILE_SIZE * max(c["h"], 1)
+            ) >= SPACE_TILES
+        cap_ = SIDE_CAP * min(W, H)
+        side = lambda c: min(cap_, c["ink"] if c["words"] else min(c["w"], c["h"]))  # noqa: E731
+        # crowd: two pieces facing each other across a gap too small for them
+        for x in range(len(cl)):
+            for y in range(x + 1, len(cl)):
+                a, b = cl[x], cl[y]
+                if not (a["piece"] and b["piece"]) or (a["words"] and b["words"]) or (a["tile"] and b["tile"]):
+                    continue
+                gx, gy = gaps(a["b"], b["b"])
+                if gx > FLUSH and gy < 0 and -gy >= FACING * min(a["h"], b["h"]):
+                    gap = gx
+                elif gy > FLUSH and gx < 0 and -gx >= FACING * min(a["w"], b["w"]):
+                    gap = gy
+                else:
+                    continue
+                s = min(side(a), side(b))
+                if gap < GAP_ROOM * s:
+                    la, lb = sorted((a["label"], b["label"]))
+                    box = [min(a["b"][0], b["b"][0]), min(a["b"][1], b["b"][1]), max(a["b"][2], b["b"][2]), max(a["b"][3], b["b"][3])]
+                    out.append(("crowd", la, lb, gap, math.ceil(GAP_WANT * s), box))
+        # pad: a thing jammed against the edge of what holds it (sides set flush on purpose aside)
+        if p is not None:
+            pb = items[p]["b"]
+            holder = _space_label(items[p], holds[p])
+            if not (items[p]["border"] or pieces[p]):
+                continue  # what scenery holds, or what passes over it
+            for c in cl:
+                if c["words"] and items[p]["id"] is not None and items[p]["id"] in c["by"]:
+                    continue  # words the holder set itself (a sheet's label, a stamp's ring)
+                if c["pic"]:
+                    continue  # a photo in its frame or mat: the frame was made round it
+                if c["words"] and len(cl) == 1:
+                    continue  # a pill made round its words
+                if c["outline"] and sum(1 for o in cl if o["outline"] and abs(o["h"] - c["h"]) <= TILE_SIZE * max(c["h"], 1)) < 2:
+                    continue  # a lone outline (a ring round something); a meter's row of stars is measured
+                d = {
+                    "left": (c["b"][0] - pb[0]) * sx, "right": (pb[2] - c["b"][2]) * sx,
+                    "top": (c["b"][1] - pb[1]) * sy, "bottom": (pb[3] - c["b"][3]) * sy,
+                }
+                near = [(v, k) for k, v in d.items() if v > FLUSH]
+                if len(near) < 3:
+                    continue  # set against two sides on purpose: a header strip, a jar's fill, a corner tab
+                even = lambda u, w: abs(u - w) <= CENTRED * max(u, w, 1e-9)  # noqa: E731
+                if even(d["left"], d["right"]) and even(d["top"], d["bottom"]):
+                    continue  # fitted round it
+                v, k = min(near)
+                s = side(c)
+                if v < (PAD_WORDS if c["words"] else PAD_ROOM) * s:
+                    out.append(("pad", c["label"], holder + "|" + k, v, math.ceil(PAD_WANT * s), c["b"]))
+        # edge: a whole piece, held by nothing, against the frame's edge
+        else:
+            room = EDGE_ROOM * min(W, H)
+            for c in cl:
+                if not c["piece"] or c["pic"] or c["b"][0] <= 0 or c["b"][1] <= 0 or c["b"][2] >= 1000 or c["b"][3] >= 1000:
+                    continue
+                d = {"left": c["b"][0] * sx, "right": (1000 - c["b"][2]) * sx, "top": c["b"][1] * sy, "bottom": (1000 - c["b"][3]) * sy}
+                v, k = min((v, k) for k, v in d.items())
+                if FLUSH < v < room:
+                    out.append(("edge", c["label"], k, v, math.ceil(2 * room), c["b"]))
+    return out
+
+
+def _spacing(report, t_of, step):
+    """Events for things laid out with too little room: crowded (two pieces almost touching, or a
+    thing jammed against what holds it or against the frame's edge)."""
+    cap = report.get("cap")
+    W, H = report.get("w") or 1920, report.get("h") or 1080
+    rows = [(i, f) for i, f in enumerate(report["frames"]) if "ly" in f]
+    if not rows:
+        return []
+    every = max(step, min((b[1]["t"] - a[1]["t"] for a, b in zip(rows, rows[1:])), default=step))
+    at = {}  # (kind, a, b) -> {layout row: (gap, want, box)}
+    for j, (i, f) in enumerate(rows):
+        for kind, a, b, gap, want, box in _space_frame(f, cap, W, H):
+            at.setdefault((kind, a, b), {}).setdefault(j, (gap, want, box))
+    found = []
+    for (kind, a, b), js in at.items():
+        still, prev = set(), None
+        for j in sorted(js):
+            box = js[j][2]
+            if prev is not None and prev[0] == j - 1 and max(abs(u - w) for u, w in zip(box, prev[1])) > SPACE_STILL:
+                prev = (j, box)
+                continue  # moving: this row starts no run of its own with the last
+            still.add(j)
+            prev = (j, box)
+        for j0, j1 in _index_runs(still):
+            if (j1 - j0 + 1) * every < SPACE_S - 1e-6:
+                continue
+            # as it stands most of the run, not while it pops in
+            seen = sorted((js[j] for j in range(j0, j1 + 1)), key=lambda g: g[0])
+            gap, want, box = seen[len(seen) // 2]
+            found.append([kind, [a], b, t_of[rows[j0][0]], t_of[rows[j1][0]], gap, want, box])
+    # one after another against the same edge of the same thing (four name cards against the
+    # border, each for a beat): one finding
+    # ... and two pairs of the same kind of thing crowded at once (two rows of tags): one finding
+    kind_of = lambda label: label.split(" holding ")[0]  # noqa: E731
+    found.sort(key=lambda x: (x[0], x[2] if x[0] != "crowd" else (kind_of(x[1][0]), kind_of(x[2])), x[3]))
+    joined = []
+    for x in found:
+        m = joined[-1] if joined else None
+        if m and x[0] == "crowd" == m[0] and (kind_of(m[1][0]), kind_of(m[2])) == (kind_of(x[1][0]), kind_of(x[2])) and x[3] <= m[4]:
+            pair = "%s and %s" % (x[1][0], x[2])
+            if pair not in m[1] and pair != "%s and %s" % (m[1][0], m[2]):
+                m[1].append(pair)
+            m[4] = max(m[4], x[4])
+            m[5], m[6] = min(m[5], x[5]), max(m[6], x[6])
+            continue
+        if m and x[0] != "crowd" and (m[0], m[2]) == (x[0], x[2]) and x[3] - m[4] <= 3.0:
+            if x[1][0] not in m[1]:
+                m[1].append(x[1][0])
+            m[4] = max(m[4], x[4])
+            m[5], m[6] = min(m[5], x[5]), max(m[6], x[6])
+            continue
+        joined.append(x)
+    out = []
+    for kind, names, b, t0, t1, gap, want, box in joined:
+        place = _where(*box)
+        if kind == "crowd" and len(names) > 1:
+            a, b = names[0], "%s (and %s, the same)" % (b, "; ".join(names[1:]))
+        else:
+            a = names[0] if len(names) == 1 else "%s (and %s after it)" % (names[0], ", ".join(names[1:]))
+        when = "from %s to %s" % (_clock2(t0), _clock2(t1))
+        if kind == "crowd":
+            text = (
+                "%s and %s (%s of the frame) are %d px apart %s, almost touching: leave them "
+                "at least %d px of room, the same between every two things that sit side by side"
+                % (a, b, place, round(gap), when, want)
+            )
+        elif kind == "pad":
+            holder, _, edge = b.rpartition("|")
+            text = (
+                "%s (%s of the frame) sits %d px from the %s edge of %s, which holds it, %s: "
+                "give it at least %d px of room inside on every side, or make what holds it bigger"
+                % (a, place, round(gap), edge, holder, when, want)
+            )
+        else:
+            text = (
+                "%s sits %d px from the %s edge of the frame %s: keep a margin of at least %d px "
+                "round everything the frame lays out" % (a, round(gap), b, when, want)
+            )
+        who = names[0] if kind == "edge" else "%s / %s" % (names[0], b.rpartition("|")[0] if kind == "pad" else b)
+        out.append({"t0": round(t0, 2), "t1": round(t1, 2), "kind": "crowded", "who": who, "text": text})
+    # the same thing told once, where it lasts longest (a doormat against the frame's edge in four scenes)
+    best = {}
+    for e in out:
+        if e["who"] not in best or e["t1"] - e["t0"] > best[e["who"]]["t1"] - best[e["who"]]["t0"]:
+            best[e["who"]] = e
+    out = sorted(best.values(), key=lambda e: (e["t0"] - e["t1"], e["t0"]))
+    return sorted(out[:SPACE_MAX], key=lambda e: e["t0"])
 
 
 # The shot list against the frame (studio/shots.py; prompt.md "Directing"): a shot the author planned
@@ -1717,6 +2080,7 @@ def events(report, step=None, shots=None):
     framed = {k for k in people if k.partition(".")[0] not in places}
     out += _overtext(report, frames, framed, t_of, step)
     out += _covered(report, t_of, step)
+    out += _spacing(report, t_of, step)
     out += _headroom(report, frames, framed, t_of, step)
     out += _room(report, frames, framed, t_of, step)
     out += _shot_sizes(report, frames, framed, t_of, step, shots)

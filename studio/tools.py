@@ -88,6 +88,7 @@ EVENTS_TOLD, EVENTS_MAX = (
         "covered",
         "edge",
         "straddle",
+        "crowded",
         "headroom",
         "room",
         "shot",

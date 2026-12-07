@@ -177,10 +177,16 @@ shot only. Then make the film to it. What a beat's feeling asks for:
   the frame depth: something near the camera, the subject, the place behind it.
 - **Lay the frame out.** Words, cards, pictures and labels sit on a plan: lined up with one
   another, apart, and inside the frame with a margin round them -- never pushed to an edge by
-  chance. Nothing is drawn over words, and words sit wholly on the card or strip under them or
-  wholly clear of it, never half on its edge; no words lie on other words. Things overlap only when
-  that is the point (a stamp on its card, tape over a photo's corner). Check each one where it
-  stays longest, as its words type in, and while anything near it moves.
+  chance. Room is measured: two things side by side keep at least a third of the smaller one's
+  height between them (tags in a row, cards in a stack, a card and a jar), the same gap between
+  every pair; whatever a card, a meter or a border holds keeps at least half its own height of
+  room inside it on every side (tags off the card's bottom, stars off the meter's edge, a name
+  card off a border drawn round the frame); and nothing the frame lays out comes nearer its edge
+  than 5% of the frame's height. Too many things for that room: make them smaller or show fewer,
+  never squeeze the gaps. Nothing is drawn over words, and words sit wholly on the card or strip
+  under them or wholly clear of it, never half on its edge; no words lie on other words. Things
+  overlap only when that is the point (a stamp on its card, tape over a photo's corner). Check
+  each one where it stays longest, as its words type in, and while anything near it moves.
 - **Where the frame cuts.** The edge of the frame never cuts a person at a joint -- the neck, an
   elbow, a wrist, the waist, a knee, an ankle: it looks like an amputation. A close-up cuts at
   the chest, a medium shot at the hips, a wider one at mid-thigh; a full figure keeps its feet,
