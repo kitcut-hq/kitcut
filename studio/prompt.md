@@ -363,6 +363,15 @@ of a move, not its speed: keep the pace the film's audience needs.
   - playroom: `marimba`, `glockenspiel`, `xylophone`, `music_box`
 - Sound effects: the generators and their `args` are listed at the end. Levels around -30 to
   -18 dB, and quieter than that while someone speaks.
+- Each sound belongs to its action. What happens in the picture gets its own sound -- typing
+  `keys`, a press `click`, a card landing `pop` or `thunk` -- as long as the action and no longer
+  (`sec`); a whoosh does not stand in for a sound a viewer could name. A cue sits on the moment
+  it belongs to (the landing, not the start of the move), and when that moment moves in film.js,
+  its sound moves with it.
+- A run of the same sound (cards dealt, items ticked off) alternates two versions (another
+  pitch, `seed` or `sec`), steps quieter along the run, closes up as the picture speeds up, and turns
+  into one `swoosh_soft` where the picture is too fast to count -- never the same sound at the
+  same level, like a machine gun.
 
 # Reference: the engine (`engine/engine.js`)
 
