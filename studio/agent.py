@@ -232,6 +232,25 @@ need a detail.
 """
 
 
+# Line-drawn 3D in the system prompt (film.CAPS "lines3"): its header (sketch/lines3.js above
+# `// studio: cut`) and when to reach for it. LINEART, not LINES3: a placeholder is capitals and
+# underscores only (system_prompt's last re.sub), and {LINES3_REFERENCE} went out as written
+LINEART_SECTION = """# Reference: line-drawn 3D (`engine/lines3.js`)
+
+For a thing that is round or deep and turns, or that the camera looks round -- a globe and a
+route over it, a city, a building, a room, a box, a can, a product, a machine -- `SK.lines3`
+draws it with lines on its surface and the parts behind it taken out, in this film's own line.
+Reach for it when the thing's shape or a journey round the world is the point; draw flat what
+reads flat, and people and animals as always. The header below is the reference; the code is in
+`engine/lines3.js` if you need a detail.
+
+```js
+{LINEART}
+```
+
+"""
+
+
 CUE_RULE = """- Cue visuals to spoken words: `const w = (li, word, fb, n = 0) => SK.w(li, word, fb, 's', n);`
   then `const tSoap = w(1, 'милом', 6.2);` -- the word as written in `vo.json` (any script works;
   punctuation and case are ignored), with a fallback time in seconds from the timeline."""
@@ -298,6 +317,10 @@ def system_prompt(look, caps=None):
     fill.update({k: _reference(*parts) for k, parts in fills(caps or RECIPES[look]).items()})
     # the kit's section, for the films made with it (a template's film made before it has none)
     fill["KIT_REFERENCE"] = KIT_SECTION.replace("{KIT}", fill["KIT"]) if "KIT" in fill else ""
+    # line-drawn 3D's section, for the looks made with it (not painted: film.CAPS "lines3")
+    fill["LINEART_REFERENCE"] = (
+        LINEART_SECTION.replace("{LINEART}", fill["LINEART"]) if "LINEART" in fill else ""
+    )
     # where Claude acts: the cue rule and the step that writes film.js. In the kit's first bakeoff
     # (2026-10-01) the kit was only a section at the end, and four of six films still wrote their
     # own pills, phones, glows, arrows and confetti, and every one the old `w` cue wrapper

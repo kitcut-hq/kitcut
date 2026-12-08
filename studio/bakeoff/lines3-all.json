@@ -1,0 +1,18 @@
+{
+ "about": "Line-drawn 3D used in every film, in the collage and painted looks: every prompt asks for its thing in 3D, so this measures how 3D looks when it is used, not whether Claude reaches for it. Painted gets lines3 on branch line-3d-painted only, told to draw bare lines over the painting (no fills: a filled flat object over a painting looked pasted on). Arms: before = main f9b0142 (no lines3: each film fakes or paints its 3D), all3d = branch line-3d-painted. Compare by eye: does each 3D thing read and belong in its look -- the container and the bulb on the collage pages, the globe under Magellan's route, the Sun-Earth-Moon, the aqueduct's arches and the watch's gears over the paintings -- and does it beat the before arm's way of showing the same thing; nothing showing through what is in front of it.",
+ "seconds": 30,
+ "prompts": [
+  {"id": "container", "look": "collage", "audience": "grown-ups",
+   "prompt": "The story of the shipping container in 30 seconds: one steel box, shown in 3D and turning, then stacked by the thousand on a ship. A wry narrator."},
+  {"id": "magellan", "look": "collage", "audience": "teenagers and adults",
+   "prompt": "Magellan's crew sails round the world in 30 seconds: a 3D globe turns under their route from Seville and back again."},
+  {"id": "lightbulb", "look": "collage", "audience": "grown-ups",
+   "prompt": "The lightbulb in 30 seconds: from Edison's glowing thread to today's LED, the bulb shown in 3D, turning."},
+  {"id": "moon", "look": "painted", "audience": "families: children 7-11 and their grown-ups",
+   "prompt": "Why the Moon has phases, in 30 seconds: the Sun, the Earth and the Moon as 3D globes, the camera moving round them as the Moon goes round the Earth."},
+  {"id": "aqueduct", "look": "painted", "audience": "teenagers and adults",
+   "prompt": "How a Roman aqueduct carried water 50 kilometres downhill, in 30 seconds: its arches shown in 3D as the camera flies along them."},
+  {"id": "watch", "look": "painted", "audience": "grown-ups",
+   "prompt": "How a pocket watch keeps time, in 30 seconds: the gears inside shown in 3D, turning."}
+ ]
+}

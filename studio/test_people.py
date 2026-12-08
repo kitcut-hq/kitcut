@@ -105,7 +105,7 @@ async def main():
         )
         check(
             "people" in f.caps
-            and m.get("modules") == ["kit", "heads"]
+            and m.get("modules") == ["kit", "space", "lines3", "heads"]
             and os.path.exists(f.path("engine", "heads.js"))
             and "heads.js" in f.engine_files(),
             "the people capability brings sketch/heads.js into the film's engine",
@@ -133,7 +133,7 @@ async def main():
             m2 = json.load(fh)
         check(
             m2["heads"]["p1"]["look"] == films.PEOPLE_AUTO["collage"] == "papercut"
-            and m2.get("modules") == ["kit", "collage", "heads"],
+            and m2.get("modules") == ["kit", "collage", "space", "lines3", "heads"],
             "auto draws them in the look's own style",
             m2.get("heads"),
         )

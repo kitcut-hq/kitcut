@@ -740,9 +740,21 @@ def webcodecs(cfg, fps, width=1920, height=1080):
         "config": config,
         "quantizer": max(0, min(QP_MAX, q + WEBCODECS_QP_OFFSET)),
         "gop": int(cfg.get("gop") or 2 * fps),
-        "bsf": "h264_metadata=colour_primaries=1:transfer_characteristics=1"
-        ":matrix_coefficients=1:video_full_range_flag=0",
+        "bsf": webcodecs_bsf(False),
     }
+
+
+def webcodecs_bsf(full):
+    """The bitstream filter that writes the browser stream's BT.709 tags. `full`: the stream's
+    luma runs 0-255, which is what the encoder itself said (`color_range=pc` in the raw stream).
+
+    The browser's software H.264 (Edge 155, Ubuntu) encodes full range and says so; this used to
+    write video_full_range_flag=0 over it, so every studio film played 16-235 stretched: a
+    #3a1c0d brown came out #2d0d00 and a #d3ecdd mint #e3ffee (measured 2026-12-02)."""
+    return (
+        "h264_metadata=colour_primaries=1:transfer_characteristics=1"
+        ":matrix_coefficients=1:video_full_range_flag=%d" % (1 if full else 0)
+    )
 
 
 def audio_args(cfg, rate=None, channels=2):

@@ -1,0 +1,48 @@
+{
+ "_about": "The spec of kitcut.ai's 'Three tips reel' template. Its film is projects/three-tips (local). No narration: sound is film.js's own. One idea: a single thick stroke is the numeral, bent from 3 to 1 to 2 to 3 and straightened into the line under the name. Search phrases: tiktok video template, instagram reel template.",
+ "title": "Three tips reel",
+ "description": "A 12-second TikTok video template and Instagram reel template for anyone who gives advice: realtors, recruiters, dentists, coaches, shops. One giant 3 drawn as a single thick stroke opens your title. The stroke bends into a 1, a 2 and a 3, each with one short tip, a small icon and a line that runs through the numeral while you read, as the ground wipes to your next brand colour. Then the 3 straightens into the line under your name and 'Follow for more'. Large type, flat colour, music only. Vertical for reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/three-tips",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 3
+ },
+ "moments": [
+  0.5,
+  1.8,
+  2.5,
+  3.6,
+  5,
+  6.4,
+  8.6,
+  11.5
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Follow for more",
+  "Follow",
+  "for more",
+  "things to check",
+  "before you",
+  "things to",
+  "image",
+  "home",
+  "doc"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "Three tips before you book a wedding photographer: ask who is actually shooting, read the cancellation terms, see one full wedding gallery. For Juniper Lane Photography.",
+ "brief": "A 12-second tips reel, 60 fps, no narration, 100 bpm: five bars of 2.4 s and the clock never moves with the content. One thick stroke is the whole film: the giant 3 of the hook (0-2.4 s) bends into a 1, a 2, a 3 (2.4, 4.8, 7.2 s), each with one tip, and straightens into the line under the name (9.6 s). It is ONE idea on purpose: never add scenes, captions, people or pictures behind it. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit.\n\nThe frame is 9:16 unless asked for a feed (1:1); the one film.js lays both out.\n\nFields:\n- hook: the words that FOLLOW the giant 3, read as one line with it: '3' + 'things to check before you sign a lease'. Never start it with '3' or 'three'. Up to ~40 characters, lower case, no full stop. If they asked in another shape ('Top three mistakes...'), turn it ('mistakes to avoid when...').\n- tips: exactly three {text, icon}. text is one short instruction of 15-38 characters, ideally 4-7 short words (avoid a word over 14 letters: it makes the whole tip small). It is read for about 1.3 s. Use the person's own tips or their page's; when they gave none, write three that are commonly true and safe in that trade: no numbers, laws, prices, medical or financial promises they did not state. icon is one kit icon that plainly shows the tip, or '': check plus arrow play mail doc folder image chat bell user users calendar clock search lock cart card chart gear globe phone mic heart star home bolt cloud link download money warning info pin flag eye send. Three different ones.\n- name: the person's or the business's; role: one line, up to ~30 characters ('Dentist, Austin'), or '': only what the person said or the page they linked states (a name with no link is never looked up: another business may share it, so no town, trade or year is added); follow: 'Follow for more' in their language, or their handle or short site if they gave it. Nobody named and no page: name is what the reel is about in 1-2 words, role ''.\n- photo: null or the key of the attached portrait (template_pictures keeps uploads; photo_focus [x, y] 0-1 on the face). logo: null or the key template_pictures(logo='uploadN') answers with; it stands flat and still on a panel of logo_ground (a colour the logo reads on), name_in_logo true when it spells the name. With both, the photo shows. A link: take the colours, and their logo if it can be had cleanly; else null and the name is set large, which looks best.\n- brand: {a, b, c, ink, paper}. The grounds in order are a, b, c, ink, a; the stroke is b on a, a on b, paper on c, c on ink. Use the business's own colours; a is the first frame and must be a lively, saturated colour, never white, cream or grey (frame 0 has to stop a thumb; when the site is white, its accent is a and its darkest or a partner hue is b). a, b, c must be clearly different hues or depths (add a lively partner colour when they own only one or two), b reads strongly on a, ink is their darkest, paper near white. Words change by themselves to what reads.\n\nLook at stills at 1, 3.8, 6.4, 8.6 and 11.5 s: hook reads on from the 3, words large and whole, the icon clear of the numeral. In another language translate every word; the face carries Latin, Greek and Cyrillic."
+}

@@ -1,0 +1,10 @@
+{
+ "need": ["How did", "I sleep?"],
+ "sign": "heart",
+ "promise": ["Every night,", "explained."],
+ "feature": {"kind": "chart", "title": "This week", "rows": [{"text": "Mon", "value": 6.1, "note": "6.1"}, {"text": "Tue", "value": 7.4, "note": "7.4"}, {"text": "Wed", "value": 5.2, "note": "5.2"}, {"text": "Thu", "value": 8.2, "note": "8.2"}], "image": ""},
+ "name": "Slumber Diary",
+ "icon": {"image": "", "full": false, "ground": ""},
+ "store": ["App Store and Google Play"],
+ "brand": {"a": "#f4d8ff", "b": "#6a4cff", "c": "#22195e", "tile": "#ff6b57", "glyph": "#ffffff", "screen": "#fffaf5", "ink": "#22195e"}
+}

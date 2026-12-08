@@ -1,0 +1,53 @@
+{
+ "_about": "The spec of kitcut.ai's 'App ad' template. Its film is projects/app-ad (local). No narration: sound is film.js's own. One scene on purpose: one rounded square is a button, then a phone, then the app's icon. Search phrase: app promo video.",
+ "title": "App ad",
+ "description": "An 8-second app promo video made of one rounded square. It is a big button under the need your app answers; it is pressed, springs open into a phone, and one feature builds itself on the screen under your promise: a list that ticks itself off, a map with a route and a pin, a chart, or your own screenshot. Then the phone folds shut into your app's icon, the name slides out from behind it and the store line follows. Flat colour in your brand's own palette, music only. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/app-ad",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 4
+ },
+ "moments": [
+  0.5,
+  1.6,
+  2.1,
+  2.5,
+  3.5,
+  4.5,
+  5.2,
+  7.6
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "App Store and Google Play",
+  "Now on Google Play",
+  "On the App Store",
+  "Google Play",
+  "App Store",
+  "This week",
+  "Today",
+  "Got an",
+  "Get an",
+  "idea?",
+  "list",
+  "chart",
+  "map",
+  "plus"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for our app Potluck, which splits the shopping list for a shared dinner so nobody brings the same dish twice. Everyone ticks what they are bringing. It is on the App Store and Google Play. Our green is #1d7a4d.",
+ "brief": "An 8-second app ad, 60 fps, no narration, 120 bpm: the clock never moves with the content. One rounded square is the whole film: a button (0), pressed on 1.5 s, open as a phone on 2 s, folded on 5 s into the app's icon, its name out on 5.6. It is ONE scene on purpose: never add scenes, captions, people, hands, store badges or other props. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit.\n\nThe frame is 9:16 unless asked for a feed (1:1); the one film.js lays both out.\n\nFields:\n- need: 2 short lines (3 at most) of up to ~12 characters: the moment somebody needs this app, in their own words, usually a question ('Got an' 'idea?', 'Where did I' 'park?'). From what the person said or their page says.\n- sign: the button's sign, ONE of: check plus arrow play mail doc folder image chat bell user users calendar clock search lock cart card chart gear globe phone mic heart star home bolt cloud link download upload money pin flag eye send. What the app's user would tap.\n- promise: 2 short lines of up to ~14 characters: what they get. Never a claim, a number, a price, an award or a rating that was not given.\n- feature: {kind, title, rows, image}. ONE real feature. title up to ~16 characters, '' for a screenshot.\n  kind 'list': 3 or 4 rows {text (up to ~14 characters), note ('' or up to ~20)}; each is ticked on the beat, so they are things that get done, found or chosen, in order.\n  kind 'map': a plain, nameless map of blocks on which a route draws and a pin drops; rows: one {text, note} for the card under it ('Four minutes away' / 'Level 2'). It is an app's screen, never a real place: never write a real address on it; a film about a real address is another template.\n  kind 'chart': 3 to 5 rows {text (a short label), value (a number), note (the number as written, or '')}; the highest bar lights up. Only figures the person gave, or plainly an example of a user's own data (their hours, their steps): never a claim about the company.\n  kind 'screenshot': the person attached a real PORTRAIT phone screenshot of their app: image is its key, rows []. Prefer it whenever one is attached and reads. A wide or desktop picture is not one: draw the feature as a list instead.\n- name: the app's name. icon: {image, full, ground}. image: the attached app icon or logo, the key template_pictures(logo='uploadN') answers with, or the app's own icon from its page or store page if the person gave a link; '' when there is none (the sign stays in the square, which is fine). full true for a square app icon with its own ground (it fills the square; white or transparent corners are cut by its rounding); false for a logo on a transparent ground, with ground the colour it reads on. The sample's picture 'logo' must not remain unless it is now the person's own.\n- store: 1 or 2 short lines of plain type: where to get it, exactly as given ('App Store and Google Play', or the site's address). Only stores it was said, or its page shows, to be in; with neither, the site; with nothing, ['Get the app'] in their language.\n- brand: {a, b, c, tile, glyph, screen, ink}. a, b, c: the grounds of the button, the phone and the ending, the app's own colours, clearly different from each other and flat; b also clearly different from screen (never white on white). tile: the square (and the phone's body), clearly different from all three grounds (the film swaps it for black or white when it would not show). glyph: the sign's and the ticks' colour. screen: the phone screen, light or dark as the app is. ink: the dark word colour; words change by themselves to what reads.\n\nLook at stills at 0.5, 2.6, 4.5 and 7.6 s: words whole, the square clear of its ground, the rows readable, the icon and name side by side. In another language translate every word; the face carries Latin and Cyrillic."
+}

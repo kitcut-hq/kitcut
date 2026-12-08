@@ -97,6 +97,8 @@
   .mark { display: flex; align-items: center; gap: 9px; }
   .mark img { width: 30px; height: 30px; display: block; }
   .mark b { font-family: var(--display); font-weight: 700; font-size: 31px; line-height: 1; letter-spacing: -0.5px; }
+  /* a brand's own wordmark file (brand.wordmark: KitCut's smoothed one) stands where the typed name would, at its size */
+  .mark img.wm { width: auto; height: 24px; margin-left: 2px; }
   .where { font-size: 13px; color: var(--ink3); letter-spacing: 0.2px; }
 
   h1 { font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.9px; margin: 22px 0 0; }
@@ -107,6 +109,7 @@
   .cover .left { width: 640px; display: flex; flex-direction: column; flex: none; }
   .cover .mark img { width: 46px; height: 46px; }
   .cover .mark b { font-size: 48px; }
+  .cover .mark img.wm { width: auto; height: 37px; margin-left: 4px; }
   .cover .mid { margin-top: auto; margin-bottom: auto; padding-top: 10px; }
   .kicker { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent2); }
   .cover h1 { font-size: 62px; line-height: 1.03; letter-spacing: -1.9px; margin: 16px 0 0; }
@@ -319,7 +322,7 @@
 {{#is_cover}}{{#cover}}
 <section class="page cover">
   <div class="left">
-    <div class="mark"><img src="{{{brand.logo_url}}}" alt=""><b>{{brand.name}}</b></div>
+    <div class="mark"><img src="{{{brand.logo_url}}}" alt="">{{#brand.wordmark_url}}<img class="wm" src="{{{brand.wordmark_url}}}" alt="{{brand.name}}">{{/brand.wordmark_url}}{{^brand.wordmark_url}}<b>{{brand.name}}</b>{{/brand.wordmark_url}}</div>
     <div class="mid">
       <div class="kicker">{{kicker}}</div>
       <h1>{{headline}}</h1>
@@ -336,7 +339,7 @@
 {{#is_ready}}{{#ready}}
 <section class="page">
   <div class="head">
-    <div class="mark"><img src="{{{brand.logo_url}}}" alt=""><b>{{brand.name}}</b></div>
+    <div class="mark"><img src="{{{brand.logo_url}}}" alt="">{{#brand.wordmark_url}}<img class="wm" src="{{{brand.wordmark_url}}}" alt="{{brand.name}}">{{/brand.wordmark_url}}{{^brand.wordmark_url}}<b>{{brand.name}}</b>{{/brand.wordmark_url}}</div>
     <div class="where">{{client.name}} &nbsp;·&nbsp; {{page_no}} / {{page_total}}</div>
   </div>
   <h1>{{title}}</h1>
@@ -359,7 +362,7 @@
 {{#is_loop}}{{#loop}}
 <section class="page">
   <div class="head">
-    <div class="mark"><img src="{{{brand.logo_url}}}" alt=""><b>{{brand.name}}</b></div>
+    <div class="mark"><img src="{{{brand.logo_url}}}" alt="">{{#brand.wordmark_url}}<img class="wm" src="{{{brand.wordmark_url}}}" alt="{{brand.name}}">{{/brand.wordmark_url}}{{^brand.wordmark_url}}<b>{{brand.name}}</b>{{/brand.wordmark_url}}</div>
     <div class="where">{{client.name}} &nbsp;·&nbsp; {{page_no}} / {{page_total}}</div>
   </div>
   <h1>{{title}}</h1>
@@ -406,7 +409,7 @@
 {{#is_audience}}{{#audience}}
 <section class="page">
   <div class="head">
-    <div class="mark"><img src="{{{brand.logo_url}}}" alt=""><b>{{brand.name}}</b></div>
+    <div class="mark"><img src="{{{brand.logo_url}}}" alt="">{{#brand.wordmark_url}}<img class="wm" src="{{{brand.wordmark_url}}}" alt="{{brand.name}}">{{/brand.wordmark_url}}{{^brand.wordmark_url}}<b>{{brand.name}}</b>{{/brand.wordmark_url}}</div>
     <div class="where">{{client.name}} &nbsp;·&nbsp; {{page_no}} / {{page_total}}</div>
   </div>
   <h1>{{title}}</h1>
@@ -441,7 +444,7 @@
 {{#is_channels}}{{#channels}}
 <section class="page">
   <div class="head">
-    <div class="mark"><img src="{{{brand.logo_url}}}" alt=""><b>{{brand.name}}</b></div>
+    <div class="mark"><img src="{{{brand.logo_url}}}" alt="">{{#brand.wordmark_url}}<img class="wm" src="{{{brand.wordmark_url}}}" alt="{{brand.name}}">{{/brand.wordmark_url}}{{^brand.wordmark_url}}<b>{{brand.name}}</b>{{/brand.wordmark_url}}</div>
     <div class="where">{{client.name}} &nbsp;·&nbsp; {{page_no}} / {{page_total}}</div>
   </div>
   <h1>{{title}}</h1>
@@ -470,7 +473,7 @@
 {{#is_options}}{{#options}}
 <section class="page">
   <div class="head">
-    <div class="mark"><img src="{{{brand.logo_url}}}" alt=""><b>{{brand.name}}</b></div>
+    <div class="mark"><img src="{{{brand.logo_url}}}" alt="">{{#brand.wordmark_url}}<img class="wm" src="{{{brand.wordmark_url}}}" alt="{{brand.name}}">{{/brand.wordmark_url}}{{^brand.wordmark_url}}<b>{{brand.name}}</b>{{/brand.wordmark_url}}</div>
     <div class="where">{{client.name}} &nbsp;·&nbsp; {{page_no}} / {{page_total}}</div>
   </div>
   <h1>{{title}}</h1>
@@ -495,7 +498,7 @@
 {{#is_timeline}}{{#timeline}}
 <section class="page tl-page" style="min-height: {{page_h}}px; --h-week: {{h_week}}px; --h-day: {{h_day}}px; --h-post: {{h_post}}px">
   <div class="head">
-    <div class="mark"><img src="{{{brand.logo_url}}}" alt=""><b>{{brand.name}}</b></div>
+    <div class="mark"><img src="{{{brand.logo_url}}}" alt="">{{#brand.wordmark_url}}<img class="wm" src="{{{brand.wordmark_url}}}" alt="{{brand.name}}">{{/brand.wordmark_url}}{{^brand.wordmark_url}}<b>{{brand.name}}</b>{{/brand.wordmark_url}}</div>
     <div class="where">{{client.name}} &nbsp;·&nbsp; {{page_no}} / {{page_total}}</div>
   </div>
   <h1>{{title}}</h1>
@@ -536,7 +539,7 @@
 {{#is_process}}{{#process}}
 <section class="page">
   <div class="head">
-    <div class="mark"><img src="{{{brand.logo_url}}}" alt=""><b>{{brand.name}}</b></div>
+    <div class="mark"><img src="{{{brand.logo_url}}}" alt="">{{#brand.wordmark_url}}<img class="wm" src="{{{brand.wordmark_url}}}" alt="{{brand.name}}">{{/brand.wordmark_url}}{{^brand.wordmark_url}}<b>{{brand.name}}</b>{{/brand.wordmark_url}}</div>
     <div class="where">{{client.name}} &nbsp;·&nbsp; {{page_no}} / {{page_total}}</div>
   </div>
   <h1>{{title}}</h1>

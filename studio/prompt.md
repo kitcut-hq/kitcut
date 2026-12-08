@@ -376,7 +376,7 @@ of a move, not its speed: keep the pace the film's audience needs.
 {PROPS}
 ```
 
-{KIT_REFERENCE}# Reference: two example films (technique, not looks to reuse)
+{KIT_REFERENCE}{LINEART_REFERENCE}# Reference: two example films (technique, not looks to reuse)
 
 "Home" (12 s): a place built from backdrops on the night ground, a walker on the hills, cues
 hung on spoken words (`w(...)`).

@@ -258,6 +258,8 @@ Effects piece in the conference's own look. What it takes:
    event's own line-up does.
 5. **3D**: `"modules": ["space"]`. `SK.view3` then `SK.face3`/`SK.box3`/`SK.poly3`; give a low
    piece its own view with `sx`/`sy` so the camera looks at it level; `SK.fx` for blur and whips.
+   Line-drawn 3D (a globe and a route, buildings, a product turning, an x-ray): `"modules":
+   ["space", "lines3"]`, `SK.L3` and `SK.lines3` (the header of `sketch/lines3.js`).
 6. **Sound without a voice, written by the film**: leave out `vo`; give `SK.film` a
    `sound: {score(), sfx()}` that works the score (a chord chart; hits on the beats the picture lands
    on) and every cue out of the film's own clock and content, then `sketch-render.py --sound-data`

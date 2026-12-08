@@ -1,0 +1,51 @@
+{
+ "_about": "The spec of kitcut.ai's 'Home service ad' template. Its film is projects/home-service (made-up sample). No narration: sound is film.js's own. Search phrases: cleaning service ad, plumber ad. One idea on purpose: one house put right on the beat, its door becoming the phone number.",
+ "title": "Home service ad",
+ "description": "A 9-second video ad for a cleaning service, plumber, mover, roofer, electrician, painter or landscaper, told by one house. Your first promise stands over it in huge type; on the beat one thing about the house is put right the way your trade does it: windows wiped, lights switched on, a leak stopped, boxes carried in, grass mown, tiles laid or walls painted. Each new sky in your colours grows out of the house's own outline with the next promise; then the house comes close and its door opens out into a panel with your name or logo and your phone number, the biggest thing on screen. Flat colour, no photo needed, music only. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/home-service",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 2
+ },
+ "moments": [
+  0,
+  0.75,
+  1.6,
+  2.25,
+  2.75,
+  5.3,
+  6.15,
+  8.5
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Shiny",
+  "windows.",
+  "Shiny windows.",
+  "Fresh",
+  "rooms.",
+  "Fresh rooms.",
+  "Windows",
+  "Call or text",
+  "Call now",
+  "House Cleaning",
+  "Saturday",
+  "is yours."
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for my house cleaning business in Denver, Tidy Juniper House Cleaning: shiny windows, fresh rooms, Saturday is yours. Call or text (303) 555-0148.",
+ "brief": "A 9-second home-service ad, 60 fps, no narration, on a 120 bpm clock that never moves with the content: one house stands in the frame; promise 1 is on screen from the first frame to 1.8 s, promise 2 from 2.2 to 3.8, promise 3 from 4.2 to 5.6; one thing about the house is put right at 0.5, 1, 2.5, 3, 4.5 and 5 s; at 6 s the house comes close, its door opens out into the panel, and the name, the phone number and the action stand there to the end. It is ONE scene on purpose: never add scenes, pictures, photos, people, vans, captions or icons. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit: it writes score.json and sfx.json from the film and mixes them.\n\nThe frame is 9:16 unless asked for a feed (1:1). The one film.js lays both out.\n\nFields:\n- trade: what is put right, one of: 'clean' (windows wiped, then the wall, then the roof: cleaners, window and pressure washing, gutters), 'lights' (a dark house lit window by window: electricians, solar, security, locksmiths, heating and cooling), 'leak' (a drip stops and the water drains: plumbers, drains, water damage), 'boxes' (boxes hop indoors: movers, storage, delivery, assembly), 'garden' (grass mown, bushes rounded, flowers: lawn care, landscaping, trees, pest control outdoors), 'roof' (tiles laid course by course: roofers, builders, siding), 'paint' (the wall rolled in strips: painters, decorators, renovation, handyman). Pick the nearest; never invent another.\n- promises: exactly three, each 1-2 short lines of up to ~9 characters a line. What the customer gets, matching what the house does at that moment: with 'clean' 1 windows, 2 the whole house, 3 the good feeling; 'lights' 1 dark, 2 lights coming on, 3 all lit; 'leak' 1 a leak, 2 drying out, 3 a home again; 'boxes' 1 packed, 2 carried, 3 home; 'garden' 1 mown, 2 trimmed, 3 in bloom; 'roof' 1-3 row by row; 'paint' 1-3 strip by strip. The person's own services or words first. Never a claim, guarantee, speed, price, licence, insurance, years or award they did not state. If they name services, use those: 'Kitchens' / 'Bathrooms' / 'Windows'.\n- name; name_in_logo: true when the logo already spells the name (then the name is not set again).\n- logo: the key template_pictures(logo='upload1') answers with, or null. It stands flat and still at the top of the panel on logo_panel (a colour it reads on, default white); logo_panel false sets it straight on brand.door when it reads there.\n- contact: THE line, set biggest: a phone number as people write it ('(303) 555-0148'), else a short web address without https or www, else a handle. Only what was given or their page states; '' when there is none. Never a made-up number, never the sample's.\n- action: 2-4 words in the pill under it ('Call or text', 'Book online', 'Get a quote'), matching the contact; '' to leave it out. Never 'free quote', 'same day' or opening hours unless they said so.\n- area: the town or area they serve, up to ~14 characters, in the gable; '' when not given.\n- brand: {sky, house, roof, door, ink, glow}. sky is three clearly different grounds in order, the brand's own colours or tints of them (for 'lights' the first is a night colour, the last bright). house is light (near white, cream or a pale brand tint), roof a deep colour that stands out on sky 2 and 3, door the strongest brand colour: it becomes the final panel, so it must be vivid and clearly different from house and from sky 3; ink the darkest word colour; glow the lit windows (a warm yellow unless the brand has one). grass and water are optional colours for 'garden' and 'leak'. With one brand colour given, make it the door and build calm skies round it. Contrast of words is kept by the film.\n\nLook at stills at 0, 1.6, 3.4, 5.4, 6.3 and 8.5 s: words whole and above the roof, the house clear of its sky, the phone number the biggest thing at the end. In another language translate every word; the face carries Latin and Cyrillic."
+}

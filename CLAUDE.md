@@ -683,6 +683,9 @@ ducker, the tail-word cut and the bundler; no API, no browser, seconds.
 **The kit** (`sketch/kit.js`) is what films kept drawing by hand -- text, charts, screens, logos,
 end cards, page transitions, `SK.cues` -- in every look; its header is the API the studio's
 prompt carries. After touching it run `python scripts/check-kit.py` (headless Edge, ~15 s).
+**Line-drawn 3D** (`sketch/lines3.js`, on `space.js`'s camera) is the same for globes, buildings
+and products in the drawn and collage looks; after touching it, or `space.js`'s camera, run
+`python scripts/check-lines3.py` (~10 s).
 
 **A map that shows a pin or an address is the real map.** Any film that shows where a real place
 is gets the real streets round it, never a drawn stand-in: `scripts/place-map.py` (the studio's

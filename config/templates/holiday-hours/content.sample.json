@@ -1,0 +1,40 @@
+{
+ "title": [
+  "Holiday",
+  "hours"
+ ],
+ "dates": [
+  {
+   "day": "Dec 24",
+   "big": "9 am – 2 pm",
+   "note": "Bread orders till noon",
+   "state": "open"
+  },
+  {
+   "day": "Dec 25",
+   "big": "Closed",
+   "note": "",
+   "state": "closed"
+  },
+  {
+   "day": "Dec 26",
+   "big": "10 am – 6 pm",
+   "note": "",
+   "state": "open"
+  }
+ ],
+ "name": "Tilly & Rye Bakery",
+ "name_in_logo": false,
+ "logo": null,
+ "wish": [
+  "Merry and bright."
+ ],
+ "link": "tillyandrye.com",
+ "season": "christmas",
+ "brand": {
+  "open": "#ffb833",
+  "closed": "#7a1f3d",
+  "paper": "#fff4e2",
+  "ink": "#3d0f1f"
+ }
+}

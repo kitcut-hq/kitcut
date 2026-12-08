@@ -51,6 +51,9 @@
    a painted figure; not one larger than the frame) partly off it; the whole box, in thousandths,
    running past 0..1000 where it is cut. studio/motion.py turns those held for a while into "edge"
    findings: a word sliced, a sliver of a page, a girl cut off at the knees (2026-12-02).
+   l3: how flat the frame's line-drawn 3D is seen (sketch/lines3.js): the share, by size, of the
+   solids of its most face-on SK.lines3 call that the eye sees straight on -- a box's or an
+   extrusion's face dead on, a cylinder or a lathe exactly side-on; studio/motion.py's "flat3d".
    sh: when the camera's shot on screen began (SK.camera's start: its last cut), so a fast move is
    told from a cut; d: 1 inside a dissolve between two shots.
    tx: every piece of words on the frame, any size -- [x0, y0, x1, y1, text, key index | -1, order]:
@@ -583,6 +586,7 @@
     try {
       const one = (t) => {
         frame = []; cam = null; stack.length = 0; veiled = 0; figs.length = 0; split = []; texts = []; pics = []; edge = []; alltx = []; ims = []; people = []; pps = []; seq = 0; surfs = []; lines = []; ground = 0; open.length = 0; stroked = null;
+        SK.L3_SEEN = []; // what lines3.js's calls see flat in this frame
         states.delete(main); // a frame starts from a clean state (SK.render sets the transform itself)
         try { SK.render(t); } catch (e) { if (!out.error) out.error = t + ': ' + String(e && e.message || e); }
       };
@@ -634,6 +638,7 @@
             for (const [v, chain, name, o] of lines) if (ly.length < 160) ly.push([...th(v), 'l', o, chain, name]);
             row.ly = ly;
           }
+          if (SK.L3_SEEN && SK.L3_SEEN.length) row.l3 = Math.max(...SK.L3_SEEN.map((f) => f[0]));
           const fc = F.camera;
           if (fc && fc.start) row.sh = Math.round(fc.start(t) * 1000) / 1000;
           if (fc && fc.cut && fc.cut(t)) row.d = 1;
@@ -648,7 +653,7 @@
       out.frame_ms = done ? r3(spent / done) : 0;
       out.frames = [...got.keys()].sort((a, b) => a - b).map((i) => got.get(i));
     } finally {
-      on = false; SK.PROBING = false; remove(); F.draw = draw; if (overlay) F.overlay = overlay; frame = null; split = null; texts = null; pics = null; edge = null; imgName = null; alltx = null; ims = null; people = null; pps = null; surfs = null; lines = null; open.length = 0; figs.length = 0;
+      on = false; SK.PROBING = false; SK.L3_SEEN = null; remove(); F.draw = draw; if (overlay) F.overlay = overlay; frame = null; split = null; texts = null; pics = null; edge = null; imgName = null; alltx = null; ims = null; people = null; pps = null; surfs = null; lines = null; open.length = 0; figs.length = 0;
     }
     out.ms = Math.round(performance.now() - t0);
     return out;

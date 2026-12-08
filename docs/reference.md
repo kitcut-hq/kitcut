@@ -3948,6 +3948,7 @@ control, not a resample; it is in the take's fingerprint, so a new rate records 
 | `sketch/collage.js` | the collage pieces, a module a film opts into (`"modules": ["collage"]`, loaded after the props): cut-out pictures, torn sheets, tape labels, headlines, stamps, bursts, halftone dots, ransom letters, marker lines, masking tape, a newspaper backdrop, groups, and the in/out motion they share; `SK.setStyle('collage')` (see "Collage films") |
 | `sketch/captions.js` | the narration's words in the picture, a module a film opts into (`"modules": ["captions"]`): it wraps `SK.film`, cuts each line of the voice timeline into cards at its punctuation (4 words on a tall frame, 5 on a square, 8 on a wide one), and draws the card being said over everything -- white on a dark card, the word being spoken in yellow -- low in the frame but above what a phone's buttons cover on a 9:16 film. `SK.captionBox()` is the band it stays in, `SK.captionCards()` the cards and their times, `SK.CAPTIONS = {on: false}` turns it off. For a film that goes where a soft subtitle track is not shown (a YouTube Short) |
 | `sketch/space.js` | a little 3D, a module a film opts into (`"modules": ["space"]`): a perspective camera (`SK.view3`), faces drawn with the ordinary 2D engine and laid onto 3D quads (`SK.face3`), boxes (`SK.box3`), lit flat polygons (`SK.poly3`) and blurred or smeared layers (`SK.fx`) (see "Motion-design films") |
+| `sketch/lines3.js` | 3D drawn as line art with the hidden lines taken out, on `space.js`'s camera (`"modules": ["space", "lines3"]`): globes and routes (`L.sphere`, `L.arc`), boxes, cylinders, meshes and free 3D paths, laid down with the look's own stroke; every drawn and collage studio film has it (the `lines3` capability) (see "Line-drawn 3D") |
 | `sketch/props.js` | the cast: ticket character, seated person with poses, a standing/walking/sitting kid (`P.kid`, also the grown-up at s ~1.4), paper plane, laptop, table, lightbulb, rocket, padlock, coin, stamp, browser window, thought bubble, confetti, architectural houses, phone, window (cracks), street siren, delta-wing drone, missile, stopwatch, debris; scenery: tree (round, pine, bare), bush, cloud, sun, moon (full, crescent), mountain, building |
 | `config/sketch/grounds/` | every ground and three places built from the backdrops, one a second: render its stills after changing any of them |
 | `sketch/player.html` | the page: player UI, and the export modes the renderer drives |
@@ -5190,6 +5191,105 @@ and shows a top face as deep as the block.
   `SK.fx(fn, {blur, smear, angle, dx, dy, alpha})` draws `fn` on its own layer and lays it down
   blurred (canvas `filter`) or smeared along a direction (copies averaged): a whip pan between two
   scenes is two smeared layers sliding past each other.
+
+**`sketch/lines3.js`: line-drawn 3D.** After fogleman/ln (MIT, "the 3D line art engine"): a solid
+gives the lines that lie on its surface (a globe's parallels and meridians, a box's edges and the
+windows and floors on its sides, a cylinder's rims, a mesh's folds) and a ray test. Each line is
+cut into steps of `step` world units (6); a step is drawn when nothing lies between it and the
+eye (`SK.eye3()`, the camera `SK.view3` set), and where a line goes behind something the change is
+found by bisection to a 128th of a step. What comes out is 2D polylines laid down with `SK.ink`,
+so the look draws them: crayon boils, clean does not, collage nudges each item and moves it on
+twos (`SK.step`), a painted backdrop takes them as marks. The header (above `// studio: cut`) is
+the API the studio's prompt carries; `SK.L3` builds the items, `SK.lines3(items, o)` draws them.
+
+- **Two author tests (2026-12-02):** a fresh agent given only what the studio's prompt carries
+  wrote a 20 s film with it in each look -- a London-Tokyo flight on a globe (drawn), a city block
+  the camera swings round (collage). Both rendered with no page error; what they had to probe
+  for went into the code and the header:
+  - a line laid on a globe at its radius (`L.ll`, `L.arc`'s ends) was hidden by the globe: its
+    chords dip inside between its points. Every solid now lets a line within `4e-3` of its size
+    count as on it, as it always did for its own lines;
+  - `ry` turned a tilted globe about the frame's upright, so its pole swung round: `spin` turns
+    an item about its own upright axis first, then `rz`, `rx`, `ry`;
+  - a dot or a label on a 3D point had no way in: `L.at(item, p, solids)` gives where it lands
+    and whether it is seen;
+  - in the collage look the buildings read as printed on the sheet: every filled thing now casts
+    the paper shadow the look's other pieces cast (`o.shadow`, on in collage);
+  - the header now says what `sx`/`sy` are, that a pose goes in when the item is made, that one
+    call is one picture (what should hide what goes in one call), what `rows` counts, that `y`
+    is the middle of a solid, and what the return value holds.
+- **Turned and pushed shapes (round 2, after the owner asked for "other objects"):** `L.lathe`
+  spins a profile `[[r, y], ...]` about the upright axis (a bottle, a vase, a cup, a lamp, a
+  chess piece) and `L.extrude` pushes a flat outline `d` deep (a house front, a gear, a letter, a
+  sign); both build meshes, so the hidden lines, the folds (a bottle's shoulder, a gear's
+  corners) and the outline come from `mesh()`. A concave outline is cut by ear clipping. Every
+  triangle faces out: a lathe by its winding, flipped as a whole when its signed volume comes out
+  negative (a profile given bottom-up), an extrusion face by face. A shape's triangles are built
+  once and kept by its numbers (`cachedTris`), so a film rebuilding its items every frame does not
+  rebuild them. Mesh fills are flat colour shaded per face, each stroked in its own colour: a
+  wash's ragged edge showed every triangle's seam.
+- **The angle, and the motion check's `flat3d` (2026-12-03/04).** In the lines3-all bakeoff the
+  aqueduct film swung its bridge to a front elevation (`yaw 0, pitch 0`) so its 3D lines would land
+  on a sunset painting it had ordered painted from the front: the painting came first and dragged
+  the 3D flat, and every other view in that film sat at eye level. The owner: show it at an angle,
+  not almost 90 degrees. The header now says a 3D thing reads as 3D from three-quarters (yaw .4-.9,
+  pitch -.15 to -.4), straight on only for a moment that must line up with a flat picture. And it
+  is measured: while the probe plays a film (`SK.PROBING`), each `SK.lines3` call adds the share of
+  its solids, by size, the eye sees flat -- a box's or an extrusion's face within 12 degrees of dead
+  on (`flatBy: 'faces'`), a cylinder or a lathe within 8 degrees of side-on or straight from above
+  (`flatBy: 'axis'`); a globe never -- and probe.js keeps the frame's most face-on as `l3`.
+  `motion.py` makes a `flat3d` event of `FLAT3D_SHARE` .6 held `FLAT3D_S` 1 s; the author is told
+  it (`tools.EVENTS_TOLD`), and the review sends one (`MAX_FLAT3D`) to the fix turn as a `camera`
+  finding, like a too-fast move. End to end on a box held straight on for 3 s, then turned: one
+  event, 0:00.0-0:02.9.
+- **A curve is tested on the surface, not on its chord.** A parallel sampled as a polygon has
+  chord midpoints inside the globe, and a point inside a solid sees the solid between it and the
+  eye: the front of a globe came out dashed. Each curved line carries `snap` (back onto the
+  sphere, onto the cylinder's side), and a solid is only counted against its own lines past
+  `4e-3` of its size: a back face is a whole chord away, a point on the front is not.
+- **Outlines are worked out from the eye:** a globe's is the circle where it turns away, a
+  cylinder's the two lines down its side, a mesh's the edges between a face turned to the eye and
+  one turned away. They are `self` lines: their own solid never hides them.
+- **The wobble follows the line, not the piece.** The engine's jitter starts again at each
+  polyline, so the visible part of a turning globe's parallel crawled a little every frame. lines3
+  wobbles by each line's own length in 3D and calls `SK.ink` with `jit: .35`: three frames in a
+  row of a turning globe keep their lines.
+- **A mesh's edges are joined into strokes,** through every vertex and, where more edges meet (a
+  ring crossed by the outline), along the straightest edge left: a stroke per edge drew a torus
+  as a scratchy hatch of tapered dashes. A piece under 3 px on screen is dropped: it is the
+  sliver where a hidden edge meets a seen corner.
+- **Colour:** `C.ink` on a light or mid fill, `C.text` on a dark fill or none, so a wire-frame
+  reads on the night ground. An item's line width is `lw`: `w` is a box's width (the first test
+  drew a skyline's edges 150 px thick).
+- **The view in a studio film.** The film's camera rests on 0, 0 (the frame's middle), and
+  `SK.view3`'s defaults put the target at (`SK.W`/2, `SK.H`/2): a studio film passes `x, y, sx, sy`
+  every time (`SK.view3({ x: 0, y: 0, z: 0, sx: 0, sy: 0, d: 1500 })`). `yaw` > 0 puts the eye
+  on the piece's left; `pitch` < 0 looks down on it.
+- **Cost:** a globe, a route and a dozen towers with windows render at ~37 ms a frame, encode
+  included (12 s at 30 fps in 16 s on a laptop); a mesh is tested triangle by triangle (a 784-triangle
+  torus is fine; keep one to a couple of thousand).
+- **Looks.** The gallery (`config/sketch/lines3-example`) draws a globe with a route, a skyline,
+  a ring seen through (x-ray: `hidden: .3`) and a can with its box, each in crayon, clean, the
+  night ground, collage and over a painting. Over a real painting (a Muse dawn, 2026-12-02) a bare
+  wire-frame reads as a mark but a filled flat object looks pasted on, so the `lines3`
+  capability is in the drawn and collage recipes and not the painted one: a painted film paints
+  its 3D things. A template made before it has no `lines3.js` in its frozen engine, and its films
+  are made without the capability (`Film.create`, like the kit).
+- **`python scripts/check-lines3.py`** (~10 s, headless Edge or Chrome, node for the geometry):
+  every piece the header names is defined; under node with a stand-in canvas, a line behind a
+  globe is split where it goes behind it and one in front is whole, a box hides what is behind it
+  and shows 9 of its edges, the globe hides its own back and draws its outline, `p` draws a line
+  on by its length, a torus's rings come out one stroke each, the x-ray marks its hidden pieces,
+  a line laid on a globe at its radius is drawn on the near side, a concave star extruded is cut
+  into n - 2 triangles that cover it and faces out, a lathe faces out whichever way its profile
+  runs and is built once per shape, the probe sees a box or an extrusion straight on and a lathe
+  side-on as flat and three-quarters as not, a held `flat3d` becomes an event and a fix-turn
+  finding and a short one does not, `spin` keeps a tilted globe's
+  pole where it is, `L.at` sees the near side and not the far one,
+  and every call is a pure function of its arguments; the drawn and collage prompts carry the
+  header and not the code (and no `{LINEART...}` placeholder left: a placeholder is capitals and
+  underscores only, and `{LINES3_REFERENCE}` went out as written), painted carries neither; the
+  gallery renders all twenty pages with no page error. `--sheet` keeps its contact sheet.
 
 **People cut out of their photos: `scripts/portrait-cutout.py`.** A conference's headshots come
 in every crop and background. It mattes each person off with a local BiRefNet ONNX model (nothing

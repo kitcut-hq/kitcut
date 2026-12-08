@@ -223,9 +223,27 @@ down the right of the lower half). The system prompt is not touched, so every 16
 is byte for byte what it was. `"captions": true` adds the `captions` capability: the engine
 module `sketch/captions.js` draws the narration's words into the picture a card at a time, from
 the voice timeline, in a band that depends on the frame's shape (`film.caption_band`, which
-`studio/test_shorts.py` holds equal to the module's own `SK.captionBox`); the first message tells
-Claude to keep that band clear and to draw no captions of its own. Claude's stills, strips and
-motion sheets show the cards, and so does the review. A YouTube Short needs both: YouTube shows
+`studio/test_shorts.py` holds equal to the module's own `SK.captionBox`). The band is told with the
+narration's first recording (`film.caption_note`, in the `voice` tool's answer), never in the first
+message: a film with no narration has no captions, so its frame keeps no band clear (2026-12-04).
+Claude keeps its own words out of the band and draws no captions of its own; a Short's picture runs
+under the card, and a wide or square film keeps the band clear of what matters.
+
+A tall film uses its whole height by default (2026-12-04): from the top safe line (y -850) to the
+phone's title line (y 576) no scene leaves an empty band taller than `film.TALL_GAP` (300) -- above
+it, below it or between its parts -- its parts laid along the height (one above another, a picture
+as wide as the frame allows), its own parts reaching the title line (never a thin strip put there),
+the picture or ground running on under the buttons; pictures may grow, the type never does
+(no bigger than the words need), unless the person's idea asks for another layout. A narrated
+Short's words stop at the caption band's top instead. Its `stills` measure the tallest empty band
+in that height (`motion.ink_gap`: a row is drawn when it holds edges or colour away from the
+ground's commonest one, a faint texture not) and name the frames over `TALL_GAP`
+(`Tools.unspread`); a template keeps its own layout and a round its film's, so neither is told.
+How it got here (bakeoff shorts-spread): the first full-frame line (2026-12-03) still had a
+music-only ad end every beat at 54-74 % of the height, held above a caption band it never had;
+"fill the frame" then scaled it 1.5x (studio-20261204-131116-cy7lpg); "spread or centre" centred
+it; "a justified column" put the words high over a thin bar at the title line. Claude's
+stills, strips and motion sheets show the cards, and so does the review. A YouTube Short needs both: YouTube shows
 no soft subtitle track. From this machine: `python studio/agent.py "..." --frame 9:16 --captions`;
 from the site: `npm run film -- make ... --short`. Not yet on the site's idea box.
 
@@ -440,7 +458,9 @@ docs/studio-scenes-plan.md.
    Drawn is `grounds`; painted is `paintings` (Muse scenes, `limits()["images"]`); collage is
    `cutouts` (`"cutout": true` images, painted on a transparent background by the pinned
    `cutouts` model, `limits()["cutouts"]` of them) plus `collage` (`sketch/collage.js` and the
-   print faces, `film.COLLAGE_FONTS`). A film's capabilities are fixed in its record when it is
+   print faces, `film.COLLAGE_FONTS`). Drawn and collage also have `lines3` (`sketch/space.js` and
+   `sketch/lines3.js`: line-drawn 3D, its header in the prompt; not painted, where a filled flat
+   object over a painting looks pasted on). A film's capabilities are fixed in its record when it is
    made (`Film.caps`); granting one to another look is a brief change, proven with
    `bakeoff.py` first. The film's length, the prompt and what recent films chose come in the first
    message.
@@ -744,7 +764,7 @@ film, and nothing reframes a shot by itself (it would fight the author's camera 
   (`im`; not a page from `pics`). For the new checks a cast call is measured round its opaque marks
   only (`solid`): a call's box bounds its glow, its ground shadow and its curves' handles, and a
   sitting cat's ran four times her width. A person a film draws with its own local functions has no
-  name and no box (star's brothers, the explainers): docs/known-issues.md KI-070.
+  name and no box (star's brothers, the explainers): docs/known-issues.md KI-071.
 
 Calibration (2026-12-02, `review.py --folder --machine`, no Claude call): the four films of
 `studio/bakeoff/directing.json`, The Last Star, and 26 films of November with cast members, heads
@@ -1377,7 +1397,8 @@ kitcut.ai's `film_to_short` (sketch-studio `lib/filmshort.js`). `POST /api/films
 "version", "segments"?, "headline"?, "key"}, "listed"?}` makes a new film from the original's
 finished master, with no Claude, voice or picture model: 1080x1920, the whole 16:9 frame over a
 blurred, darkened copy of itself, the headline above it, the film's own `film.vtt` large below it,
-the film's own sound. `segments` keep those seconds, in order; a result over 180 s is refused with
+the film's own sound, at the film's own frame rate (`shortcut.fps_of`: 60, or 30 for a Free film
+or when the site's X-Fps says 30). `segments` keep those seconds, in order; a result over 180 s is refused with
 `long`, before a film is made. A Short is cut in the `cpu` pool and is not an episode of a project,
 so a series' next episode never starts from it.
 

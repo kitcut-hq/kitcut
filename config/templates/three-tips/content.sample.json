@@ -1,0 +1,14 @@
+{
+ "hook": "things to check before you sign a lease",
+ "tips": [
+  {"text": "Photograph every room on day one", "icon": "image"},
+  {"text": "Ask which repairs are the landlord’s job", "icon": "home"},
+  {"text": "Read how much notice you must give", "icon": "doc"}
+ ],
+ "name": "Maya Ortega",
+ "role": "Renters’ advisor, Los Angeles",
+ "follow": "Follow for more",
+ "photo": null, "photo_focus": [0.5, 0.35],
+ "logo": null, "name_in_logo": false, "logo_ground": "#ffffff",
+ "brand": {"a": "#ffc83d", "b": "#2a3fe0", "c": "#ff6a4d", "ink": "#17142e", "paper": "#fff8ea"}
+}

@@ -90,7 +90,7 @@ SHEET_W = 1568  # what a sheet is sent at: the model sees no more of a wider one
 # a pop is usually a thing meant: a character coming out from behind something)
 STRIP_KINDS = (
     "double", "cut", "apart", "into", "sliver", "jump", "squash", "reframe", "overtext", "covered", "edge", "straddle", "crowded",
-    "fast"
+    "fast", "flat3d"
 )
 # the machine's notes the reader is not given: how a shot is composed round its subject (headroom,
 # walking room, the shot list's sizes), words over a body that may be its label, and what a [meant]
@@ -595,6 +595,7 @@ COVERED_TO_FIX, MAX_COVERED = True, 3
 # number of objects is ok - the problem is the distance between all of them" (2026-12-07). A must,
 # up to MAX_CROWDED, the longest first; the reader is not asked about it, only shown the close-up.
 CROWDED_TO_FIX, MAX_CROWDED = True, 3
+MAX_FLAT3D = 1  # line-drawn 3D held straight on (motion.py `flat3d`), told as `camera` too
 
 
 def measured(findings, events):
@@ -636,7 +637,9 @@ def measured(findings, events):
             edges.append(e)
     # a camera move faster than the film (motion.py `fast`), unless the reader already called that
     # moment a camera finding: a `camera` could-be-better, which the fix turn takes as an EASY kind
-    for e in [e for e in events or () if e.get("kind") == "fast"][:MAX_FAST]:
+    # line-drawn 3D held straight on (motion.py `flat3d`), told the same way: a camera finding
+    flat3d = [e for e in events or () if e.get("kind") == "flat3d"][:MAX_FLAT3D]
+    for e in [e for e in events or () if e.get("kind") == "fast"][:MAX_FAST] + flat3d:
         if any(f["kind"] == "camera" and f["t0"] <= e["t1"] + 0.5 and f["t1"] >= e["t0"] - 0.5 for f in findings):
             continue
         what, _, fix_ = e["text"].partition(" -- ")

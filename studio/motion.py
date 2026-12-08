@@ -34,6 +34,39 @@ FONT = os.path.join(
 )
 
 
+# what of a frame is drawn (ink_gap): a frame measured at INK_W px wide; a pixel is drawn when its
+# edge is stronger than INK_EDGE (a line, the outline of a word) or its colour is further than
+# INK_FILL (summed over R, G, B) from the ground's, the frame's commonest colour (the inside of a
+# tile or a picture); a faint ground texture, a grid or grain, stays under both. A row with more
+# than INK_ROW of its pixels drawn holds something.
+INK_W, INK_EDGE, INK_FILL, INK_ROW = 270, 48, 60, 0.01
+
+
+def ink_gap(path, lo, hi):
+    """The tallest band of a frame between lo and hi (0-1 of its height, top down) that holds
+    nothing more than its ground, as (start, end) in the same units; (lo, lo) when there is none.
+    A thin strip in a band splits it: it is measured, as anything drawn is."""
+    im = Image.open(path).convert("RGB")
+    im = im.resize((INK_W, max(2, round(im.height * INK_W / im.width))))
+    e = np.array(im.convert("L").filter(ImageFilter.FIND_EDGES))
+    e[:2] = e[-2:] = 0  # FIND_EDGES marks the border
+    rgb = np.asarray(im).astype(int)
+    bins = (rgb // 16).reshape(-1, 3) @ (256, 16, 1)
+    common = np.bincount(bins).argmax()
+    ground = rgb.reshape(-1, 3)[bins == common].mean(axis=0)
+    filled = np.abs(rgb - ground).sum(axis=2) > INK_FILL
+    drawn = ((e > INK_EDGE) | filled)[:, 2:-2].mean(axis=1) > INK_ROW
+    a, b = round(lo * im.height), round(hi * im.height)
+    best, start = (a, a), None
+    for y in range(a, b + 1):
+        if y < b and not drawn[y]:
+            start = y if start is None else start
+        elif start is not None:
+            best = max(best, (start, y), key=lambda r: r[1] - r[0])
+            start = None
+    return best[0] / im.height, best[1] / im.height
+
+
 def rate(length):
     """Frames a second to look at: every 0.25 s for a short film, fewer for a long one."""
     return 4 if length <= 45 else 3 if length <= 80 else 2
@@ -328,6 +361,7 @@ KINDS = (
     "squash",
     "reframe",
     "fast",
+    "flat3d",
     "choppy",
     "overtext",
     "covered",
@@ -1835,6 +1869,38 @@ def _meant(evs, shots):
     return kept, aside
 
 
+# Line-drawn 3D seen straight on (sketch/lines3.js, the probe's l3): most of a 3D picture's solids,
+# by size, seen with a face dead on or a turned thing exactly side-on, for this long. The lines3-all
+# bakeoff's aqueduct (2026-12-03) swung its bridge to a front elevation to land on a painting
+# painted from the front, and read as a flat drawing that did not need 3D
+FLAT3D_S, FLAT3D_SHARE = 1.0, 0.6
+
+
+def _flat3d(report, t_of, step):
+    """Events for line-drawn 3D held straight on, where it reads as a flat drawing."""
+    fs = report["frames"]
+    hot = {i: f["l3"] for i, f in enumerate(fs) if (f.get("l3") or 0) >= FLAT3D_SHARE}
+    out = []
+    for i0, i1 in _index_runs(hot):
+        if t_of[i1] - t_of[i0] + step < FLAT3D_S:
+            continue
+        out.append(
+            {
+                "t0": round(t_of[i0], 2),
+                "t1": round(t_of[i1], 2),
+                "kind": "flat3d",
+                "who": "the 3D drawing",
+                "text": "the line-drawn 3D is seen straight on from %s to %s (%.1f s): a face dead "
+                "on, or a turned thing exactly from the side, it reads as a flat drawing and its "
+                "depth is lost -- turn the view to three-quarters (SK.view3 yaw .4 to .9, or turn "
+                "the thing) and look a little down on it (pitch -.15 to -.4); keep it straight on "
+                "only for a moment that must line up with a flat picture, then turn away"
+                % (_clock2(t_of[i0]), _clock2(t_of[i1]), t_of[i1] - t_of[i0] + step),
+            }
+        )
+    return out
+
+
 def events(report, step=None, shots=None):
     """probe.js's report -> [{t0, t1, kind, who, text}], most telling first. kind: double (the same
     character twice for a moment), cut (it is cut by the edge of the thing it is in), into (it goes
@@ -2086,6 +2152,7 @@ def events(report, step=None, shots=None):
     out += _headroom(report, frames, framed, t_of, step)
     out += _room(report, frames, framed, t_of, step)
     out += _shot_sizes(report, frames, framed, t_of, step, shots)
+    out += _flat3d(report, t_of, step)
     # one event for one thing: a spin that passes through flat five times is one spin
     out.sort(key=lambda e: (e["kind"], e["who"], e["t0"]))
     merged = []

@@ -1,0 +1,62 @@
+{
+ "question": [
+  "Need a haircut",
+  "this week?"
+ ],
+ "days": [
+  {
+   "label": "Mon",
+   "state": "busy"
+  },
+  {
+   "label": "Tue",
+   "state": "busy"
+  },
+  {
+   "label": "Wed",
+   "state": "busy"
+  },
+  {
+   "label": "Thu",
+   "state": "open"
+  },
+  {
+   "label": "Fri",
+   "state": "busy"
+  },
+  {
+   "label": "Sat",
+   "state": "busy"
+  },
+  {
+   "label": "Sun",
+   "state": "closed"
+  }
+ ],
+ "busy_word": "Full",
+ "closed_word": "Closed",
+ "open": {
+  "label": "Still open",
+  "big": "Thursday",
+  "slots": [
+   "11:30 am",
+   "2:15 pm",
+   "4:45 pm"
+  ]
+ },
+ "name": "Marrow Lane Barbers",
+ "name_in_logo": false,
+ "logo": null,
+ "logo_panel": "#ffffff",
+ "promise": [
+  "Walk out sharper."
+ ],
+ "button": "Book now",
+ "link": "marrowlanebarbers.com",
+ "brand": {
+  "main": "#2340e0",
+  "paper": "#fff3e0",
+  "ink": "#12163a",
+  "accent": "#ff6a3d"
+ }
+}

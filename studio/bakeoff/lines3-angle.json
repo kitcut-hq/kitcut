@@ -1,0 +1,12 @@
+{
+ "about": "The angle of line-drawn 3D over paintings (owner's note on the lines3-all aqueduct: its bridge swung almost face-on to land on a painting made from the front). Changes: the lines3 header asks for three-quarters and a little above (yaw .4-.9, pitch -.15 to -.4) and, in the painted look, for the painting to be made from the 3D view's angle; the motion check's flat3d tells the author when 3D is held straight on and sends it to the fix turn. Arms: before = branch line-3d-painted 6555355 (lines3 in painted, no angle rules; the lines3-all arm), angle = branch line-3d-angle (the same, rebased on line-3d with them). Compare by eye: is each 3D thing seen at an angle that shows its depth -- the aqueduct's tiers, the bridge's towers and cables, the cathedral's buttresses -- and do the lines still land on their painting.",
+ "seconds": 30,
+ "prompts": [
+  {"id": "aqueduct", "look": "painted", "audience": "teenagers and adults",
+   "prompt": "How a Roman aqueduct carried water 50 kilometres downhill, in 30 seconds: its arches shown in 3D as the camera flies along them."},
+  {"id": "suspension", "look": "painted", "audience": "teenagers and adults",
+   "prompt": "How a suspension bridge holds up its road, in 30 seconds: its towers and cables shown in 3D over the painting."},
+  {"id": "buttress", "look": "painted", "audience": "grown-ups",
+   "prompt": "How a Gothic cathedral's flying buttresses keep its tall walls standing, in 30 seconds: the stone frame shown in 3D over the painting."}
+ ]
+}

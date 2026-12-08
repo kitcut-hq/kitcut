@@ -1,0 +1,57 @@
+{
+ "_about": "The spec of kitcut.ai's 'Mobile game ad' template. Its film is projects/game-ad (made-up sample). No narration: sound is film.js's own. Search phrase: mobile game ad. One idea on purpose: one near miss, one move, and the board becomes the name.",
+ "title": "Mobile game ad",
+ "description": "A 9-second looping mobile game ad built on one move. Your own kind of board fills the frame: a colour grid, match tiles, letter tiles, a runner or your own screenshot. A finger makes the move that just misses and the board shudders; then it makes the right one, and everything goes off in a chain. The pieces break, fly and lock letter by letter into your game's name, with a dare and a Play button under it. Press it and the board deals itself back in. Your colours, music only. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/game-ad",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 4
+ },
+ "moments": [
+  0.5,
+  1.2,
+  1.6,
+  3.2,
+  3.9,
+  4.3,
+  5,
+  7
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "One move",
+  "left.",
+  "One move left.",
+  "So close.",
+  "Moves",
+  "Can you do better?",
+  "Play",
+  "Level",
+  "Best",
+  "Score",
+  "tile",
+  "square",
+  "circle",
+  "flood",
+  "swap",
+  "word",
+  "runner",
+  "shot"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "An ad for our puzzle game Puddli: tap a cell and its colour spreads over the grid; you win when the whole board is filled before your moves run out. Coral, yellow, teal and purple tiles.",
+ "brief": "A 9-second mobile game ad, 60 fps, no narration, on a 120 bpm clock that never moves with the content: one board fills the frame under a short hook (0); a finger makes a move that just misses (1 s) and the board shudders (1.5); the right move (3 s) sets the whole board off in a chain, and its pieces fly and lock letter by letter into the game's name (4.5-5.5); the dare, the Play button (6) and where to get it hold until the button is pressed (8.2) and the board deals itself back into the first frame. It is ONE scene on purpose: never add scenes, characters, captions or other pictures. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit: it writes score.json and sfx.json from the film and mixes them.\n\nThe frame is 9:16 unless asked for a feed (1:1). The one film.js lays both out.\n\nHONEST GAMEPLAY is the rule of this ad: the board only imitates what the person described, or what their store page or site plainly shows. Never show a kind of play the game does not have, and never a rating, a star, a download count, a player count, a rank, an award, a prize or a price they did not state. If no kind below is close to their game and they attached a screenshot, use 'shot'; with no screenshot, choose the closest kind and its plainest form, and say so in your answer.\n\nFields:\n- kind: 'flood' (a grid of colour cells where a tap spreads: colour-fill, merge, paint, block and tile puzzles), 'swap' (match tiles: two neighbours trade places and five in a row go off), 'word' (letter tiles joined by dragging), 'runner' (one tap makes a piece jump a block: runners, jumpers, platformers), 'shot' (the person's own game screenshot fills the board and is cut into the pieces; prefer it whenever a real screenshot of the game is attached and reads).\n- board: {cell, marks, words, fill, image, miss, tap, focus}. cell 'tile' (rounded), 'square' or 'circle', as their pieces are. marks true puts a plain sign on each colour (good for 'swap'). words, only for 'word': [the near miss, the right word], each 3-8 letters in the game's language, starting with the same letters ('PLANT' / 'PLANET'), the second longer or better; both real words; the first falls short of what the hook asks for (hook 'Find seven.': a six-letter word, then the seven), never a right answer called wrong; and fill is 8-14 letters of that alphabet for the rest of the board (nothing rude can appear). image, only for 'shot': the attached screenshot's key; miss and tap: [x, y] (0-1) on two different things a player would really tap in it; focus [x, y] the part to keep when it is cropped to the board (about 2:3 in the tall frame, 4:3 in the square).\n- hook: 1-2 short lines of up to ~10 characters each, the tension of the moment, in the player's words ('One move' / 'left.', 'Find six.', 'Tap to' / 'jump.'). True of the game.\n- miss: 1 line of up to ~12 characters, said when the first move fails ('So close.', 'Almost.', 'Ouch.').\n- hud: {label, start, miss, win} or null. The game's own counter, in short: label up to ~8 characters ('Moves', 'Level', 'Best'), and what it reads at the start, after the near miss and after the right move, each up to 3 characters. It is an example of a player's own count, so keep it small and believable: never a world record, a player count or money. null when the game has no counter.\n- timer: true only when the game has a clock (a bar runs out over the board); else false.\n- name: the game's name as they write it. name_in_logo: true when the logo already spells the name: then the pieces build a frame round the logo instead of the letters.\n- logo: the key template_pictures(logo='uploadN') answers with, or null. The app icon or logo stands flat and still above the name (or inside the frame); logo_panel: a plain colour it reads on, or '' when it reads on brand.end. The sample's has none, and a name alone is a fine ad.\n- dare: 1-2 short lines, up to ~20 characters each ('Can you do better?', 'How far can you get?').\n- play: the button, up to ~12 characters ('Play', 'Play free' only if it is free).\n- where: ONE line up to ~30 characters: the stores or the address exactly as given or as their page shows ('App Store and Google Play'); '' when nothing was said.\n- brand: {ground, end, ink, button, colors}. colors: 3 to 5 of the game's own piece colours, clearly different from each other, vivid (plain grey or white tiles: keep one of those and add the accents of its logo or of its states, so the chain and the name are not grey); they also colour the letters of the name. ground: behind the board; end: the colour that opens out and stands behind the name, clearly different from ground and from every piece colour (a deep colour is best); ink: the dark word colour; button: a bright one that stands out on end. Take them from the screenshot, icon or site. Contrast is kept by the film.\n\nLook at stills at 0.5, 1.6, 3.4, 5 and 7 s: words whole, the finger on the right thing, every letter of the name readable on end. In another language translate every word; the face carries Latin, Cyrillic and Hebrew."
+}

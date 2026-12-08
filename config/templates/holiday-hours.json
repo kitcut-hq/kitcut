@@ -1,0 +1,59 @@
+{
+ "_about": "The spec of kitcut.ai's 'Holiday hours' template. Its film is projects/holiday-hours (made-up sample). No narration: sound is film.js's own. Search (US, monthly, Google Keyword Planner 2026-12-02): holiday hours 4400, holiday closing sign 880, closed for christmas sign 880, holiday hours sign 720, holiday hours template 320.",
+ "title": "Holiday hours video",
+ "description": "A 10-second looping holiday hours video for a shop, restaurant, gym, salon or clinic, told by the sign on the door. It hangs in the frame with your title, then flips like a real one on the beat, one date to a face: an open day with its hours in one of your colours, a closed day with the two colours swapped, the new ground opening out of the sign's edge as it turns. Then it stops on your name or logo and a short wish, with every date listed under it to screenshot, and flips back to the start. Two to five dates, a little snow, confetti, stars, leaves or eggs for the season, or none. Big type, no photo needed, music only. Vertical for stories and reels, square for a feed.",
+ "author": "KitCut",
+ "source_film": "projects/holiday-hours",
+ "look": "drawn",
+ "frames": [
+  "9:16",
+  "1:1"
+ ],
+ "caps": [],
+ "limits": {
+  "images": 2
+ },
+ "moments": [
+  0,
+  1.4,
+  1.55,
+  2.4,
+  4.2,
+  5.8,
+  6.6,
+  8.4
+ ],
+ "narration": false,
+ "sound": "code",
+ "keep": [
+  "_about"
+ ],
+ "generic": [
+  "Holiday",
+  "hours",
+  "Holiday hours",
+  "Holiday opening hours",
+  "Christmas hours",
+  "Closed",
+  "Open",
+  "Noon",
+  "Dec 24",
+  "Dec 25",
+  "Dec 26",
+  "Dec 31",
+  "Jan 1",
+  "am",
+  "pm",
+  "9 am – 2 pm",
+  "10 am – 6 pm",
+  "open",
+  "closed",
+  "christmas"
+ ],
+ "watch": [],
+ "identity": [
+  "name"
+ ],
+ "example": "Holiday hours for our bookshop, Larkspur Books: Dec 24 open 10 to 4, Dec 25 and 26 closed, Dec 31 open 10 to 5, Jan 1 closed. Dark green and cream.",
+ "brief": "A 10-second looping holiday-hours notice, 60 fps, no narration, on a 120 bpm clock that never moves with the content: a shop sign hangs in the frame with the title on it (0-1.5 s), flips like a real one to each date (the dates share 1.5-6.5 s evenly), flips at 6.5 to the name and the wish while the whole list of dates rises under it (readable 7.3-8.9), and flips back to the title at 9.4. An open day is the brand's open colour on the closed colour's ground; a closed day is the other way round; the new ground opens out of the sign's edge. It is ONE scene on purpose: never add scenes, pictures, photos, icons, captions or people. content.json is the whole job; film.js should almost never change. The film is not finished until you have called the sound tool once at the end, after your last edit: it writes score.json and sfx.json from the film and mixes them.\n\nThe frame is 9:16 unless asked for a feed (1:1). The one film.js lays both out.\n\nNEVER INVENT HOURS. Every date, hour and closing is what the person said, or is stated on their own page FOR THESE HOLIDAYS. Regular weekly hours are not holiday hours: never put them on a holiday's date. A day they did not mention is not listed. If they gave no date at all and their page states none, make 2 dates out of what they did say (for example day 'This holiday' and big 'See our hours at the door' only if they said so); if there is nothing, say in your last message that the hours are missing, and set one face: day 'Holiday hours', big 'Ask us'.\n\nTHE PERSON'S WORDS ARE ENOUGH. No link and no picture from them: do NOT search the web for the business. A shop of the same name elsewhere is somebody else's: its logo, address, site or hours must never enter this film. Then logo is null, link is '' and the colours are the ones they named (or calm ones that fit the trade). Only a link they gave is read, and only an attached logo, or the logo on that very link, is used.\n\nFields:\n- title: 1-3 short lines as a list, or one string the film breaks itself (up to ~22 characters): 'Holiday hours', 'Thanksgiving hours', 'Open on New Year', in their language.\n- dates: 2-5 (6 at most; more than that, group them: 'Dec 24 – 26') in date order: {day, big, note, state}. day up to ~14 characters ('Dec 24', 'Christmas Eve', 'Mon, Dec 24': keep all in one style). big up to ~20 characters: the hours ('9 am – 2 pm', 'Noon – 8 pm', 'Open 24 hours', 'Until 3 pm') or 'Closed'; write hours with ' – ' (space, en dash, space) in the 12- or 24-hour style the country uses. note up to ~24 characters, only if they said it ('Kitchen closes at 1', 'Classes at 9 only'), else ''. state: 'open' or 'closed' (a short day is open). It decides the colours.\n- name; name_in_logo: true when the logo already spells the name (then the name is not set again on the last face).\n- logo: the key template_pictures(logo='upload1') answers with, or null: then the name is set large. It is laid flat and still on the last face, which is brand.paper: choose a paper it reads on (white for a dark or coloured logo, the brand's dark colour for a white one).\n- wish: 0-2 lines of up to ~22 characters: theirs, or a short plain one that fits the holiday they named ('Merry Christmas.', 'Happy New Year!', 'See you soon.'). Never a promise, a claim or an offer they did not make.\n- link: ONE line under the list: a web address without https, a phone number or a street address they gave or their page states; '' when none. Never made up, never the sample's.\n- season: 'christmas' (snow), 'newyear' (confetti), 'hanukkah' (stars), 'thanksgiving' (leaves), 'easter' (eggs) or 'none', as they asked or as the dates say; several holidays together or unclear: 'none', or 'christmas' when Dec 25 is in the list and they speak of Christmas.\n- brand: {open, closed, paper, ink}. open and closed are two brand colours clearly different in lightness (one bright or light, one deep): open the warmer, brighter one. paper is the light colour of the first and last faces (near white, or the brand's light), clearly different from the first date's ground. ink the dark word colour on paper. With one brand colour, make it one of the two and a very deep or very pale relative of it the other. Contrast is guarded by the film.\n\nLook at stills at 0, 2.2, each date, 8.2 and 9.7 s: every date and hour as given, words inside the sign, last face and list readable. In another language translate every word; the faces carry Latin and Cyrillic."
+}
