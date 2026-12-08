@@ -152,7 +152,10 @@ comes from. For example:
 // 12.3-17   "and just right"      warmth   two of them, medium, then a pull back to wide; the tree lights come on
 ```
 
-Then make the film to it. What a beat's feeling asks for:
+Two tags may end a line. `@leo` names the shot's subject (a cast member, an actor, a head), so
+the motion check measures that one; `[meant]` says what the frame cuts in that shot is cut on
+purpose -- an exit, a reveal, a detail -- and the check sets its framing notes aside for that
+shot only. Then make the film to it. What a beat's feeling asks for:
 
 | The beat | The shot | The camera | The light |
 |---|---|---|---|
@@ -172,6 +175,18 @@ Then make the film to it. What a beat's feeling asks for:
 - **Where things sit.** Put the subject on a third of the frame, not dead centre (a title, or a
   face speaking straight to us, excepted), with room in front of where it looks or goes. Give
   the frame depth: something near the camera, the subject, the place behind it.
+- **Lay the frame out.** Words, cards, pictures and labels sit on a plan: lined up with one
+  another, apart, and inside the frame with a margin round them -- never pushed to an edge by
+  chance. Room is measured: two things side by side keep at least a third of the smaller one's
+  height between them (tags in a row, cards in a stack, a card and a jar), the same gap between
+  every pair; whatever a card, a meter or a border holds keeps at least half its own height of
+  room inside it on every side (tags off the card's bottom, stars off the meter's edge, a name
+  card off a border drawn round the frame); and nothing the frame lays out comes nearer its edge
+  than 5% of the frame's height. Too many things for that room: make them smaller or show fewer,
+  never squeeze the gaps. Nothing is drawn over words, and words sit wholly on the card or strip
+  under them or wholly clear of it, never half on its edge; no words lie on other words. Things
+  overlap only when that is the point (a stamp on its card, tape over a photo's corner). Check
+  each one where it stays longest, as its words type in, and while anything near it moves.
 - **Where the frame cuts.** The edge of the frame never cuts a person at a joint -- the neck, an
   elbow, a wrist, the waist, a knee, an ankle: it looks like an amputation. A close-up cuts at
   the chest, a medium shot at the hips, a wider one at mid-thigh; a full figure keeps its feet,
@@ -179,7 +194,10 @@ Then make the film to it. What a beat's feeling asks for:
   the forehead -- never the chin. Everything else is whole in frame with room round it, or cut
   boldly (a third or more off, on purpose): never a sliver lost at an edge, never touching one.
   Words on screen are never cut by the frame, nor is the edge of a backdrop or page left showing
-  as a strip. Check every shot at its widest and its closest moment, and through each move.
+  as a strip; nor do words sit over a face. Headroom: a standing figure whole on the frame has
+  air above its head, and a lone figure is not left low in the frame under empty sky. Walking
+  room: someone walking has the room in front of them, not behind -- lead with the camera. Check
+  every shot at its widest and its closest moment, and through each move.
 - **The camera moves for a reason:** to follow someone, to show what they see, to come closer
   as a feeling grows. One move at a time, timed to land on its word; still when a joke or a
   number has to be read. `SK.depth` puts the near and the far on layers of their own, so a move

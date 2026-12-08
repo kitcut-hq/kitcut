@@ -1342,3 +1342,24 @@ Edge's software H.264 writes full-range luma and says so; `sketch-render.py` wro
 `VIDEDIT_WEBCODECS=software` before the fix carries it (films seen back to October). Now the stream's own
 range is kept on the master and the web copy is converted to limited. A film made before can be put
 right only by rendering it again.
+
+### KI-071 · limitation · studio · A figure cut inside a painting, a person a film draws in its own code, and an animal's face are not measured
+
+**Symptom.** 2026-12-02: the motion check's framing measurements (`edge`, `overtext`, `headroom`,
+`room`, `shot`: studio/README.md, "What the frame cuts and what it covers") say nothing about the
+directing bakeoff's star and vaccine, and nothing about a painted film's people, though a reader
+can see a figure there cut at the knee or a title across a face.
+**Cause.** They measure boxes, and a box is only known for what the drawing names: a cast
+member's calls, a person the engine draws (`SK.actor`, `SK.head`: probe.js `fg`), one of the
+film's own pictures (`im`, `e`) and words (`tx`). A figure a painting holds is pixels inside one
+picture: the painter framed it, and the probe sees the painting's edge, not the knee. A person a
+drawn film draws with its own local functions has no name; star drew both brothers that way.
+2026-12-03: faces are found now in the film's own pictures (`scripts/_faces.py`, YuNet), so a
+title over a painted or cut-out person's face is measured; YuNet is a detector of human faces, and
+it found a cartoon bunny's and a monkey god's but missed a tiger's ("BOARDS." over it, a reader's
+finding of 2026-10) and one of two round-headed figures (omq5q7). A face a drawn film draws in its
+own code is still unseen.
+**Workaround.** The reader still sees the frames (its `cutoff` and `text` kinds), and the author
+is taught the framing rules (`prompt.md` "Where the frame cuts"). A vision check of each painting
+for figures (their knees, not only their faces), and a way for a film's own figures to be named to
+the probe (an `SK.at` group the film names), are follow-ups of their own.
