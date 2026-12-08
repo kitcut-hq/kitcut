@@ -1121,6 +1121,31 @@ def main():
         os.path.isfile(os.path.join(d, "probe", "000.00.png"))
         and _darkest(os.path.join(d, "probe", "000.00.png")) < 200,
     )
+    # ... and a card painted over the whole frame: what lies under it is not on screen (the heist film's
+    # name cards, each wiping in over the last, 2026-12-07)
+    d = os.path.join(HOME, "grounded")
+    os.makedirs(d)
+    with open(os.path.join(d, "sketch.json"), "w", encoding="utf-8") as f:
+        json.dump({"title": "grounded", "duration": 4, "fps": 30, "film": "film.js"}, f)
+    with open(os.path.join(d, "film.js"), "w", encoding="utf-8") as f:
+        f.write(GROUND_FILM)
+    r = subprocess.run(
+        [sys.executable, "-X", "utf8", os.path.join(KIT, "scripts", "sketch-render.py"), "--manifest",
+         os.path.join(d, "sketch.json"), "--stills", "0", "--into", "probe", "--probe", "0.1"],
+        cwd=d, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    try:
+        with open(os.path.join(d, "probe", "report.json"), encoding="utf-8") as f:
+            rep = json.load(f)["probe"]
+    except (OSError, ValueError, KeyError):
+        rep = {}
+    said = lambda lo, hi: {w[4] for f in rep.get("frames") or () if lo <= f["t"] < hi for w in f.get("tx") or ()}  # noqa: E731
+    expect(
+        "probe: words a card paints the whole frame over are gone from tx; a see-through veil hides nothing",
+        said(0, 1) == {"THE WRITER"} and said(1.2, 2) == {"THE ANIMATOR"} and said(2.2, 4) == {"THE ANIMATOR", "UNDER THE VEIL"}
+        and not [e for e in motion.events(rep) if e["kind"] in ("covered", "straddle")],
+        ((r.stdout + r.stderr)[-400:], said(0, 1), said(1.2, 2), said(2.2, 4)),
+    )
     # ... and a photo with a title across the face (the faces found in the film's own pictures)
     d = os.path.join(HOME, "faced")
     os.makedirs(d)
@@ -1462,6 +1487,23 @@ FILM = """
       if (t < 4) SK.at(x, 200, 0, [Math.max(.02, flat), 1], () => B.body());
       SK.txt('MARKET DAY', -960, -380, { size: 70 });                          // the frame's left edge through it
       if (t > 2) { const c = SK.ctx(), v = SK.view; c.save(); c.globalCompositeOperation = 'multiply'; c.globalAlpha = .4 * clamp((t - 2) / 1.5); c.fillStyle = '#f2a66e'; c.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); c.restore(); }
+    },
+  });
+})();
+"""
+
+GROUND_FILM = """
+(function () {
+  SK.setStyle('clean');
+  SK.film({
+    duration: 4,
+    camera: SK.camera([[0, [0, 0, 1]], [4, [0, 0, 1]]]),
+    draw(t) {
+      const c = SK.ctx(), card = (col, a) => { c.save(); c.globalAlpha = a; c.fillStyle = col; c.fillRect(-960, -540, 1920, 1080); c.restore(); };
+      card('#22325a', 1);
+      SK.txt('THE WRITER', 0, 0, { size: 150 });
+      if (t >= 1) { card('#5a2250', 1); SK.txt('THE ANIMATOR', 0, 0, { size: 150 }); }  // wipes in over the writer
+      if (t >= 2) { card('rgba(0,0,0,0.5)', 1); SK.txt('UNDER THE VEIL', 0, 300, { size: 60 }); }  // shows through
     },
   });
 })();

@@ -91,7 +91,10 @@
    name], kind 'f' a surface as in sf (anywhere on the frame, not only by words) and 'l' a shape the
    film outlines (a star's outline, a border drawn round the frame); first: when it was drawn, counted
    with tx's order: two cards almost
-   touching, stars against their card's border, name cards against the frame's (2026-12-07). */
+   touching, stars against their card's border, name cards against the frame's (2026-12-07).
+   tx, sf and ly leave out what the film painted the whole frame over afterwards (an opaque fill of a
+   plain colour covering the frame): the heist film's name cards, each wiping in over the last, read as
+   words lying on words (2026-12-07). */
 (function () {
   'use strict';
   const SK = window.SK;
@@ -105,7 +108,7 @@
   // figures: every open cast call (not a place) and SK.at group, each collecting the boxes of what is
   // drawn inside it; `split` and `texts` are what this frame found
   const figs = [], PARTS = 400, FIG_DEPTH = 8, SMALL_TEXT = 0.055;
-  let split = null, texts = null, inText = false, pics = null, edge = null, imgName = null, alltx = null, ims = null, people = null, pps = null, seq = 0, surfs = null, lines = null;
+  let split = null, texts = null, inText = false, pics = null, edge = null, imgName = null, alltx = null, ims = null, people = null, pps = null, seq = 0, surfs = null, lines = null, ground = 0;
   const picIx = new Map(), picNames = []; // the film's large pictures (p), by their image
   const PIC = /^(upload\d+|web_[a-z0-9_]+|pic_[a-z0-9_]+|brand_pic_[a-z0-9_]+)$/;
   function openFig(k) { const f = { k, parts: [], over: false, skip: figs.length >= FIG_DEPTH }; if (!f.skip) figs.push(f); return f; }
@@ -419,12 +422,23 @@
   }
   // an opaque fill or picture of the film's, b its box on the canvas (pic: the picture's name): part of
   // the surface of the thing drawing it, or, drawn by a group or the film's own code, a surface of its own
+  // a fill with no see-through in it: a plain colour, not a gradient, a pattern or an rgba/hsla/#rrggbbaa below 0.9
+  function solidFill(c) {
+    const f = c.fillStyle;
+    if (typeof f !== 'string' || f === 'transparent') return false;
+    const m = /^(?:rgba|hsla)\(.*[,/]\s*([\d.]+)(%?)\s*\)$/.exec(f.trim());
+    if (m) return (m[2] ? parseFloat(m[1]) / 100 : parseFloat(m[1])) >= 0.9;
+    const h = /^#([0-9a-f]{8})$/i.exec(f.trim());
+    return !h || parseInt(h[1].slice(6), 16) >= 230;
+  }
   function mark(c, b, pic) {
     if (!surfs || c !== main || !inFilm || inOverlay || inText || !b) return;
     if (!(c.globalAlpha >= 0.6) || c.globalCompositeOperation !== 'source-over') return;
     if (!pic && typeof c.fillStyle === 'object' && c.fillStyle instanceof CanvasGradient) return;
     if (stack.length || open.some((t) => LIGHT.has(t.name))) return; // a cast member: a figure, the face check's
     const cb = st(c).clip, v = onFrame(cb ? meet(b, cb) : b), w = v[2] - v[0], h = v[3] - v[1];
+    // the whole frame painted over: what was drawn before it is not on screen (a card wiping in over the last)
+    if (!pic && w * h >= 0.9 * W * H && c.globalAlpha >= 0.9 && solidFill(c)) { ground = ++seq; return; }
     // a line, a dot, or the ground under everything
     if (w < 0.01 * H || h < 0.01 * H || w * h < 0.001 * W * H || w * h > 0.6 * W * H) return;
     const o = ++seq, t = open.length ? open[open.length - 1] : null;
@@ -568,7 +582,7 @@
     install(); on = true; SK.PROBING = true; // a dissolve draws one shot, not two
     try {
       const one = (t) => {
-        frame = []; cam = null; stack.length = 0; veiled = 0; figs.length = 0; split = []; texts = []; pics = []; edge = []; alltx = []; ims = []; people = []; pps = []; seq = 0; surfs = []; lines = []; open.length = 0; stroked = null;
+        frame = []; cam = null; stack.length = 0; veiled = 0; figs.length = 0; split = []; texts = []; pics = []; edge = []; alltx = []; ims = []; people = []; pps = []; seq = 0; surfs = []; lines = []; ground = 0; open.length = 0; stroked = null;
         states.delete(main); // a frame starts from a clean state (SK.render sets the transform itself)
         try { SK.render(t); } catch (e) { if (!out.error) out.error = t + ': ' + String(e && e.message || e); }
       };
@@ -587,6 +601,11 @@
           if (performance.now() - t0 > DEADLINE * 1.25) { whole = false; break; }
           const t = Math.round(i * STEP * 1000) / 1000;
           one(t);
+          if (ground) { // painted over by the whole frame: keep only what was drawn after
+            alltx = alltx.filter((x) => x[6] > ground);
+            surfs = surfs.filter((x) => x[2] > ground);
+            lines = lines.filter((x) => x[3] > ground);
+          }
           const row = { t, cam, v: r3(veiled), s: frame.map((s) => {
             const b = s.box;
             return [s.k, Math.round(b[0] / W * 1000), Math.round(b[1] / H * 1000), Math.round(b[2] / W * 1000), Math.round(b[3] / H * 1000),

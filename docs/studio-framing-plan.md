@@ -205,6 +205,13 @@ measured the room between them.
 - To the fix turn as a must, kind `crowded` (`review.CROWDED_TO_FIX`, `MAX_CROWDED`). prompt.md
   "Lay the frame out" gives the numbers: a third of the smaller one between neighbours, half a
   thing's height inside what holds it, 5% of the frame at its edge.
+- What a plain opaque colour painted over the whole frame hides is not on screen: probe.js leaves
+  it out of `tx`, `sf` and `ly`, so no check reads it (the heist film's name cards, each wiping in
+  over the last, read as words lying on words).
+- Bakeoff `spacing` (2026-12-07, kc-local `/srv/kitcut/kitcut-studio-bakeoff/spacing`): six ideas,
+  the branch before the check against it. Crowded spots left in the finished films 10 -> 2; grades
+  flat (professional 4.0 / 3.83, legible 4.0 both); $3.80 -> $3.98 and 16.7 -> 22.0 min a film; 3
+  of the 4 crowded musts fixed in the making. The owner looked and said go.
 
 ## 5. Tangency between figures (COMP-03), optional
 
