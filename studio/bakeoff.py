@@ -834,7 +834,7 @@ def compare(args, s, root):
         % (
             html.escape(p["id"]),
             " (control)" if p.get("control") else "",
-            html.escape(p["audience"]),
+            html.escape(p.get("audience") or "everyone"),
             html.escape(p["prompt"]),
             cell(a, p),
             cell(b, p),

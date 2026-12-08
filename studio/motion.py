@@ -1524,7 +1524,9 @@ def _space_frame(f, cap, W, H):
                 v, k = min(near)
                 s = side(c)
                 if v < (PAD_WORDS if c["words"] else PAD_ROOM) * s:
-                    out.append(("pad", c["label"], holder + "|" + k, v, math.ceil(PAD_WANT * s), c["b"]))
+                    # a card in a card, both named by the same first words: name the outer one by its look
+                    named = holder if holder != c["label"] else "the bigger %s round it" % holder.partition(" holding ")[0][4:]
+                    out.append(("pad", c["label"], named + "|" + k, v, math.ceil(PAD_WANT * s), c["b"]))
         # edge: a whole piece, held by nothing, against the frame's edge
         else:
             room = EDGE_ROOM * min(W, H)

@@ -870,6 +870,16 @@ def main():
         len(got) == 1 and "the SK.card holding 'Auto-transfer' and the SK.card holding 'PAYCHECK'" in got[0]["text"],
         got,
     )
+    outer = [500, 700, 900, 950, "f", 30, [410], "card"]
+    inner = [520, 760, 700, 900, "f", 31, [411], "card"]
+    got = crowd(spaced([outer, inner], [word(540, 780, 680, 820, "Savings", 32, [411])]))
+    expect(
+        "crowded: a card 20 thousandths from the left edge of a bigger card round it, both first holding "
+        "'Savings' (the spacing bake-off's money Short): the bigger one is named by its look, not as itself",
+        len(got) == 1 and "the left edge of the bigger SK.card round it" in got[0]["text"]
+        and got[0]["text"].count("holding 'Savings'") == 1,
+        got,
+    )
     roomy = [326, 520, 817, 600, "f", 22, [401], "card"]
     roomy_tx = [money_tx[0], word(352, 533, 667, 555, "Auto-transfer", 23, [401])]
     phone = [450, 300, 600, 600, "f", 30, [500], "card"]
