@@ -1,0 +1,17 @@
+# what a test run copies in or renders; the recipe, the kit and the check live one folder up
+tests/*/recipe.md
+tests/*/craft.js
+tests/*/render.sh
+tests/*/review/
+tests/*/audit.json
+tests/*/sketch-audit.json
+tests/*/run.log
+bakeoff/
+# a run's own writing: kit-check's film is hand-written and stays
+tests/*/film.js
+tests/*/content.json
+tests/*/notes.md
+!tests/kit-check/film.js
+!tests/kit-check/content.json
+# pictures from a Canva template (its photos are not ours to pass on): kept on this machine only
+tests/kitcut-references/pics/reference*.jpg

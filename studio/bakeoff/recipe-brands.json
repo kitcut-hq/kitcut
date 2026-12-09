@@ -1,0 +1,11 @@
+{
+  "about": "The product-promo-10s recipe (studio/recipes/) made by the studio itself: real brands, each from its brief and pictures only, as the recipe's own tests (run.sh) made them with a fresh Claude. Made for the recipe's first studio run (2026-12-08).",
+  "seconds": 10,
+  "frame": "9:16",
+  "prompts": [
+    {"id": "kitcut", "recipe": "product-promo-10s", "brief": "studio/recipes/product-promo-10s/tests/kitcut/brief.md", "attach": ["studio/recipes/product-promo-10s/tests/kitcut/pics/kitcut-logo.png", "studio/recipes/product-promo-10s/tests/kitcut/pics/kitcut-home.jpg"], "pictures": {"logo": 1, "shot": 2}},
+    {"id": "instafill", "recipe": "product-promo-10s", "brief": "studio/recipes/product-promo-10s/tests/instafill/brief.md", "attach": ["studio/recipes/product-promo-10s/tests/instafill/pics/instafill-logo.png"], "pictures": {"logo": 1}},
+    {"id": "misterblocks", "recipe": "product-promo-10s", "brief": "studio/recipes/product-promo-10s/tests/misterblocks/brief.md", "attach": ["studio/recipes/product-promo-10s/tests/misterblocks/pics/misterblocks.png", "studio/recipes/product-promo-10s/tests/misterblocks/pics/mb-screen.png"], "pictures": {"logo": 1, "shot": 2}},
+    {"id": "misterblocks-business", "recipe": "product-promo-10s", "brief": "studio/recipes/product-promo-10s/tests/misterblocks-business/brief.md", "attach": ["studio/recipes/product-promo-10s/tests/misterblocks-business/pics/misterblocks.png", "studio/recipes/product-promo-10s/tests/misterblocks-business/pics/mixer-build.jpg"], "pictures": {"logo": 1, "shot": 2}}
+  ]
+}

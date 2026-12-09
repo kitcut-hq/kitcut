@@ -261,6 +261,9 @@ CAPS["people"] = {"modules": ("heads",), "direction": ("people",)}
 CAPS["space"] = {"modules": ("space",)}
 CAPS["portraits"] = {}
 CAPS["template"] = {}
+# recipe: a film written from a recipe's rules and kit (studio/recipes.py), its first message the
+# recipe's
+CAPS["recipe"] = {}
 # routes: a real map and a route on it (the route tool: scripts/route-map.py --film), for a film
 # that replays a ride, a run or a hike on its real roads
 CAPS["routes"] = {}
@@ -572,7 +575,7 @@ def frame_note(film):
     is taken in it. The system prompt and its example films are 16:9 (and stay so, to keep every
     other film's prompt as it was), so the first message says what replaces that."""
     rec = film.record()
-    if rec.get("template"):
+    if rec.get("template") or rec.get("recipe"):  # its own frame, said in its first message
         return ""
     w, h = FRAMES.get(rec.get("frame") or "16:9", FRAMES["16:9"])
     text = ""
@@ -1093,6 +1096,8 @@ class Film:
                 or (rec.get("localized") and os.path.exists(self.path("content.json")))
                 else ()
             )
+            # a recipe's film writes its words and its notes on each scene (recipes.py)
+            + (("content.json", "notes.md") if rec.get("recipe") else ())
             + ((WORDS,) if os.path.exists(self.path(WORDS)) else ())
             + (("paint.json",) if paint_kinds(self.caps) else ())
             + (("scenes.json",) if self.mode == "scenes" else ())
@@ -1329,6 +1334,7 @@ class Film:
         auto_length=False,
         model=None,
         effort=None,
+        recipe=None,
     ):
         """A new film's folder: the manifest (its length set), the engine copy, an empty
         narration, an empty list of paintings for a painted film, and its record.
@@ -1377,7 +1383,11 @@ class Film:
             seconds = int(template["seconds"])
             look = template.get("look") if template.get("look") in LOOKS else LOOKS[0]
             people = []
-        seconds = seconds if (template or seconds in LENGTHS) else LENGTHS[0]
+        if recipe:  # a recipe's (recipes.py): its length and frame, drawn, written from its rules
+            seconds = int(recipe["seconds"])
+            look, people = LOOKS[0], []
+            frame = frame if frame in recipe["frames"] else recipe["frames"][0]
+        seconds = seconds if (template or recipe or seconds in LENGTHS) else LENGTHS[0]
         look = look if look in LOOKS else LOOKS[0]
         people = list(people)[:MAX_PEOPLE]
         caps = RECIPES[look] + (("people",) if people else ())
@@ -1391,6 +1401,8 @@ class Film:
             # and one made before line-drawn 3D has no lines3.js (2026-12-02: every template then)
             if not os.path.exists(os.path.join(template["_dir"], "engine", "lines3.js")):
                 caps = tuple(c for c in caps if c != "lines3")
+        elif recipe:
+            caps += ("recipe",)
         elif captions:
             caps += ("captions",)
         frame = frame if frame in FRAMES else None
@@ -1431,14 +1443,24 @@ class Film:
                 m.pop("captions", None)
             m["data"] = {"content": "content.json"}
             m["frame"] = FRAMES.get(frame) or FRAMES[template["frames"][0]]
+        elif recipe:  # music only, its words in content.json; recipes.seed adds the rest
+            m.pop("vo", None)
+            m.pop("captions", None)
+            m["data"] = {"content": "content.json"}
+            m["frame"] = FRAMES[frame]
+            m["cover"] = False
         elif frame and frame != "16:9":  # a film from an idea, in its own frame (frame_note)
             m["frame"] = FRAMES[frame]
             if frame == "9:16":
                 m["cover"] = False
-        if not template:  # its words on screen, apart from its code (prompt.md "Your folder")
+        if not (
+            template or recipe
+        ):  # its words on screen, apart from its code (prompt.md "Your folder")
             m["data"] = {**(m.get("data") or {}), "words": WORDS}
-        tall = frame if not template else None  # whose first word comes at once (vo_lead)
-        quiet = music is False and not template
+        tall = (
+            frame if not (template or recipe) else None
+        )  # whose first word comes at once (vo_lead)
+        quiet = music is False and not (template or recipe)
         if quiet:
             m["audio"] = {**(m.get("audio") or {}), "music": False}
         words = re.sub(r"\s+", " ", prompt).strip()
@@ -1489,9 +1511,9 @@ class Film:
         m["cast"] = "cast"  # every cast/*.js loads before film.js (sketch-render)
         # a long film is made a scene at a time (studio/scenes.py): scenes/*.js load after film.js
         over = scenes_over_s()
-        auto = bool(auto_length) and not template
+        auto = bool(auto_length) and not (template or recipe)
         # a film whose length Claude picks is made in scenes only if the length picked asks for it
-        long = over and seconds > over and not template and not auto
+        long = over and seconds > over and not (template or recipe) and not auto
         mode = mode or ("scenes" if long else "single")
         if mode == "scenes":
             m["scenes"] = "scenes"
@@ -1505,7 +1527,7 @@ class Film:
         if fonts(caps):
             m["fonts"] = list(m.get("fonts") or []) + fonts(caps)
         _write_json(film.manifest, m)
-        if not template and not os.path.exists(film.path(WORDS)):
+        if not (template or recipe) and not os.path.exists(film.path(WORDS)):
             _write_json(film.path(WORDS), {})
         picked = (
             (narrator or {}).get("voice") if (narrator or {}).get("source") == "kitcut" else None
@@ -1541,7 +1563,7 @@ class Film:
             vo = {**_prompt_pins(el, tall), "voice": el["ids"][0], "style": "", "language": "en"}
         if (narrator or {}).get("source") == "elevenlabs":
             vo = {**_own_pins(narrator, tall), "language": "en"}
-        if not template or template.get("narration"):  # else the music carries it
+        if not recipe and (not template or template.get("narration")):  # else the music carries it
             _write_json(film.path("vo.json"), vo | {"lines": []})  # a template's: seed() fills it
         if (narrator or {}).get("grant"):  # the film's pass to the relay: for the voice step only
             p = film.path("temp", "voice.json")
@@ -1619,6 +1641,13 @@ class Film:
                         **({} if template.get("narration") else {"narration": False}),
                     }
                     if template
+                    # a recipe's film (recipes.py): which recipe; recipes.seed adds its drawn style
+                    else {
+                        "recipe": {"id": recipe["id"], "title": recipe.get("title")},
+                        "frame": frame,
+                        "narration": False,
+                    }
+                    if recipe
                     # a film from an idea in a frame of its own (a Short); none is 16:9, as ever
                     else ({"frame": frame} if frame and frame != "16:9" else {})
                 ),
