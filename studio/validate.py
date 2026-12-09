@@ -434,6 +434,16 @@ def _sfx(d, length):
         args = c.get("args", {})
         if not isinstance(args, dict) or not _num(args.get("sec", 1), 0, 15):
             out.append("sfx.json cue %d: args.sec is at most 15 seconds" % i)
+        elif c.get("fx") in A.FX:
+            # the renderer calls the generator with these, and one it does not take stops the render
+            f = A.FX[c["fx"]]
+            takes = f.__code__.co_varnames[: f.__code__.co_argcount]
+            extra = sorted(k for k in args if k not in takes)
+            if extra:
+                out.append(
+                    "sfx.json cue %d: %s takes no %s (it takes: %s)"
+                    % (i, c["fx"], ", ".join(extra), ", ".join(takes) or "nothing")
+                )
         if c.get("fx") == "sample":
             _inst("sfx.json cue %d" % i, c.get("inst"), out)
             if len(c.get("notes") or []) > 32 or not _num(c.get("sec", 1.5), 0, 15):

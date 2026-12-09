@@ -75,6 +75,16 @@ def main():
     )
     put(e1, "sfx.json", [{"t": 1, "sound": "bell"}, {"t": 2, "sound": "sad", "db": -20}])
     check(validate.problems(e1, "sfx.json") == [], "sounds played by name pass")
+    put(e1, "sfx.json", [{"t": 1, "fx": "pop", "args": {"f0": 950, "sec": 0.06}}])
+    check(validate.problems(e1, "sfx.json") == [], "a generator's own args pass")
+    put(e1, "sfx.json", [{"t": 1, "fx": "pop", "args": {"seed": 2}}, {"t": 2, "fx": "thunk", "args": {"f0": 90}}])
+    bad = validate.problems(e1, "sfx.json")
+    check(
+        len(bad) == 2 and "pop takes no seed" in bad[0] and "thunk takes no f0" in bad[1]
+        and "it takes: sec" in bad[1],
+        "an arg the generator does not take is named, before it stops the render",
+        bad,
+    )
     put(
         e1, "score.json", {"bpm": 100, "events": [{"type": "theme", "theme": "main", "at": [0, 8]}]}
     )

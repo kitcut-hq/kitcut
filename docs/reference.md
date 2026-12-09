@@ -4313,7 +4313,17 @@ beside it than to type by hand.
 thunk, clink, crash, rumble, boom, zip, blip, click, scribble, crinkle, keys, shimmer,
 swoosh_soft, tick, chime, siren -- a softened civil-defence wail), `"sample"` (an instrument note or a run of notes), or `"air"`:
 airflow that follows a moving object's speed and screen position, from the film's
-`automation` tracks (`sketch-render.py --automation` writes them).
+`automation` tracks (`sketch-render.py --automation` writes them). `args` are the generator's
+own keyword arguments; the studio's validator refuses one it does not take (`pop` has no
+`seed`, `thunk` no `f0`), since the render would stop on it. `seed`, where a generator has one,
+is set per hit already.
+
+**Sound follows the action** (the studio prompt's "# Sound", after video-shotcraft's
+aesthetic rules S2 and S4, github.com/Vincentwei1021/video-shotcraft, Apache-2.0). Each action
+in the picture gets its own sound on its moment: a hit at its own short length, a lasting sound
+(typing) as long as the action. A run of one sound is one cue per hit, alternating two versions,
+stepping a little quieter and closing up as the picture speeds up; too fast to count, it becomes
+one `swoosh_soft`.
 
 **Kept sounds** (`sounds.json`, beside the score). A series sounds like itself when its bell, its
 "sad trombone" and its theme are the same in every episode, so they are kept by name, the way the
