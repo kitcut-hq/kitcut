@@ -706,6 +706,36 @@ class Tools:
             + await asyncio.to_thread(self.unspread, ts)
         )
 
+    async def recipe_check(self, times=None):
+        """A recipe film's spacing check (recipes.py, the kit's RK.audit): the stills drawn with a
+        red box and a line of text on every rule a settled frame breaks, from a side manifest that
+        switches the check on, into outputs/review/audit/ (the film's own stills stay as they are)."""
+        import recipes  # noqa: PLC0415
+
+        ts = times or [0.5, 1.7, 2.4, 3.5, 4.2, 5.2, 6.2, 7.2, 8.4, 9.6]
+        try:
+            ts = [round(float(t), 3) for t in ts]
+        except (TypeError, ValueError):
+            raise ToolError("times is a list of seconds, e.g. [0.5, 2.4, 9.6]") from None
+        n = self.film.length
+        if len(ts) > MAX_STILLS or any(t < 0 or t > n for t in ts):
+            raise ToolError("give 1-%d times between 0 and %g seconds" % (MAX_STILLS, n))
+        side = await asyncio.to_thread(recipes.audit_manifest, self.film)
+        out = self.film.path("outputs", "review", "audit")
+        args = ["--stills", ",".join("%g" % t for t in ts), "--sheet", "--into", out]
+        async with self.lock:
+            self.gate()
+            await self._script(
+                "stills", "sketch-render.py", args, pools=[("browser", 1)], manifest=side
+            )
+        self.sheet_v += 1
+        self.emit({"type": "image", "path": "review/audit/sheet.png", "v": self.sheet_v})
+        return (
+            "Rendered the spacing check at %d times. Read outputs/review/audit/sheet.png: every "
+            'settled frame says "spacing: all clear" or names what breaks a rule in red; mid-cut '
+            "frames are not checked." % len(ts)
+        )
+
     def unspread(self, ts):
         """For a tall film: the stills with an empty band taller than film.TALL_GAP between the top
         safe line and the bottom edge (motion.ink_gap, down to film.TALL_EDGE above it) -- above a
@@ -713,7 +743,7 @@ class Tools:
         its own layout, and a round its film's."""
         rec = self.film.record()
         w, h = FRAMES.get(rec.get("frame") or "16:9", FRAMES["16:9"])
-        if h <= w or rec.get("template") or self.round is not None:
+        if h <= w or rec.get("template") or rec.get("recipe") or self.round is not None:
             return ""
         top = -(h // 2 - 110)  # the top safe line (film.frame_note), in world units
         line = h // 2 - int(h * TALL_COVERED["bottom"])  # the phone's title line
@@ -748,6 +778,11 @@ class Tools:
         """Pictures from the web one film may bring in: a template's own number (a conference's
         line-up of speakers), else MAX_WEB_PICTURES."""
         t = self.film.record().get("template")
+        if self.film.record().get("recipe"):  # a recipe's own number of pictures (recipes.py)
+            import recipes  # noqa: PLC0415
+
+            got = recipes.load(self.film.record()["recipe"].get("id")) or {}
+            return max(MAX_WEB_PICTURES, int((got.get("limits") or {}).get("images") or 0))
         if not t:
             # a long film that shows its sources (a research film) photographs one every 30 s or so
             return max(MAX_WEB_PICTURES, min(MAX_WEB_PICTURES_LONG, self.film.length // 30))
@@ -1269,7 +1304,7 @@ class Tools:
         """A template's film writes its own score and cues (SK.film({sound})): worked out again
         from its code and content whenever either changed since, before the mix hears them."""
         f = self.film
-        t = f.record().get("template")
+        t = f.record().get("template") or ({"sound": "code"} if f.record().get("recipe") else None)
         if not t or t.get("sound") == "files":  # a template whose cues are files keeps them
             return
         if _newer(f.path("sfx.json"), f.path("film.js"), f.path("content.json")) and _newer(
@@ -1460,6 +1495,16 @@ class Tools:
                 },
             )(wrap(lambda a: self.stills(a.get("times"), a.get("sheet", True)))),
             tool(
+                "recipe_check",
+                "A recipe film's spacing check: stills at these times (seconds; left out, the "
+                "recipe's ten) drawn with a red box and a line of text on every rule a settled "
+                "frame breaks, tiled into outputs/review/audit/sheet.png.",
+                {
+                    "type": "object",
+                    "properties": {"times": {"type": "array", "items": {"type": "number"}}},
+                },
+            )(wrap(lambda a: self.recipe_check(a.get("times")))),
+            tool(
                 "motion",
                 "Render the film a few times a second: the whole film a frame a second on sheets "
                 "(outputs/review/film-01.jpg ...), each frame with its time and the words being "
@@ -1603,6 +1648,10 @@ class Tools:
             tools = [t for t in tools if t.name != "voice"]
         if not rec.get("template"):  # its pictures from the website: a template film's only
             tools = [t for t in tools if t.name != "template_pictures"]
+        if not rec.get("recipe"):  # the spacing check of a recipe's kit (recipes.py)
+            tools = [t for t in tools if t.name != "recipe_check"]
+        else:  # a 10-second film with no narration and no place: recipe_check is its look
+            tools = [t for t in tools if t.name not in ("map", "motion")]
         if not paint_kinds(self.film.caps):
             tools = [t for t in tools if t.name != "paint"]
         if "routes" not in self.film.caps:  # a film that replays a route on its map: a template's

@@ -206,6 +206,7 @@ import peers  # noqa: E402
 import procs  # noqa: E402
 import store  # noqa: E402
 import templates  # noqa: E402
+import recipes  # noqa: E402
 import localize  # noqa: E402 -- a finished film in another language (kitcut.ai's Translate)
 import shortcut  # noqa: E402 -- a finished film cut into a vertical Short (film_to_short)
 import validate  # noqa: E402
@@ -1259,6 +1260,27 @@ async def leading():
     return LEADER.is_set() and peers.leads() and MODE == "serving" and not DRAINING
 
 
+def recipe_of(body, req):
+    """A film written from a recipe (recipes.py): {"recipe": {"id", "brief" | product...},
+    "prompt"?, "attachments": [the logo first...]}. Open to the workspaces STUDIO_RECIPES names
+    and to this machine. Returns (recipe, frame, None) or (None, None, (error body, status)); the
+    request's own fields are checked once its pictures are taken (recipes.request)."""
+    want = body.get("recipe")
+    if not isinstance(want, dict) or not isinstance(want.get("id"), str):
+        return None, None, ({"error": "recipe must be {id, brief} or {id, product, ...}"}, 400)
+    r = recipes.load(want["id"])
+    if r is None:
+        return None, None, ({"error": "no such recipe"}, 404)
+    if not (from_this_machine(req) or recipes.allowed(client_of(req), clients.canon)):
+        return None, None, ({"error": "recipes are not open to this workspace yet"}, 403)
+    if body.get("template") is not None or body.get("people") or body.get("project"):
+        return None, None, ({"error": "a recipe's film takes its brief and pictures"}, 400)
+    frame = body.get("frame") or r["frames"][0]
+    if frame not in r["frames"]:
+        return None, None, ({"error": "frame is one of %s" % ", ".join(r["frames"])}, 400)
+    return r, frame, None
+
+
 def template_of(body, local):
     """A film asked for from a template: {"template": {"id", "version"}, "prompt": "...",
     "attachments": [...], "frame": "16:9"} -- what the person wants in their own words, the
@@ -1349,6 +1371,12 @@ async def create(req):
         if err:
             return web.json_response(err[0], status=err[1])
         body = dict(body, seconds=tpl["seconds"], look=tpl.get("look"))
+    rcp = None
+    if body.get("recipe") is not None:  # written from a recipe's rules and kit (recipes.py)
+        rcp, frame, err = recipe_of(body, req)
+        if err:
+            return web.json_response(err[0], status=err[1])
+        body = dict(body, seconds=rcp["seconds"], look=films.LOOKS[0])
     ids = body.get("attachments") or []
     # people to draw as talking characters: [{"upload": "up-...", "name": "Alex"}] (photos
     # uploaded first, like pictures), and the style they are drawn in ("auto": the look's own)
@@ -1392,7 +1420,7 @@ async def create(req):
         seconds = int(body.get("seconds") or films.LENGTHS[0])
     except (TypeError, ValueError):
         seconds = 0
-    if seconds not in films.LENGTHS and not tpl:  # a template's own length may be any
+    if seconds not in films.LENGTHS and not (tpl or rcp):  # a template's own length may be any
         return web.json_response(
             {
                 "error": "seconds must be a multiple of 5 from %d to %d"
@@ -1410,7 +1438,7 @@ async def create(req):
     # site shows no soft subtitle track. A template's film takes its template's (template_of).
     # "music": false is a film with no music at all (film.create).
     captions, music = False, True
-    if not tpl:
+    if not (tpl or rcp):
         frame = body.get("frame") or "16:9"
         if frame not in films.FRAMES:
             return web.json_response(
@@ -1420,7 +1448,7 @@ async def create(req):
         music = body.get("music") is not False
     # Claude picks the length, `seconds` the longest it may be (kitcut.ai: paid plans; agent.
     # pick_length). Never a template's: it keeps its own
-    auto_length = body.get("auto_length") is True and not tpl
+    auto_length = body.get("auto_length") is True and not (tpl or rcp)
     # the Claude model and effort the person chose (kitcut.ai: paid plans; the site charges a Fable
     # film three times the credits): one this studio does not make films with is refused, never
     # quietly made with another
@@ -1528,13 +1556,19 @@ async def create(req):
     # note written out -- which may take a moment, so before the lock
     try:
         # a template's film may take its own number of pictures (a line-up of speakers)
-        cap = tpl["limits"]["images"] if tpl else None
+        cap = tpl["limits"]["images"] if tpl else (rcp["limits"]["images"] if rcp else None)
         attached = await uploads.take(uploader, ids, cap) if ids else []
         faces = await uploads.take(uploader, [p["upload"] for p in people]) if people else []
     except uploads.UploadError as e:
         return web.json_response(e.body(), status=e.status)
     for a in attached + faces:
         a["src"] = uploads.file_of(uploader, a)
+    rq = None
+    if rcp:  # its brief and which picture is which, now that its pictures are known
+        try:
+            rq = recipes.request(body["recipe"], sum(1 for a in attached if a["kind"] == "image"))
+        except recipes.RecipeError as e:
+            return web.json_response({"error": str(e)}, status=400)
     for a in attached:
         if a["kind"] == "image" and roles.get(a["id"]):
             a["role"] = roles[a["id"]]
@@ -1584,6 +1618,7 @@ async def create(req):
             member=member,
             narrator=narrator,
             template=tpl,
+            recipe=rcp,
             frame=frame,
             captions=captions,
             music=music,
@@ -1599,9 +1634,11 @@ async def create(req):
             f.update(combine=combine)
         if tpl:  # its code and its own sample, the starting point (templates.seed)
             await asyncio.to_thread(templates.seed, f, tpl)
+        if rcp:  # its rules, kit, brief, face and pictures (recipes.seed)
+            await asyncio.to_thread(recipes.seed, f, rcp, rq)
         uploads.release(uploader, attached + faces)  # the film has its own copies now
         try:  # the person's cast and earlier films (library.py); a film goes ahead without
-            if not tpl:  # a remake keeps to its template, not to the person's other films
+            if not (tpl or rcp):  # a remake keeps to its template, not to the person's other films
                 await asyncio.to_thread(library.seed, f)
         except Exception as e:  # noqa: BLE001
             print("film %s: no library: %s" % (f.id, e), file=sys.stderr, flush=True)
@@ -1621,6 +1658,7 @@ async def create(req):
             "people": len(faces),
             "listed": listed,
             **({"template": {"id": tpl["id"], "version": tpl["version"]}} if tpl else {}),
+            **({"recipe": {"id": rcp["id"]}} if rcp else {}),
         },
         status=202,
     )
@@ -3740,6 +3778,9 @@ async def status(req):
     made_from = f.record().get("template")  # a remake of a template: its "Made from" line
     if made_from:
         out["template"] = {k: made_from.get(k) for k in ("id", "version", "title")}
+        out["frame"] = f.record().get("frame")
+    elif f.record().get("recipe"):  # written from a recipe (recipes.py)
+        out["recipe"] = {k: f.record()["recipe"].get(k) for k in ("id", "title")}
         out["frame"] = f.record().get("frame")
     elif f.record().get("frame"):  # a square or tall film brought in (import_film.py): its page
         out["frame"] = f.record()["frame"]  # shapes its player by it

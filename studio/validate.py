@@ -521,6 +521,11 @@ def problems(film, name):
         if os.path.exists(p) and os.path.getsize(p) > MAX_CAST_JS:
             return ["%s is over %d KB, too big to keep" % (name, MAX_CAST_JS // 1024)]
         return []
+    if name == "notes.md":  # a recipe film's notes on each scene (recipes.py): text, not JSON
+        p = film.path("notes.md")
+        if os.path.exists(p) and os.path.getsize(p) > MAX_CONTENT_JSON:
+            return ["notes.md is over %d KB" % (MAX_CONTENT_JSON // 1024)]
+        return []
     if name == "content.json":  # a template film's words and people (templates.py)
         p = film.path("content.json")
         if os.path.exists(p) and os.path.getsize(p) > MAX_CONTENT_JSON:

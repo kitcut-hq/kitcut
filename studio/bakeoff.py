@@ -32,6 +32,9 @@ time; and prints the tallies: per arm, the means, and how many films' look fits 
 or 5 of 5). Calibrated on the Dell documentary this was built for: its googly-eyed first minutes
 read childish 0.40, fits 3 -- a mild grader, so compare the arms, never one number to a bar.
 
+Recipes (studio/recipes.py): --mode recipe makes each prompt that names a "recipe" from its "brief"
+(a markdown file) and its "attach" pictures, "pictures" saying which is which ({"logo": 1}).
+
 Templates (studio/templates.py): a set whose prompts carry a "template" compares two ways of
 making the same film from one tree, with the same words and the same attached files ("attach",
 or a "form" -- a local JSON of an event's details and pictures -- written out as a prompt): --mode
@@ -210,7 +213,20 @@ def worker(spec_path):
         lambda film, n=8: []
     )  # no note: the films of a set must not steer each other
     media.enabled = lambda: False  # a bake-off film stays on this machine
-    if spec.get("mode") == "template":  # a remake of the template, as asked
+    if spec.get("mode") == "recipe":  # written from a recipe's rules and kit (recipes.py)
+        with open(spec["brief"], encoding="utf-8") as f:
+            brief = f.read()
+        film = agent.recipe_film(
+            spec["recipe"],
+            brief,
+            spec.get("attach") or (),
+            spec.get("pictures"),
+            listed=False,
+            client="bakeoff",
+            source="bakeoff",
+            auth=spec["auth"],
+        )
+    elif spec.get("mode") == "template":  # a remake of the template, as asked
         film = agent.template_film(
             spec["template"],
             spec["prompt"],
@@ -396,6 +412,8 @@ def run_arm(args, s, root, repo):
             spec["attach"] = [here(x) for x in p["attach"]]
         if p.get("template") and args.mode == "template":  # the same words, the template's film
             spec.update(template=p["template"], frame=p.get("frame"))
+        if p.get("recipe") and args.mode == "recipe":  # a brand's brief and pictures, the recipe's film
+            spec.update(recipe=p["recipe"], brief=here(p["brief"]), pictures=p.get("pictures"))
         write_json(os.path.join(home, "spec.json"), spec)
         todo.append(spec)
     if not todo:
@@ -891,8 +909,9 @@ def main():
     ap.add_argument(
         "--mode",
         default="prompt",
-        choices=("prompt", "template"),
-        help="for a set with template forms: remake the template, or the same content as a prompt",
+        choices=("prompt", "template", "recipe"),
+        help="for a set with template forms: remake the template, or the same content as a prompt; "
+        "recipe: each prompt's brief and pictures written from its recipe (recipes.py)",
     )
     ap.add_argument("--templates", help="the templates folder the films are made from")
     args = ap.parse_args()

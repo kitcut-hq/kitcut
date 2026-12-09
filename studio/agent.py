@@ -57,6 +57,7 @@ procs.load_secrets(os.environ.get("STUDIO_ENV_FILE") or os.path.join(films.REPO,
 import store  # noqa: E402
 import scenes  # noqa: E402
 import templates  # noqa: E402
+import recipes  # noqa: E402
 import localize  # noqa: E402
 import validate  # noqa: E402
 import episode  # noqa: E402
@@ -382,6 +383,8 @@ def ask(film, recent=()):
         return localize.ask(film) + mark_note(film)
     if film.record().get("template"):
         return templates.ask(film) + mark_note(film)
+    if film.record().get("recipe"):  # written from a recipe's rules and kit (recipes.py)
+        return recipes.ask(film) + mark_note(film)
     n = film.asked
     text = (
         "Make the film.\n\nLength: %d seconds: what was asked for, and what to write to. If the "
@@ -1274,7 +1277,14 @@ def claude_cli():
     import shutil
     import subprocess
 
-    found = [shutil.which("claude.exe"), shutil.which("claude")]
+    # and the native installer's own place: a process started without a login shell's PATH (the
+    # bakeoff over ssh) found no CLI there and fell back to the key (2026-12-08)
+    found = [
+        shutil.which("claude.exe"),
+        shutil.which("claude"),
+        os.path.expanduser(os.path.join("~", ".local", "bin", "claude")),
+        os.path.expanduser(os.path.join("~", ".local", "bin", "claude.exe")),
+    ]
     npm = shutil.which("npm") or shutil.which("npm.cmd")
     if npm:
         root = subprocess.run([npm, "root", "-g"], capture_output=True, text=True).stdout
@@ -1365,7 +1375,9 @@ async def run_claude(
     sp = film.path("temp", "system-prompt.md")
     os.makedirs(os.path.dirname(sp), exist_ok=True)
     with open(sp, "w", encoding="utf-8") as f:
-        f.write(system or system_prompt(film.look, film.caps))
+        # a recipe film has its recipe's own, short system prompt (recipes.SYSTEM)
+        rcp = film.record().get("recipe")
+        f.write(system or (recipes.system(film) if rcp else system_prompt(film.look, film.caps)))
     cli = None
     if auth == "login":
         try:
@@ -1375,7 +1387,7 @@ async def run_claude(
     opts = ClaudeAgentOptions(
         model=film.claude_model or MODEL,  # the person's choice (kitcut.ai, paid plans)
         # a pass of a film made in scenes thinks less (scenes.EFFORT), unless the person chose
-        effort=film.claude_effort or effort or EFFORT,
+        effort=film.claude_effort or effort or recipes.effort(film) or EFFORT,
         cwd=film.dir,
         system_prompt={"type": "file", "path": sp},
         # the web: facts, and the real logos, pages and fonts of what a film is about (the
@@ -1666,7 +1678,8 @@ async def make_film(
     summary = {
         "prompt": prompt,
         "model": film.claude_model or MODEL,
-        "effort": film.claude_effort or (scenes.EFFORT if film.mode == "scenes" else EFFORT),
+        "effort": film.claude_effort
+        or (scenes.EFFORT if film.mode == "scenes" else recipes.effort(film) or EFFORT),
         "length": length,
         "look": look,
         "release": RELEASE,
@@ -2312,6 +2325,12 @@ async def make_film(
                     if film.record().get("template")
                     else {}
                 ),
+                # a recipe's film: which recipe (the site shows and counts it)
+                **(
+                    {"recipe": {k: film.record()["recipe"].get(k) for k in ("id", "title")}}
+                    if film.record().get("recipe")
+                    else {}
+                ),
                 "title": film.record().get("title"),  # name_film's, when nothing was typed
                 "media": summary.get("media"),  # its lasting copy online (media.py)
                 "overtime": summary.get("overtime", False),
@@ -2368,10 +2387,11 @@ def unvoiced(film):
 
 
 async def own_sound(film, tools):
-    """A template's film writes its score and cues in its code, and the sound tool works them
-    out. Claude can stop without calling it (a card whose picture it reviewed and never heard
-    was refused for 'not writing score.json, sfx.json'): worked out here instead."""
-    if not film.record().get("template") or not os.path.exists(film.path("film.js")):
+    """A template's film, or a recipe's, writes its score and cues in its code, and the sound tool
+    works them out. Claude can stop without calling it (a card whose picture it reviewed and never
+    heard was refused for 'not writing score.json, sfx.json'): worked out here instead."""
+    rec = film.record()
+    if not (rec.get("template") or rec.get("recipe")) or not os.path.exists(film.path("film.js")):
         return
     with contextlib.suppress(ToolError):  # the check below names what is still missing
         async with tools.lock:
@@ -2567,7 +2587,7 @@ def first_record(film, source, client):
         "host": store.HOST,
         "prompt": rec.get("prompt"),
         "model": film.claude_model or MODEL,
-        "effort": film.claude_effort or EFFORT,
+        "effort": film.claude_effort or recipes.effort(film) or EFFORT,
         "job": film.id,
         "length": rec.get("length"),
         # its length is Claude's to choose (pick_length): `length` is the longest until it has
@@ -2611,6 +2631,12 @@ def first_record(film, source, client):
                 "frame": rec.get("frame"),
             }
             if rec.get("template")
+            # a recipe's film (recipes.py): which recipe, and its frame
+            else {
+                "recipe": {k: rec["recipe"].get(k) for k in ("id", "title")},
+                "frame": rec.get("frame"),
+            }
+            if rec.get("recipe")
             # a film from an idea in a frame of its own (a Short): the site shapes its page by it
             else ({"frame": rec["frame"]} if rec.get("frame") else {})
         ),
@@ -2843,6 +2869,26 @@ def template_film(
     return film
 
 
+def recipe_film(
+    rid, brief, attach=(), pictures=None, listed=True, client="local", source="cli", auth="login"
+):
+    """A film written from a recipe on this machine (recipes.py): its brief as markdown, and files
+    that stand in for the person's uploads -- the logo first unless pictures ({"logo": 1,
+    "shot": 2}) says which is which. Returns the film, seeded and ready for make_film."""
+    att = [local_attachment(p) for p in attach]
+    spec = {"id": rid, "brief": brief, **({"pictures": pictures} if pictures else {})}
+    try:
+        req = recipes.request(spec, sum(1 for a in att if a["kind"] == "image"))
+    except recipes.RecipeError as e:
+        sys.exit(str(e))
+    r = recipes.load(rid)
+    film = Film.create(
+        "", client=client, source=source, auth=auth, attachments=att, recipe=r, listed=listed
+    )
+    recipes.seed(film, r, req)
+    return film
+
+
 def main():
     _env.utf8_stdio()
     ap = argparse.ArgumentParser(
@@ -2859,6 +2905,14 @@ def main():
     )
     ap.add_argument("--smoke", action="store_true", help="a one-turn check, no film")
     ap.add_argument("--template", help="remake this template (templates.py): t-<slug>[:version]")
+    ap.add_argument(
+        "--recipe", help="write a film from this recipe (recipes.py), e.g. product-promo-10s"
+    )
+    ap.add_argument("--brief-file", help="with --recipe: the film's brief (markdown)")
+    ap.add_argument(
+        "--pictures",
+        help='with --recipe: which attached picture is which, as JSON: {"logo": 1, "shot": 2}',
+    )
     ap.add_argument(
         "--attach",
         action="append",
@@ -2919,7 +2973,20 @@ def main():
     if args.smoke:
         ok, _ = asyncio.run(smoke(args.auth))
         sys.exit(0 if ok else 1)
-    if args.template:
+    if args.recipe:
+        if not args.brief_file or not args.attach:
+            ap.error("--recipe needs --brief-file and the logo (--attach)")
+        with open(args.brief_file, encoding="utf-8") as f:
+            brief = f.read()
+        film = recipe_film(
+            args.recipe,
+            brief,
+            args.attach,
+            json.loads(args.pictures) if args.pictures else None,
+            not args.unlisted,
+            auth=args.auth,
+        )
+    elif args.template:
         if not args.prompt and not args.attach:
             ap.error("say what you want made of the template, or attach something")
         film = template_film(

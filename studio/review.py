@@ -861,7 +861,7 @@ async def for_editor(film, emit, tools, auth):
         if had:
             found = had.get("findings") or []
             return EDITOR_NOTE % words(found) if found else ""
-        if not enabled() or rec.get("template"):
+        if not enabled() or rec.get("template") or rec.get("recipe"):
             return ""
 
         async def ask(text, images):
@@ -909,7 +909,7 @@ async def gate(film, emit, meter, tools, auth, overtime=False):
         rec = film.record()
         del overtime  # a film whose author ran out of time is read like any other (2026-10-09:
         # "it's okay if we go beyond ... any set timer"); it used to go out unread
-        if not enabled() or rec.get("review") or tools.span or rec.get("template"):
+        if not enabled() or rec.get("review") or tools.span or rec.get("template") or rec.get("recipe"):
             # stood in for; read before (a film carried on); a scene's own
             # pass; a template's film (a remake of one a person approved, whose flips and wipes
             # are meant: not measured yet, so it keeps the path it had)

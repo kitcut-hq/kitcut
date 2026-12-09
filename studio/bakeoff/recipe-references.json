@@ -1,0 +1,8 @@
+{
+  "about": "The product-promo-10s recipe made by the studio with reference pictures: KitCut's brief and words, its colours and look taken from five Instagram posts the person likes (2026-12-09).",
+  "seconds": 10,
+  "frame": "9:16",
+  "prompts": [
+    {"id": "kitcut-references", "recipe": "product-promo-10s", "brief": "studio/recipes/product-promo-10s/tests/kitcut-references/brief.md", "attach": ["studio/recipes/product-promo-10s/tests/kitcut-references/pics/kitcut-logo.png", "studio/recipes/product-promo-10s/tests/kitcut-references/pics/reference1.jpg", "studio/recipes/product-promo-10s/tests/kitcut-references/pics/reference2.jpg", "studio/recipes/product-promo-10s/tests/kitcut-references/pics/reference3.jpg", "studio/recipes/product-promo-10s/tests/kitcut-references/pics/reference4.jpg", "studio/recipes/product-promo-10s/tests/kitcut-references/pics/reference5.jpg"], "pictures": {"logo": 1, "reference": 2, "reference2": 3, "reference3": 4, "reference4": 5, "reference5": 6}}
+  ]
+}

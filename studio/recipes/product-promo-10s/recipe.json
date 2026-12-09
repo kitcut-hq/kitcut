@@ -1,0 +1,30 @@
+{
+  "id": "product-promo-10s",
+  "title": "10-second product promo",
+  "what": "A 10-second tall promo for an app, a SaaS, a site or any digital product: music only, the words on screen.",
+  "seconds": 10,
+  "frames": ["9:16"],
+  "narration": false,
+  "effort": "high",
+  "limits": {"images": 6},
+  "words": {"hook": 6, "product": 5, "proof": 6, "button": 4},
+  "fonts": {
+    "Oswald": {"file": "fonts/Oswald-VF.ttf", "weight": "200 700", "load": "400 700", "wt": 700},
+    "Sofia Sans Condensed": {"file": "fonts/SofiaSansCondensed-VF.ttf", "weight": "1 1000", "load": "400 900", "wt": 900},
+    "Sofia Sans": {"file": "fonts/SofiaSans-VF.ttf", "weight": "1 1000", "load": "400 800", "wt": 800},
+    "Rubik": {"file": "fonts/Rubik-VF.ttf", "weight": "300 900", "load": "400 800", "wt": 800},
+    "Inter Tight": {"file": "fonts/InterTight-VF.ttf", "weight": "100 900", "load": "400 800", "wt": 800},
+    "Inter": {"file": "fonts/Inter-VF.ttf", "weight": "100 900", "load": "400 800", "wt": 800},
+    "Montserrat": {"file": "fonts/Montserrat-Bold.ttf", "weight": "700", "load": "700", "wt": 700},
+    "DM Sans": {"file": "fonts/DMSans-VF.ttf", "weight": "100 1000", "load": "400 700", "wt": 700},
+    "Bricolage Grotesque": {"file": "fonts/BricolageGrotesque-VF.ttf", "weight": "200 800", "load": "400 800", "wt": 800}
+  },
+  "draw": {
+    "ground": ["dark", "light"],
+    "harmony": ["split", "triadic", "analogous"],
+    "font": ["Oswald", "Sofia Sans Condensed", "Rubik", "Inter Tight", "Montserrat"],
+    "align": ["left", "left", "center"],
+    "mark": ["colour", "block"],
+    "groove": ["four", "half", "broken"]
+  }
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mister Blocks">
+  <!-- Mister Blocks: a yellow brick with a bowler hat, a curly moustache and a smile -->
+  <g stroke="#141b34" stroke-width="3" stroke-linejoin="round">
+    <rect x="12" y="13" width="13" height="10" rx="3.5" fill="#ffc531"/>
+    <rect x="39" y="13" width="13" height="10" rx="3.5" fill="#ffc531"/>
+    <rect x="5" y="19" width="54" height="41" rx="8" fill="#ffc531"/>
+  </g>
+  <path d="M8 52 h48 a5 5 0 0 1 -5 5 h-38 a5 5 0 0 1 -5 -5z" fill="#141b34" opacity=".12"/>
+  <path d="M23.5 13.5 c0 -7 4 -10.5 8.5 -10.5 s8.5 3.5 8.5 10.5z" fill="#141b34" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
+  <rect x="20.5" y="12" width="23" height="4.5" rx="2.25" fill="#141b34" stroke="#fff" stroke-width="1.4"/>
+  <circle cx="23.5" cy="32" r="3.2" fill="#141b34"/>
+  <circle cx="40.5" cy="32" r="3.2" fill="#141b34"/>
+  <path d="M32 41.2 c-2.6 -3.9 -7.6 -4.4 -11 -1.6 c-2.2 1.8 -4.3 1.3 -5 -.6 c-.6 1.9 .4 4.6 3.6 5.2 c3.8 .7 8.5 -.7 12.4 -3 c3.9 2.3 8.6 3.7 12.4 3 c3.2 -.6 4.2 -3.3 3.6 -5.2 c-.7 1.9 -2.8 2.4 -5 .6 c-3.4 -2.8 -8.4 -2.3 -11 1.6z" fill="#141b34"/>
+  <path d="M27 49.5 q5 3.8 10 0" fill="none" stroke="#141b34" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
