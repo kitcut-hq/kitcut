@@ -733,7 +733,9 @@ class Tools:
         return (
             "Rendered the spacing check at %d times. Read outputs/review/audit/sheet.png: every "
             'settled frame says "spacing: all clear" or names what breaks a rule in red; mid-cut '
-            "frames are not checked." % len(ts)
+            'frames are not checked. Lines starting "across the film" come from playing the whole '
+            "film: words that leave before they can be read, shapes that pop up from nothing, a "
+            "product left cut by the frame; ones far from your stills are listed by time." % len(ts)
         )
 
     def unspread(self, ts):

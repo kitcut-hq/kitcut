@@ -15,6 +15,7 @@ rendered from a side manifest, the film's own manifest untouched.
 """
 
 import os
+import re
 import io
 import sys
 import json
@@ -119,10 +120,9 @@ async def main():
         recipes.request({"id": RID, "brief": BRIEF, "pictures": refs}, 6)["pictures"] == refs,
         "the logo and five references are taken",
     )
-    refused(
-        {"id": RID, "brief": BRIEF, "font": "Comic Sans"},
-        1,
-        "a face the recipe has not got is refused",
+    check(
+        recipes.request({"id": RID, "brief": BRIEF, "font": "Fraunces"}, 1)["font"] == "Fraunces",
+        "any face is taken: there is no fixed shelf of faces",
     )
     q = recipes.request(
         {
@@ -155,6 +155,110 @@ async def main():
         kept["font"] == "DM Sans" and kept["ground"] == "light",
         "the brief's face and the style asked for are kept",
         kept,
+    )
+    st = recipes.draw(r, "x", {"brief": ""})
+    check("font" not in st and "font" not in r["draw"], "the face is never drawn", st)
+    check(
+        "yours to choose" in recipes.style_md(r, st),
+        "a brief with no face of its own leaves the face to Claude",
+    )
+    check(set(st) == set(recipes.STYLE), "every drawn choice is one of STYLE", sorted(st))
+    own = "# Brief: A\n\n**Font:** Inter (the brand's own)\n\n- mark: block\n"
+    check(recipes._brief_font(own, r) == "Inter", "a brief's **Font:** line is the brand's face")
+    out = recipes.brief_md(r, {"brief": own}, {**st, "font": "Inter"}, [])
+    check(
+        out.count("- mark:") == 1 and "- mark: block" in out and "- ground:" in out
+        and "- font:" not in out and "- music:" in out,
+        "a whole brief keeps the choices it states; the rest are drawn and added",
+        out,
+    )
+    check(
+        not {"verb", "type", "place", "rhythm", "change", "ending", "end"} & set(r["draw"]),
+        "the motion is never drawn: Claude decides it per brand",
+        sorted(r["draw"]),
+    )
+    rmd = open(os.path.join(r["_dir"], "recipe.md"), encoding="utf-8").read()
+    kit = open(os.path.join(r["_dir"], "craft.js"), encoding="utf-8").read()
+    named = sorted(set(re.findall(r"`?(RK\.[a-zA-Z]+)", rmd)) - {"RK.BEAT", "RK.SAFE"})
+    missing = [n for n in named if not re.search(r"\b%s = " % re.escape(n), kit)]
+    check(not missing, "every RK tool recipe.md names is in the kit", missing)
+    unexplained = [v for v in r["draw"]["palette"] if "`%s`" % v not in rmd]
+    check(not unexplained, "recipe.md explains every drawn music palette", unexplained)
+    hows = [v for v in ("rise", "drop", "slide", "flap", "fix", "stamp", "roll") if "'%s'" % v not in kit]
+    check(not hows, "every arrival recipe.md offers is one RK.text can draw", hows)
+    check(
+        "How it moves: yours to decide" in rmd
+        and "drawn `" not in rmd.replace("drawn `groove`", "")
+        and not re.search(r"five parts of two seconds|cut's job|Words rise out of a mask, letter by letter", rmd),
+        "recipe.md leaves the motion to Claude: no fixed 2 s parts, no cut per part, no drawn motion",
+    )
+    check(
+        "upper" not in kit and "toUpperCase" not in kit.replace("ch.toUpperCase()", "")
+        and not re.search(r"(?i)\bcapitals spaced|in capitals,|all caps", rmd)
+        and "never a line in capitals" in rmd,
+        "no line is ever set in capitals: the kit has no upper, recipe.md says so",
+    )
+    check(set(recipes.DESCRIBED) == set(recipes.ROLES), "every picture role is described to Claude")
+    ph = recipes.request({"id": RID, "brief": BRIEF, "pictures": {"logo": 1, "photo": 2, "photo2": 3}}, 3)
+    check(ph["pictures"] == {"logo": 1, "photo": 2, "photo2": 3}, "product photos are taken", ph["pictures"])
+    check(
+        "## Photos are shown as they are" in rmd and "Never redrawn" in rmd and "Never invent a photo" in rmd,
+        "recipe.md shows the person's photos as they are and never invents one",
+    )
+    check("The end is this film's own" in rmd, "recipe.md leaves the end's layout to the film")
+    check("**How the film goes:**" in rmd, "recipe.md follows the steps a brief lays out")
+    # a product photo: a wall lit from one side above a lighter table, a product off centre, a soft shadow
+    import tempfile  # noqa: PLC0415
+    from PIL import Image as _I, ImageDraw as _D  # noqa: PLC0415
+
+    tmp = tempfile.mkdtemp()
+    im = _I.new("RGB", (600, 900))
+    px = im.load()
+    for y in range(900):
+        for x in range(600):
+            base = (205, 188, 168) if y < 600 else (225, 212, 196)
+            px[x, y] = tuple(int(v * (1.04 - 0.08 * x / 600)) for v in base)
+    dr = _D.Draw(im)
+    dr.ellipse([140, 700, 460, 760], fill=(185, 170, 152))  # its shadow: the ground, darker
+    dr.rectangle([160, 420, 440, 720], fill=(245, 245, 240))
+    dr.rectangle([200, 470, 400, 560], fill=(30, 30, 30))
+    im.save(os.path.join(tmp, "product.jpg"), quality=92)
+    pi = recipes.photo_info(os.path.join(tmp, "product.jpg"))
+    sb = pi and pi["subject"]
+    check(
+        pi and pi["kind"] == "object" and abs(sb["x"] - 160) < 16 and abs(sb["y"] - 420) < 16
+        and abs(sb["x"] + sb["w"] - 440) < 16 and abs(sb["y"] + sb["h"] - 720) < 20,
+        "the studio finds the product in a photo, its shadow left out",
+        pi,
+    )
+    import random  # noqa: PLC0415
+
+    rnd = random.Random(3)
+    noisy = _I.new("RGB", (400, 500))
+    dn = _D.Draw(noisy)
+    for _ in range(400):
+        x, y = rnd.randrange(400), rnd.randrange(500)
+        dn.rectangle([x, y, x + rnd.randrange(10, 80), y + rnd.randrange(10, 80)], fill=tuple(rnd.randrange(256) for _ in range(3)))
+    noisy.save(os.path.join(tmp, "room.jpg"))
+    check(recipes.photo_info(os.path.join(tmp, "room.jpg"))["kind"] == "scene", "a busy picture is a scene: no single product")
+    check(recipes.photo_info(os.path.join(tmp, "missing.jpg")) is None, "an unreadable picture has no finding")
+    check("whole and centred" in recipes.photo_note(pi), "the brief tells Claude where the product sits", recipes.photo_note(pi))
+    aud = open(os.path.join(r["_dir"], "audit.js"), encoding="utf-8").read()
+    check(
+        all(k in kit for k in ("RK.photoInfo = ", "RK.readFor = ", "TL.SENT", "RK.__check.before"))
+        and all(k in aud for k in ("RK.audit = ", "RK.timeline = ", "function wholeFilm", "RK.__check = "))
+        and "function wholeFilm" not in kit and "RK.audit = " not in kit,
+        "the kit keeps products whole; the check (audit.js, never read by Claude) plays the whole film",
+    )
+    check(
+        "keeps it whole and\n  centred in any window" in rmd and "`RK.readFor(words)`" in rmd
+        and "Nothing appears from nothing:" in rmd and "plays the whole film" in rmd
+        and "frame of its own" not in rmd and "**The window is big.**" not in rmd,
+        "recipe.md: round 1's rules and one line each for whole products, reading time and no pops",
+    )
+    check(
+        "rec('window'" not in kit and "nothing is drawn from y" not in aud,
+        "no photo-size, frame-per-photo or empty-band checks (dropped after round 3)",
     )
     md = recipes.brief_md(r, q, recipes.draw(r, "x", q), [("logo", "the brand's logo")])
     check(
@@ -216,12 +320,14 @@ async def main():
             and m["cover"] is False
             and "vo" not in m
             and "captions" not in m
-            and m["data"] == {"content": "content.json"},
-            "its manifest: tall, the whole frame, no narration, its words in content.json",
+            and m["data"] == {"content": "content.json", "photos": "recipe/photos.json"},
+            "its manifest: tall, the whole frame, no narration, its words in content.json, its photos' findings",
             m,
         )
         check(
             m["head"]["scripts"] == ["recipe/craft.js"]
+            and json.load(open(recipes.audit_manifest(f), encoding="utf-8"))["head"]["scripts"]
+            == ["recipe/craft.js", "recipe/audit.js"]
             and m["fonts"]
             == [
                 {
@@ -231,7 +337,7 @@ async def main():
                     "load": "400 700",
                 }
             ],
-            "the kit runs before film.js; the face is the brief's",
+            "the kit runs before film.js (the check's audit.js only in the check's manifest); the face is the brief's",
             (m.get("head"), m.get("fonts")),
         )
         check(
@@ -243,7 +349,7 @@ async def main():
         check(
             all(
                 os.path.isfile(f.path("recipe", n))
-                for n in ("recipe.md", "craft.js", "brief.md", "audit.json")
+                for n in ("recipe.md", "craft.js", "audit.js", "brief.md", "audit.json", "examples.md", "examples.png")
             ),
             "the recipe's rules, kit and the brief are in its folder",
         )
@@ -278,6 +384,16 @@ async def main():
             "recipe/recipe.md" in first and "recipe_check" in first and "10 seconds" in first,
             "the first message points at the recipe, the kit, the brief and the check",
             first[:200],
+        )
+        recipes.DRAFT = True
+        try:
+            draft = agent.ask(f)
+        finally:
+            recipes.DRAFT = False
+        check(
+            "first draft" in draft and "recipe_check once" in draft and "Finish only when" not in draft
+            and "Finish only when" in first,
+            "a draft (bakeoff --draft) writes once, checks once and stops; a film checks until clear",
         )
         tl = Tools(f, server.SCHED, lambda ev: None)
         made = tools_mod.create_sdk_mcp_server

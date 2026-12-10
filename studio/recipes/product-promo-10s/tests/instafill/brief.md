@@ -15,9 +15,4 @@
 
 **Colours:** {"bg": "#ffffff", "accent": "#f5a623", "pop": "#2486fc"}, read from the site (amber from the logo, the blue of its links and buttons; the site's green #11d483 marks success).
 
-**The style drawn for this film** (the studio's draw; keep it unless the content gives a real reason not to, and say the reason in notes.md):
-- ground: light (`RK.roles(colors, 'light', 'split')`)
-- font: Inter, weight 800, tracking -0.03 (loaded; use it for everything)
-- type: left-aligned; marked words: block
-- groove: broken
-- texture: none
+**Font:** Inter (the brand's own)

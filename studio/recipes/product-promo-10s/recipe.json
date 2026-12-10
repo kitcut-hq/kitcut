@@ -22,9 +22,10 @@
   "draw": {
     "ground": ["dark", "light"],
     "harmony": ["split", "triadic", "analogous"],
-    "font": ["Oswald", "Sofia Sans Condensed", "Rubik", "Inter Tight", "Montserrat"],
     "align": ["left", "left", "center"],
     "mark": ["colour", "block"],
-    "groove": ["four", "half", "broken"]
+    "groove": ["four", "half", "broken"],
+    "palette": ["keys", "mallets", "pluck"],
+    "chords": ["1", "2", "3", "4"]
   }
 }

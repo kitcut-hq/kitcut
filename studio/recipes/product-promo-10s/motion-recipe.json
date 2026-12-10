@@ -1,0 +1,227 @@
+{
+ "01-kitcut": {
+  "dur": 10.0,
+  "cuts": 2,
+  "cut_times": [
+   1.63,
+   5.7
+  ],
+  "still": 0.438,
+  "energy": 0.0329,
+  "burstiness": 1.42,
+  "quiet_bins": 0.32,
+  "big_moves": 0.047,
+  "thirds": [
+   0.31,
+   0.34,
+   0.35
+  ],
+  "left": 0.53
+ },
+ "02-instafill": {
+  "dur": 10.0,
+  "cuts": 1,
+  "cut_times": [
+   7.8
+  ],
+  "still": 0.445,
+  "energy": 0.0313,
+  "burstiness": 1.16,
+  "quiet_bins": 0.26,
+  "big_moves": 0.05,
+  "thirds": [
+   0.44,
+   0.39,
+   0.17
+  ],
+  "left": 0.5
+ },
+ "03-misterblocks": {
+  "dur": 10.0,
+  "cuts": 2,
+  "cut_times": [
+   1.77,
+   5.73
+  ],
+  "still": 0.475,
+  "energy": 0.0343,
+  "burstiness": 1.48,
+  "quiet_bins": 0.26,
+  "big_moves": 0.067,
+  "thirds": [
+   0.28,
+   0.46,
+   0.25
+  ],
+  "left": 0.52
+ },
+ "04-misterblocks-business": {
+  "dur": 10.0,
+  "cuts": 2,
+  "cut_times": [
+   3.77,
+   5.77
+  ],
+  "still": 0.452,
+  "energy": 0.0324,
+  "burstiness": 1.26,
+  "quiet_bins": 0.21,
+  "big_moves": 0.047,
+  "thirds": [
+   0.29,
+   0.5,
+   0.21
+  ],
+  "left": 0.54
+ },
+ "05-kitcut-references": {
+  "dur": 10.0,
+  "cuts": 1,
+  "cut_times": [
+   5.73
+  ],
+  "still": 0.505,
+  "energy": 0.0267,
+  "burstiness": 1.31,
+  "quiet_bins": 0.32,
+  "big_moves": 0.027,
+  "thirds": [
+   0.29,
+   0.32,
+   0.39
+  ],
+  "left": 0.51
+ },
+ "06-instafill-2": {
+  "dur": 10.0,
+  "cuts": 1,
+  "cut_times": [
+   3.73
+  ],
+  "still": 0.492,
+  "energy": 0.0281,
+  "burstiness": 1.27,
+  "quiet_bins": 0.26,
+  "big_moves": 0.04,
+  "thirds": [
+   0.34,
+   0.47,
+   0.19
+  ],
+  "left": 0.52
+ },
+ "07-misterblocks-2": {
+  "dur": 10.0,
+  "cuts": 1,
+  "cut_times": [
+   5.77
+  ],
+  "still": 0.334,
+  "energy": 0.0359,
+  "burstiness": 1.11,
+  "quiet_bins": 0.16,
+  "big_moves": 0.05,
+  "thirds": [
+   0.24,
+   0.45,
+   0.3
+  ],
+  "left": 0.5
+ },
+ "08-misterblocks-business-2": {
+  "dur": 10.0,
+  "cuts": 1,
+  "cut_times": [
+   5.77
+  ],
+  "still": 0.428,
+  "energy": 0.0297,
+  "burstiness": 1.26,
+  "quiet_bins": 0.32,
+  "big_moves": 0.043,
+  "thirds": [
+   0.4,
+   0.34,
+   0.26
+  ],
+  "left": 0.51
+ },
+ "09-inkwell": {
+  "dur": 10.0,
+  "cuts": 2,
+  "cut_times": [
+   3.7,
+   7.63
+  ],
+  "still": 0.515,
+  "energy": 0.0279,
+  "burstiness": 1.58,
+  "quiet_bins": 0.32,
+  "big_moves": 0.04,
+  "thirds": [
+   0.35,
+   0.37,
+   0.28
+  ],
+  "left": 0.56
+ },
+ "10-penny": {
+  "dur": 10.0,
+  "cuts": 3,
+  "cut_times": [
+   1.8,
+   3.77,
+   5.77
+  ],
+  "still": 0.448,
+  "energy": 0.0349,
+  "burstiness": 1.35,
+  "quiet_bins": 0.21,
+  "big_moves": 0.047,
+  "thirds": [
+   0.28,
+   0.43,
+   0.29
+  ],
+  "left": 0.49
+ },
+ "11-relay": {
+  "dur": 10.0,
+  "cuts": 4,
+  "cut_times": [
+   1.7,
+   3.73,
+   5.77,
+   7.8
+  ],
+  "still": 0.478,
+  "energy": 0.0336,
+  "burstiness": 1.34,
+  "quiet_bins": 0.21,
+  "big_moves": 0.04,
+  "thirds": [
+   0.37,
+   0.36,
+   0.27
+  ],
+  "left": 0.54
+ },
+ "12-lingoloop": {
+  "dur": 10.0,
+  "cuts": 1,
+  "cut_times": [
+   5.73
+  ],
+  "still": 0.465,
+  "energy": 0.0288,
+  "burstiness": 1.41,
+  "quiet_bins": 0.26,
+  "big_moves": 0.033,
+  "thirds": [
+   0.28,
+   0.38,
+   0.34
+  ],
+  "left": 0.51
+ }
+}

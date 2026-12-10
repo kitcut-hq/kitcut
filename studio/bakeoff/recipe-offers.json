@@ -1,0 +1,95 @@
+{
+ "about": "The product-promo-10s recipe on promotional offers (2026-12-09): eight invented brands (.example addresses), one per kind of offer, after the change that left the motion and the face to Claude, with the 17 ad templates as examples.",
+ "seconds": 10,
+ "frame": "9:16",
+ "prompts": [
+  {
+   "id": "offer-brightnook",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/offer-brightnook/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/offer-brightnook/pics/brightnook-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  },
+  {
+   "id": "offer-tuneform",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/offer-tuneform/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/offer-tuneform/pics/tuneform-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  },
+  {
+   "id": "offer-kettlecraft",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/offer-kettlecraft/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/offer-kettlecraft/pics/kettlecraft-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  },
+  {
+   "id": "offer-sockhop",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/offer-sockhop/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/offer-sockhop/pics/sockhop-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  },
+  {
+   "id": "offer-framewell",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/offer-framewell/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/offer-framewell/pics/framewell-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  },
+  {
+   "id": "offer-snowfern",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/offer-snowfern/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/offer-snowfern/pics/snowfern-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  },
+  {
+   "id": "offer-bloomcrate",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/offer-bloomcrate/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/offer-bloomcrate/pics/bloomcrate-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  },
+  {
+   "id": "offer-calmbay",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/offer-calmbay/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/offer-calmbay/pics/calmbay-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  }
+ ]
+}

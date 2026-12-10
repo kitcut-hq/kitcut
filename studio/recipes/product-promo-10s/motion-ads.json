@@ -1,0 +1,276 @@
+{
+ "t-app-ad": {
+  "dur": 8.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.494,
+  "energy": 0.0183,
+  "burstiness": 1.46,
+  "quiet_bins": 0.4,
+  "big_moves": 0.013,
+  "thirds": [
+   0.2,
+   0.47,
+   0.33
+  ],
+  "left": 0.5
+ },
+ "t-bar-line": {
+  "dur": 10.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.411,
+  "energy": 0.0173,
+  "burstiness": 1.07,
+  "quiet_bins": 0.37,
+  "big_moves": 0.0,
+  "thirds": [
+   0.23,
+   0.56,
+   0.21
+  ],
+  "left": 0.52
+ },
+ "t-before-after": {
+  "dur": 9.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.338,
+  "energy": 0.0924,
+  "burstiness": 0.66,
+  "quiet_bins": 0.12,
+  "big_moves": 0.23,
+  "thirds": [
+   0.31,
+   0.44,
+   0.25
+  ],
+  "left": 0.51
+ },
+ "t-book-now": {
+  "dur": 9.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.294,
+  "energy": 0.0268,
+  "burstiness": 1.01,
+  "quiet_bins": 0.24,
+  "big_moves": 0.03,
+  "thirds": [
+   0.21,
+   0.54,
+   0.25
+  ],
+  "left": 0.49
+ },
+ "t-cafe-loop": {
+  "dur": 9.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.257,
+  "energy": 0.0289,
+  "burstiness": 1.29,
+  "quiet_bins": 0.29,
+  "big_moves": 0.045,
+  "thirds": [
+   0.32,
+   0.4,
+   0.28
+  ],
+  "left": 0.51
+ },
+ "t-flip-board": {
+  "dur": 10.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.391,
+  "energy": 0.0388,
+  "burstiness": 1.13,
+  "quiet_bins": 0.26,
+  "big_moves": 0.084,
+  "thirds": [
+   0.28,
+   0.45,
+   0.27
+  ],
+  "left": 0.5
+ },
+ "t-for-sale": {
+  "dur": 9.5,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.222,
+  "energy": 0.0522,
+  "burstiness": 0.75,
+  "quiet_bins": 0.0,
+  "big_moves": 0.085,
+  "thirds": [
+   0.39,
+   0.55,
+   0.06
+  ],
+  "left": 0.5
+ },
+ "t-fresh-food": {
+  "dur": 9.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.435,
+  "energy": 0.0643,
+  "burstiness": 0.89,
+  "quiet_bins": 0.24,
+  "big_moves": 0.178,
+  "thirds": [
+   0.31,
+   0.42,
+   0.28
+  ],
+  "left": 0.51
+ },
+ "t-game-ad": {
+  "dur": 9.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.257,
+  "energy": 0.0492,
+  "burstiness": 0.97,
+  "quiet_bins": 0.18,
+  "big_moves": 0.1,
+  "thirds": [
+   0.35,
+   0.35,
+   0.3
+  ],
+  "left": 0.48
+ },
+ "t-holiday-hours": {
+  "dur": 10.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.559,
+  "energy": 0.0498,
+  "burstiness": 1.27,
+  "quiet_bins": 0.42,
+  "big_moves": 0.124,
+  "thirds": [
+   0.27,
+   0.53,
+   0.2
+  ],
+  "left": 0.49
+ },
+ "t-home-service": {
+  "dur": 9.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.372,
+  "energy": 0.0278,
+  "burstiness": 1.06,
+  "quiet_bins": 0.18,
+  "big_moves": 0.048,
+  "thirds": [
+   0.44,
+   0.4,
+   0.16
+  ],
+  "left": 0.49
+ },
+ "t-offer-ad": {
+  "dur": 5.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.826,
+  "energy": 0.0041,
+  "burstiness": 2.1,
+  "quiet_bins": 0.78,
+  "big_moves": 0.007,
+  "thirds": [
+   0.23,
+   0.37,
+   0.4
+  ],
+  "left": 0.55
+ },
+ "t-product-label": {
+  "dur": 9.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.372,
+  "energy": 0.0422,
+  "burstiness": 0.97,
+  "quiet_bins": 0.18,
+  "big_moves": 0.115,
+  "thirds": [
+   0.25,
+   0.45,
+   0.3
+  ],
+  "left": 0.49
+ },
+ "t-restaurant-plate": {
+  "dur": 10.0,
+  "cuts": 1,
+  "cut_times": [
+   7.37
+  ],
+  "still": 0.552,
+  "energy": 0.0354,
+  "burstiness": 1.22,
+  "quiet_bins": 0.42,
+  "big_moves": 0.094,
+  "thirds": [
+   0.27,
+   0.34,
+   0.39
+  ],
+  "left": 0.52
+ },
+ "t-service-ad": {
+  "dur": 8.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.485,
+  "energy": 0.0294,
+  "burstiness": 1.14,
+  "quiet_bins": 0.4,
+  "big_moves": 0.05,
+  "thirds": [
+   0.3,
+   0.54,
+   0.16
+  ],
+  "left": 0.58
+ },
+ "t-shop-photos": {
+  "dur": 9.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.532,
+  "energy": 0.0407,
+  "burstiness": 1.05,
+  "quiet_bins": 0.35,
+  "big_moves": 0.108,
+  "thirds": [
+   0.16,
+   0.52,
+   0.32
+  ],
+  "left": 0.49
+ },
+ "t-three-tips": {
+  "dur": 12.0,
+  "cuts": 0,
+  "cut_times": [],
+  "still": 0.549,
+  "energy": 0.0282,
+  "burstiness": 1.38,
+  "quiet_bins": 0.43,
+  "big_moves": 0.042,
+  "thirds": [
+   0.29,
+   0.43,
+   0.28
+  ],
+  "left": 0.52
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "about": "The product-promo-10s recipe with the person's photos (2026-12-09): three brands, each with real product photos shown as they are, after the photo role and the rules that photos are never redrawn and the end is each film's own. From round 3 (photos3) Kettlecraft shows two photos without the maker's name (toaster-plain, coffee-maker-plain); rounds 1-2 used kettle, toaster and coffee-maker.",
+ "seconds": 10,
+ "frame": "9:16",
+ "prompts": [
+  {
+   "id": "photo-kettlecraft",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/photo-kettlecraft/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/photo-kettlecraft/pics/kettlecraft-logo.png",
+    "studio/recipes/product-promo-10s/tests/photo-kettlecraft/pics/toaster-plain.png",
+    "studio/recipes/product-promo-10s/tests/photo-kettlecraft/pics/coffee-maker-plain.png"
+   ],
+   "pictures": {
+    "logo": 1,
+    "photo": 2,
+    "photo2": 3
+   }
+  },
+  {
+   "id": "photo-brightnook",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/photo-brightnook/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/photo-brightnook/pics/brightnook-logo.png",
+    "studio/recipes/product-promo-10s/tests/photo-brightnook/pics/room-red-lamp.jpg",
+    "studio/recipes/product-promo-10s/tests/photo-brightnook/pics/room-cream-sofa.jpg",
+    "studio/recipes/product-promo-10s/tests/photo-brightnook/pics/room-mustard-chair.jpg",
+    "studio/recipes/product-promo-10s/tests/photo-brightnook/pics/room-pink-pendant.jpg"
+   ],
+   "pictures": {
+    "logo": 1,
+    "photo": 2,
+    "photo2": 3,
+    "photo3": 4,
+    "photo4": 5
+   }
+  },
+  {
+   "id": "photo-movo",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/photo-movo/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/photo-movo/pics/movo-logo.png",
+    "studio/recipes/product-promo-10s/tests/photo-movo/pics/movo-card.png"
+   ],
+   "pictures": {
+    "logo": 1,
+    "photo": 2
+   }
+  }
+ ]
+}

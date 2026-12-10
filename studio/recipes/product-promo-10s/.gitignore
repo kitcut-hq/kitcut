@@ -1,6 +1,7 @@
 # what a test run copies in or renders; the recipe, the kit and the check live one folder up
 tests/*/recipe.md
 tests/*/craft.js
+tests/*/audit.js
 tests/*/render.sh
 tests/*/review/
 tests/*/audit.json
@@ -13,5 +14,14 @@ tests/*/content.json
 tests/*/notes.md
 !tests/kit-check/film.js
 !tests/kit-check/content.json
+!tests/motion-check/film.js
+!tests/motion-check/content.json
 # pictures from a Canva template (its photos are not ours to pass on): kept on this machine only
 tests/kitcut-references/pics/reference*.jpg
+# product photos found on the web for the photo tests (not ours to pass on): kept on this machine only
+tests/photo-*/pics/*.jpg
+tests/photo-movo/pics/movo-card.png
+tests/photo-kettlecraft/pics/*-plain.png
+# real companies' logos taken from the web for tests: kept on this machine only
+tests/calcom/pics/*.png
+tests/raycast/pics/*.png

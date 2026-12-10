@@ -10,7 +10,7 @@ P="Make the film this folder's brief asks for. First read recipe.md, then craft.
 for d in "$@"; do
   F=${d:a}; [[ -f $F/brief.md ]] || { echo "$d: no brief.md"; continue; }
   rm -rf $F/review $F/film.js $F/content.json $F/notes.md $F/run.log $F/audit.json $F/sketch-audit.json
-  cp $H/recipe.md $H/craft.js $H/render.sh $F/
+  cp $H/recipe.md $H/craft.js $H/audit.js $H/render.sh $F/
   ( cd $F && claude -p "$P" --model claude-opus-5-5 --setting-sources "" --strict-mcp-config --disable-slash-commands --no-session-persistence \
       --tools "Read,Write,Edit,Bash,Glob" --allowedTools "Read" "Write" "Edit" "Glob" "Bash(./render.sh:*)" "Bash(node --check:*)" \
       --output-format text > $F/run.log 2>&1; echo "$d exit $?" ) &

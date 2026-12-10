@@ -1,0 +1,79 @@
+{
+ "about": "The product-promo-10s recipe after the motion change (2026-12-09: the studio draws the motion too; the kit gained the ad templates' tools): the four test brands, and two new real ones, made by the studio, to compare against the films made before the change.",
+ "seconds": 10,
+ "frame": "9:16",
+ "prompts": [
+  {
+   "id": "kitcut",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/kitcut/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/kitcut/pics/kitcut-logo.png",
+    "studio/recipes/product-promo-10s/tests/kitcut/pics/kitcut-home.jpg"
+   ],
+   "pictures": {
+    "logo": 1,
+    "shot": 2
+   }
+  },
+  {
+   "id": "instafill",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/instafill/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/instafill/pics/instafill-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  },
+  {
+   "id": "misterblocks",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/misterblocks/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/misterblocks/pics/misterblocks.png",
+    "studio/recipes/product-promo-10s/tests/misterblocks/pics/mb-screen.png"
+   ],
+   "pictures": {
+    "logo": 1,
+    "shot": 2
+   }
+  },
+  {
+   "id": "misterblocks-business",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/misterblocks-business/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/misterblocks-business/pics/misterblocks.png",
+    "studio/recipes/product-promo-10s/tests/misterblocks-business/pics/mixer-build.jpg"
+   ],
+   "pictures": {
+    "logo": 1,
+    "shot": 2
+   }
+  },
+  {
+   "id": "raycast",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/raycast/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/raycast/pics/raycast-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  },
+  {
+   "id": "calcom",
+   "recipe": "product-promo-10s",
+   "brief": "studio/recipes/product-promo-10s/tests/calcom/brief.md",
+   "attach": [
+    "studio/recipes/product-promo-10s/tests/calcom/pics/calcom-logo.png"
+   ],
+   "pictures": {
+    "logo": 1
+   }
+  }
+ ]
+}

@@ -37,22 +37,24 @@ round kids' films and stories stay as they are.
 | `recipe.md` | the rules: the source of truth for how these films are made |
 | `craft.js` | the kit, `window.RK`, on top of the engine (`sketch/kit.js`): clock, eases, colour roles, type fitting, shapes and morphs (smooth corners), cuts, pictures, logo, button, sound from the clock, and the spacing check (`RK.audit`) |
 | `render.sh`, `run.sh`, `bakeoff.sh`, `bakeoff_page.py` | the check Claude runs, a fresh-Claude test per brief, and films plus a comparison page |
-| `tests/<brand>/` | real brands to test with (`brief.md`, `pics/`, `sketch.json`), and `kit-check/`, a hand-written film that exercises the kit |
+| `tests/<brand>/` | real brands to test with (`brief.md`, `pics/`, `sketch.json`); `kit-check/` and `motion-check/`, hand-written films that exercise the kit |
+| `MOTION.md`, `motion-*.json` | why the films moved alike: the 17 ad templates against the recipe's films, measured (2026-12-09) |
 
 **Its settings:**
 - tall (1080 x 1920);
-- 10 s at 120 bpm: five 2 s parts (hook, product, proof, turn, call to action), with cuts ending on
-  the downbeats;
+- 10 s at 120 bpm: five jobs in order (hook, product, proof, turn, call to action), their lengths
+  the drawn rhythm, every move landing on a beat;
 - music and sound effects only, no voice.
 
 **What `recipe.md` covers:**
 - what Claude is given and what it writes;
 - the clock;
-- the look: flat; one colour field per scene; few, big things; big things run off the frame; nothing
+- the look: flat; one colour field at a time; few, big things; big things run off the frame; nothing
   stands empty; one object; poster type; the real logo; colour from roles; the safe area;
 - space: things are clearly in, clearly out or clearly on; centred on the ink; highlights with room
   beside them;
-- motion, cuts chosen by what changes, sound, the do-nots, and the check.
+- the drawn choices (how the object changes, how the type arrives, where it sits, the rhythm, how the
+  ground changes, the ending, the music), motion (nothing dead still), sound, the do-nots, the check.
 
 **The rule for fixes:** every fix goes into `recipe.md` or `craft.js`, never into a brief. A test only
 shows whether the recipe and the kit are right.
@@ -63,14 +65,19 @@ Plain Claude converges on one look per genre, so the studio draws each film's st
 in the brief, where Claude keeps it unless the content gives a written reason:
 - **ground:** dark or light;
 - **colour harmony:** for a suggested pop;
-- **font:** the brand's own, the reference's, or the poster-sans shelf (Oswald, Sofia Sans, Rubik,
-  Inter Tight, Montserrat; no serif unless the reference shows one);
+- **font:** the brand's own, or the poster-sans shelf (Oswald, Sofia Sans, Rubik, Inter Tight,
+  Montserrat); a reference never sets the type;
 - **type alignment;**
 - **marked words:** colour or block;
-- **groove:** four, half or broken;
-- **texture:** none or the split-flap board.
+- **music:** groove (four, half, broken), palette (keys, mallets, pluck), chord order (1-4).
 
-The draw is seeded by the film's id and leaves out the account's last few values of each choice.
+The motion is never drawn (the owner, 2026-12-09): Claude decides how each film moves from its brand
+and writes the idea first in `notes.md`. `recipe.md` ("How it moves") shows the range the ad
+templates used, names the defaults that made the films alike, and offers the kit as a toolbox.
+
+The draw is seeded by the film's id. A brief keeps whatever it states (a brand's **Font:**, any
+"- key: value" line), and the studio adds the rest. Still to do: leave out the account's last few
+values of each choice.
 
 ## 4. The flow: words, shots, then the film
 
@@ -177,3 +184,9 @@ Recipe films ride the template films' rails:
    drawn style and the poster sans stay. A film led by its references, type and mood included, is
    another recipe, still to make. Tested with KitCut and five Instagram posts (`tests/kitcut-references/`):
    the colours came from them, the serif and the photo-led mood did not, as intended.
+9. **Motion (2026-12-09):** the recipe keeps the structure (the jobs in order: the hook at once, the
+   logo and its information at the end) and the craft rules (flat, few big things, spacing, the safe
+   area, the real logo, nothing empty), and leaves the motion to Claude per brand: no fixed 2 s grid,
+   no cut per part, no single type entrance or place, no fixed end card, and no drawn motion choices.
+   The kit's new tools (flip, grow, sheet, band, throw and land, steps, zoom, more ways for words to
+   arrive) are a toolbox, not a menu. Not limited to the 17 ad templates.

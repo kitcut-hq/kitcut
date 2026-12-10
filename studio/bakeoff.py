@@ -214,6 +214,10 @@ def worker(spec_path):
     )  # no note: the films of a set must not steer each other
     media.enabled = lambda: False  # a bake-off film stays on this machine
     if spec.get("mode") == "recipe":  # written from a recipe's rules and kit (recipes.py)
+        if spec.get("draft"):  # one pass and one check: the plan and composition, cheaply
+            import recipes
+
+            recipes.DRAFT = True
         with open(spec["brief"], encoding="utf-8") as f:
             brief = f.read()
         film = agent.recipe_film(
@@ -285,6 +289,7 @@ def worker(spec_path):
             "prompt_id": spec["id"],
             "arm": spec["arm"],
             "mode": spec.get("mode", "prompt"),
+            "draft": bool(spec.get("draft")),
             "length": film.length,
             "tree": tree,
             "commit": spec["commit"],
@@ -397,6 +402,7 @@ def run_arm(args, s, root, repo):
             "commit": commit,
             "dirty": dirty,
             "mode": args.mode,
+            **({"draft": True} if args.draft else {}),
             **({"templates": os.path.abspath(args.templates)} if args.templates else {}),
             **({"frame": p.get("frame") or s["frame"]} if p.get("frame") or s.get("frame") else {}),
         }
@@ -914,6 +920,12 @@ def main():
         "recipe: each prompt's brief and pictures written from its recipe (recipes.py)",
     )
     ap.add_argument("--templates", help="the templates folder the films are made from")
+    ap.add_argument(
+        "--draft",
+        action="store_true",
+        help="with --mode recipe: a first draft only (one pass, one check, no fixing), to look at "
+        "a plan's composition for less",
+    )
     args = ap.parse_args()
     s = load_set(args.set)
     repo = main_checkout()

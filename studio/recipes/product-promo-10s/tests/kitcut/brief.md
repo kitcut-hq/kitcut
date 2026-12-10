@@ -15,9 +15,4 @@
 
 **Colours:** {"bg": "#111127", "accent": "#ffb52e", "pop": "#66f1c2"}, the brand's own colours (midnight, amber, and the mint of the logo's wedge).
 
-**The style drawn for this film** (the studio's draw; keep it unless the content gives a real reason not to, and say the reason in notes.md):
-- ground: dark (`RK.roles(colors, 'dark', 'split')`)
-- font: DM Sans, weight 700, tracking -0.03 (loaded; use it for everything)
-- type: left-aligned; marked words: colour
-- groove: four
-- texture: none
+**Font:** DM Sans (the brand's own)

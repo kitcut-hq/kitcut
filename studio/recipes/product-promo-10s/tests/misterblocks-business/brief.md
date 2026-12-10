@@ -15,9 +15,4 @@
 
 **Colours:** {"bg": "#141b34", "accent": "#ffc531", "pop": "#e3342f"}, the brand's own colours (navy, brick yellow, red).
 
-**The style drawn for this film** (the studio's draw; keep it unless the content gives a real reason not to, and say the reason in notes.md):
-- ground: light (`RK.roles(colors, 'light', 'split')`)
-- font: Bricolage Grotesque, weight 800, tracking -0.02 (loaded; use it for everything)
-- type: left-aligned; marked words: colour
-- groove: half
-- texture: none
+**Font:** Bricolage Grotesque (the brand's own)
