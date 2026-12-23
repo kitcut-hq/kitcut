@@ -6068,7 +6068,7 @@ A prompt-to-film web app on this engine, set up with `pip install -r requirement
 
 - `python studio/server.py` (or `studio\serve.ps1`, with a public tunnel) serves a page on
   127.0.0.1:8765 with one prompt box and a JSON API; the public site is create.kitcut.ai.
-- Claude (always Opus 5.5, `MODEL` in `agent.py`), through the Claude Agent SDK, writes the
+- Claude (Opus 5.6 by default, `MODEL` in `agent.py`; a paid plan may pick Opus 5.5 or Fable 5.2), through the Claude Agent SDK, writes the
   narration, `film.js`, `score.json` and `sfx.json` (and for the painted look, the paintings),
   reviews its own stills, and the studio renders the MP4.
 - **Several films are made at once, each in a sandbox of its own**: a folder per film under

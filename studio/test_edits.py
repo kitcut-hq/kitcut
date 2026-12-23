@@ -191,6 +191,13 @@ async def main():
         "an asking, cleaned; Fable is at medium effort",
         a,
     )
+    for opus in ("claude-opus-5-6", "claude-opus-5-5"):
+        a = edits.clean("bigger", [], 1, {"model": opus, "effort": "high"})
+        check(
+            a[3] == {"model": opus, "effort": "high"},
+            "%s is a model an edit may name, with any effort" % opus,
+            a,
+        )
     check(
         edits.clean("", [{"x": 0.1, "y": 0.1, "text": "redder"}], 1, {})[0] == "",
         "a mark's note alone is an asking",

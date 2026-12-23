@@ -31,9 +31,10 @@ the day's budget still holds.
                                  queue. X-At-Once: N (from the site, for a plan that allows it):
                                  the account may have N films in the making instead of one.
                                  "listed": false keeps it out of the gallery (link-only).
-                                 "model": "claude-opus-5-5" | "claude-fable-5-2" and "effort":
-                                 low | medium | high | xhigh | max (from the site, paid plans):
-                                 the film's own Claude model and effort (film.CLAUDE_MODELS).
+                                 "model": "claude-opus-5-6" | "claude-opus-5-5" |
+                                 "claude-fable-5-2" and "effort": low | medium | high | xhigh |
+                                 max (from the site, paid plans): the film's own Claude model
+                                 and effort (film.CLAUDE_MODELS).
                                  "auto_length": true (from the site, paid plans): Claude picks
                                  the length, "seconds" the longest it may be; the record's
                                  "length" is the length picked once it is (agent.pick_length).
