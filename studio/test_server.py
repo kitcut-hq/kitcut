@@ -910,7 +910,8 @@ async def main():
             json={"prompt": "x" * 10, "seconds": 15, "model": "claude-opus-5-5"},
             headers=auth | {"X-Client-Ip": "u:o55"},
         )
-        o55 = films.Film.open((await r.json()).get("id", ""))
+        o55_id = (await r.json()).get("id", "")
+        o55 = films.Film.open(o55_id)
         check(
             r.status == 202 and o55.claude_model == "claude-opus-5-5",
             "a film naming Opus 5.5 is accepted and keeps it",
@@ -920,10 +921,20 @@ async def main():
             json={"prompt": "x" * 10, "seconds": 15},
             headers=auth | {"X-Client-Ip": "u:o56"},
         )
-        o56 = films.Film.open((await r.json()).get("id", ""))
+        o56_id = (await r.json()).get("id", "")
+        o56 = films.Film.open(o56_id)
         check(
             r.status == 202 and o56.claude_model is None,
             "a film naming no model keeps none, so the studio's MODEL runs it",
+        )
+        # put both down, so the films after this count only their own (from this machine, which
+        # may cancel any)
+        for jid in (o55_id, o56_id):
+            await c.post("/api/films/%s/cancel" % jid, headers=auth)
+        ended = [(await wait_for(c, auth, jid, limit=60)).get("status") for jid in (o55_id, o56_id)]
+        check(
+            all(s in ("cancelled", "done", "error") for s in ended),
+            "and neither is left running or queued (%s)" % ended,
         )
 
         # ------------------------------------------------ three films at once, three clients
