@@ -875,6 +875,67 @@ async def main():
             and (plain.claude_model, plain.claude_effort) == (None, None),
             "a film keeps the model and effort chosen for it, and nothing else",
         )
+        # the default is Opus 5.6, Opus 5.5 stays a choice at the same rate, and every model the
+        # studio accepts or runs has a price row (a missing one would raise in _price)
+        check(
+            agent.MODEL == "claude-opus-5-6"
+            and list(films.CLAUDE_MODELS)
+            == ["claude-opus-5-6", "claude-opus-5-5", "claude-fable-5-2"]
+            and films.CLAUDE_MODELS["claude-opus-5-5"] == films.CLAUDE_MODELS[agent.MODEL] == 1.0,
+            "Opus 5.6 is the default, Opus 5.5 and Fable 5.2 stay choices, 5.5 at the same rate",
+        )
+        check(
+            all(m in agent.PRICES for m in [*films.CLAUDE_MODELS, agent.MODEL]),
+            "every model the studio accepts or runs has a price row",
+        )
+        tokens = {
+            "input": 1000,
+            "output": 2000,
+            "cache_read": 100000,
+            "cache_write_5m": 3000,
+            "cache_write_1h": 4000,
+        }
+        check(
+            agent._price("claude-opus-5-6", tokens) == agent._price("claude-opus-5-5", tokens)
+            and agent._price("claude-opus-5-6", tokens) > 0,
+            "an Opus 5.6 film is priced from its own row, the same as Opus 5.5's",
+        )
+        check(
+            films.limits(30, "claude-opus-5-5") == films.limits(30)
+            and films.limits(30, "claude-opus-5-6") == films.limits(30),
+            "an Opus film's dollar allowance is the same on either Opus",
+        )
+        r = await c.post(
+            "/api/films",
+            json={"prompt": "x" * 10, "seconds": 15, "model": "claude-opus-5-5"},
+            headers=auth | {"X-Client-Ip": "u:o55"},
+        )
+        o55_id = (await r.json()).get("id", "")
+        o55 = films.Film.open(o55_id)
+        check(
+            r.status == 202 and o55.claude_model == "claude-opus-5-5",
+            "a film naming Opus 5.5 is accepted and keeps it",
+        )
+        r = await c.post(
+            "/api/films",
+            json={"prompt": "x" * 10, "seconds": 15},
+            headers=auth | {"X-Client-Ip": "u:o56"},
+        )
+        o56_id = (await r.json()).get("id", "")
+        o56 = films.Film.open(o56_id)
+        check(
+            r.status == 202 and o56.claude_model is None,
+            "a film naming no model keeps none, so the studio's MODEL runs it",
+        )
+        # put both down, so the films after this count only their own (from this machine, which
+        # may cancel any)
+        for jid in (o55_id, o56_id):
+            await c.post("/api/films/%s/cancel" % jid, headers=auth)
+        ended = [(await wait_for(c, auth, jid, limit=60)).get("status") for jid in (o55_id, o56_id)]
+        check(
+            all(s in ("cancelled", "done", "error") for s in ended),
+            "and neither is left running or queued (%s)" % ended,
+        )
 
         # ------------------------------------------------ three films at once, three clients
         ids = []

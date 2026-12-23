@@ -406,7 +406,7 @@ time spent queued for the machine), `calls` (one entry per Claude API response),
 `engine_changed` (lines Claude changed in its engine copy; the diff is in the film's
 `outputs\engine.diff`), `prompt` and `client`.
 
-The Claude cost is the SDK's own figure, cross-checked by pricing the token counts at Opus 5.5
+The Claude cost is the SDK's own figure, cross-checked by pricing the token counts at Opus 5.6
 rates ($4 / $20 per million in / out; cache writes $5 (5 min) or $8 (1 h); cache reads $0.20).
 The system prompt depends only on the look, so films made close together share Claude's prompt
 cache. If the database can't be reached, the final record goes to `STUDIO_HOME\outbox.jsonl`,
@@ -442,7 +442,8 @@ docs/studio-scenes-plan.md.
 1. `server.py` (aiohttp, 127.0.0.1 only) admits the request, makes the film's folder
    (`film.py`: the manifest from `template/sketch.json`, the engine copy, an empty narration)
    and starts it; it waits for a Claude slot.
-2. `agent.py` runs Claude (**Opus 5.5 only**, `MODEL`, at effort `EFFORT` = xhigh) through the
+2. `agent.py` runs Claude (**Opus 5.6 by default**, `MODEL`; Opus 5.5 or Fable 5.2 when a paid
+   plan picks one; at effort `EFFORT` = xhigh) through the
    **Claude Agent SDK**, which is Claude Code's agent loop as a library. The system prompt is
    `prompt.md` and the look's `looks/<look>.md`, with the engine, the cast, the two example films
    (`examples/`) and the sound notation read fresh from the code (written to a file: at ~130 KB

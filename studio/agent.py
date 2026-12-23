@@ -9,7 +9,7 @@
     python studio/agent.py "a paper plane ..."         a whole film from the command line
     python studio/server.py                            the web page (http://127.0.0.1:8765)
 
-Claude (Opus 5.5) runs through the Claude Agent SDK, Claude Code's agent loop as a library, inside
+Claude (Opus 5.6) runs through the Claude Agent SDK, Claude Code's agent loop as a library, inside
 one film's sandbox (film.py): its working directory is the film's folder, it reads and writes only
 there (guard.py), and it drives the pipeline through the studio's tools (tools.py) -- there is no
 shell. It writes film.js, score.json and sfx.json (and the narration, and for a painted film the
@@ -103,8 +103,11 @@ from claude_agent_sdk import (  # noqa: E402
 )
 
 ROOT = KIT
-# Opus only: the drawing is the product, and a smaller model's films are not worth the saving
-MODEL = "claude-opus-5-5"
+# Opus only: the drawing is the product, and a smaller model's films are not worth the saving.
+# Opus 5.6 since 2026-12-23 (first in the Claude Code CLI 2.1.354 / claude-agent-sdk 0.2.201);
+# film.CLAUDE_MODELS keeps Opus 5.5 for the person who picks it. The site's DEFAULT_MODEL in
+# lib/plans.js must name the same model.
+MODEL = "claude-opus-5-6"
 # how hard it thinks: adaptive thinking at this effort (the CLI's --effort). Pinned here, so a CLI
 # update that moves the default cannot change the films unnoticed
 EFFORT = "xhigh"
@@ -167,7 +170,7 @@ def claude_env(film=None, auth="api"):
         # film's picture thought past Claude Code's own timeout, and was retried from scratch every
         # 5 minutes for an hour with nothing to show (llwtme, 2026-09-28, 205k tokens of context)
         "API_TIMEOUT_MS": str(30 * 60 * 1000),
-        # the model's own cap on one reply (Opus 5.5: 128K tokens), not whatever lower default
+        # the model's own cap on one reply (Opus 5.6: 128K tokens), not whatever lower default
         # this Claude Code version picks; a long film writes in parts anyway (LONG_FILM, STALLED)
         "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "128000",
     }
@@ -1135,8 +1138,12 @@ def _result_text(block):
 
 # ------------------------------------------------------------------ what it costs
 # USD per million tokens, from the price table inside Claude Code 2.1.281 (the CLI this SDK
-# bundles). Sonnet is here only to price a run already on record; the studio runs MODEL.
+# bundles); Opus 5.6 from Anthropic's pricing page, 2026-12-23 (the same as Opus 5.5's). Sonnet is
+# here only to price a run already on record; the studio runs MODEL. A model the studio accepts
+# (film.CLAUDE_MODELS) or runs (MODEL) keeps a row here while a film made on it may be priced.
 PRICES = {
+    "claude-opus-5-6": {"in": 4, "out": 20, "w5m": 5, "w1h": 8, "read": 0.2},
+    # a film made with Opus 5.5 (film.CLAUDE_MODELS) or already on record
     "claude-opus-5-5": {"in": 4, "out": 20, "w5m": 5, "w1h": 8, "read": 0.2},
     # a film the person asked to be made with Fable (film.CLAUDE_MODELS)
     "claude-fable-5-2": {"in": 8, "out": 40, "w5m": 10, "w1h": 16, "read": 0.2},
