@@ -169,6 +169,8 @@ a:hover .playmark { transform: scale(1.1); background: var(--play); }
 .fsbox:fullscreen > video { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; object-fit: contain; }
 /* the big play disc over a paused film (KC.playDisc; the share page's #bigplay): the browser's own
    controls stay for seeking and sound, and can't wear the colour */
+/* a phone's browser draws a play button of its own in the middle too: two, one over the other */
+video:has(~ .bigplay)::-webkit-media-controls-overlay-play-button, video:has(~ .bigplay)::-webkit-media-controls-start-playback-button { display: none !important; }
 .bigplay { position: absolute; left: 50%; top: 50%; z-index: 2; width: 68px; height: 68px; margin: -34px 0 0 -34px; padding: 0; border: 0; border-radius: 50%; background: var(--play-glass); color: var(--play-ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 18px rgba(0, 0, 0, .35); transition: transform .15s, background .15s; }
 .bigplay:hover { background: var(--play); transform: scale(1.07); }
 .bigplay svg { width: 28px; height: 28px; fill: currentColor; }
@@ -182,6 +184,14 @@ a:hover .playmark { transform: scale(1.1); background: var(--play); }
 .btn.sm { height: 30px; padding: 0 12px; font-size: 13px; gap: 6px; }
 .btn.icon { width: 36px; padding: 0; }
 .btn.sm.icon { width: 30px; }
+/* a row of actions kept on one line on a phone: .snug is tighter there, .fold is its icon alone (its
+   words in a .w, and its aria-label) */
+@media (max-width: 720px) {
+  .btn.sm.snug { padding: 0 10px; white-space: nowrap; }
+  .btn.sm.fold { width: 30px; padding: 0; }
+  .btn.fold .w, .btn.fold .w ~ svg { display: none; }
+}
+@media (max-width: 380px) { .btn.sm.snug { padding: 0 8px; gap: 4px; } }
 /* the sizes: .sm 30 for a small action in a line; 36 the button; .lg 40 for the action in a row of
    40px controls (Make a film in the bar, a dialog's footer); .big 44 for the one action of a page
    or a column (the sidebar's Make a film, Use this template, a plan's button). Nothing else. */
