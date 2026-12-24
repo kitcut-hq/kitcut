@@ -442,7 +442,7 @@ docs/studio-scenes-plan.md.
 1. `server.py` (aiohttp, 127.0.0.1 only) admits the request, makes the film's folder
    (`film.py`: the manifest from `template/sketch.json`, the engine copy, an empty narration)
    and starts it; it waits for a Claude slot.
-2. `agent.py` runs Claude (**Opus 5.6 by default**, `MODEL`; Opus 5.5 or Fable 5.2 when a paid
+2. `agent.py` runs Claude (**Opus 5.6 by default**, `MODEL`; Fable 5.2 when a paid
    plan picks one; at effort `EFFORT` = xhigh) through the
    **Claude Agent SDK**, which is Claude Code's agent loop as a library. The system prompt is
    `prompt.md` and the look's `looks/<look>.md`, with the engine, the cast, the two example films

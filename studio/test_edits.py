@@ -191,11 +191,11 @@ async def main():
         "an asking, cleaned; Fable is at medium effort",
         a,
     )
-    for opus in ("claude-opus-5-6", "claude-opus-5-5"):
+    for opus, kept in (("claude-opus-5-6", {"model": "claude-opus-5-6"}), ("claude-opus-5-5", {})):
         a = edits.clean("bigger", [], 1, {"model": opus, "effort": "high"})
         check(
-            a[3] == {"model": opus, "effort": "high"},
-            "%s is a model an edit may name, with any effort" % opus,
+            a[3] == {**kept, "effort": "high"},
+            "%s may be named by an edit; the retired one is the studio's own" % opus,
             a,
         )
     check(

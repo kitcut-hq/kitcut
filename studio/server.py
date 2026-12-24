@@ -31,8 +31,8 @@ the day's budget still holds.
                                  queue. X-At-Once: N (from the site, for a plan that allows it):
                                  the account may have N films in the making instead of one.
                                  "listed": false keeps it out of the gallery (link-only).
-                                 "model": "claude-opus-5-6" | "claude-opus-5-5" |
-                                 "claude-fable-5-2" and "effort": low | medium | high | xhigh |
+                                 "model": "claude-opus-5-6" | "claude-fable-5-2"
+                                 and "effort": low | medium | high | xhigh |
                                  max (from the site, paid plans): the film's own Claude model
                                  and effort (film.CLAUDE_MODELS).
                                  "auto_length": true (from the site, paid plans): Claude picks
@@ -1453,7 +1453,7 @@ async def create(req):
     # the Claude model and effort the person chose (kitcut.ai: paid plans; the site charges a Fable
     # film three times the credits): one this studio does not make films with is refused, never
     # quietly made with another
-    model, effort = body.get("model"), body.get("effort")
+    model, effort = films.asked_model(body.get("model")), body.get("effort")
     if model is not None and model not in films.CLAUDE_MODELS:
         return web.json_response(
             {"error": "model must be one of: %s" % ", ".join(films.CLAUDE_MODELS)}, status=400
@@ -3434,7 +3434,8 @@ async def versions_make(req):
             voice = None  # KitCut's own voices need no pass
     # the round's own Claude model and effort (kitcut.ai's Edit film menus, paid plans): one this
     # studio does not make films with is refused, never swapped
-    claude = {k: body.get(k) for k in ("model", "effort") if body.get(k) is not None}
+    claude = {"model": films.asked_model(body.get("model")), "effort": body.get("effort")}
+    claude = {k: v for k, v in claude.items() if v is not None}
     if claude.get("model") is not None and claude["model"] not in films.CLAUDE_MODELS:
         return web.json_response(
             {"error": "model must be one of: %s" % ", ".join(films.CLAUDE_MODELS)}, status=400
