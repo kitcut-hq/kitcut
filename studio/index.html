@@ -820,6 +820,11 @@ div.stage { background: var(--panel); border: 1px solid var(--line); border-radi
 .log .blocked, .log .fail, .log .error { color: var(--bad); white-space: pre-wrap; overflow-wrap: anywhere; }
 .log .done { color: var(--good); font-weight: 600; }
 .log .sub { color: var(--ink-3); font-size: 12px; font-family: ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+/* how the film is made, in facts: Claude's model and effort, the length, the look, the frame */
+.tech { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px 14px; margin: 0; padding: 4px 15px 16px; }
+.tech[hidden] { display: none; }
+.tech dt { color: var(--ink-3); font-size: 12px; }
+.tech dd { margin: 0; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
 .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .stat small { display: block; color: var(--ink-3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
@@ -1237,6 +1242,7 @@ try { if (JSON.parse(localStorage.getItem('kcShell') || 'null')?.user) document.
         <button type="button" class="t" id="ideaText" aria-expanded="false" title="Show the whole prompt"></button>
         <span class="acts"><button class="btn sm" type="button" id="ideaCopy">Copy</button><button class="btn sm" type="button" id="ideaAgain" hidden>Make it again</button></span>
       </div>
+      <dl class="tech" id="tech" aria-label="Technical details" hidden></dl>
     </div>
     <aside class="log" id="logBox">
       <details id="made" open>
@@ -1638,6 +1644,29 @@ function play(video, poster) {
     if (v.isConnected && v.videoWidth && v.videoHeight && !$('screen').style.getPropertyValue('--ar')) shape(`${v.videoWidth}:${v.videoHeight}`);
   }, { once: true });
 }
+// The film's technical details, under its prompt (the log scrolls, so not there): what the status and the log's own events ("job" as
+// Claude starts, "done") say, each shown once it is known. A film from before the studio kept one of
+// them leaves it out.
+let TECH = {};
+const modelName = (id) => String(id).replace(/^claude-/, '').replace(/^([a-z])([a-z]*)-(\d+)-(\d+).*$/, (_, a, b, x, y) => `${a.toUpperCase()}${b} ${x}.${y}`);
+const EFFORT_NAME = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max' };
+function tech(more) {
+  for (const [k, v] of Object.entries(more)) if (v != null) TECH[k] = v;
+  const t = TECH, p = t.picture;
+  const rows = [
+    ['Model', t.model && modelName(t.model)],
+    ['Effort', t.effort && (EFFORT_NAME[t.effort] || t.effort)],
+    // Claude picks the length: until it has, the record's is the longest the film may be
+    ['Length', t.length && (t.auto && !t.picked ? `up to ${mmss(t.length)}` : `${mmss(t.length)}${t.auto ? ' (Auto)' : ''}`)],
+    ['Look', { drawn: 'Code-drawn', painted: 'Painted', collage: 'Collage' }[t.look]],
+    ['Frame', t.frame || (p && p.width === p.height ? '1:1' : null)],
+    ['Picture', p && p.width && `${p.width}×${p.height}${p.fps ? `, ${p.fps} fps` : ''}`],
+    ['Narrator', t.voice],
+    ['Music', t.bpm && `${t.bpm} BPM`],
+  ].filter(([, v]) => v);
+  $('tech').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('tech').hidden = !rows.length;
+}
 function stats(ev) {
   const st = ev.stages || {};
   const cells = [
@@ -1690,7 +1719,7 @@ let lastLog = null, showedDone = false;
 function onEvent(ev) {
   const at = ev.t;
   switch (ev.type) {
-    case 'job': $('status').innerHTML = '<span class="pen"></span>Starting'; break;
+    case 'job': tech({ model: ev.model, effort: ev.effort, length: ev.length, look: ev.look, picked: true }); $('status').innerHTML = '<span class="pen"></span>Starting'; break;
     case 'init': line('sub', `${ev.model} · billed via ${ev.key}`, at); break;
     case 'stage': line('stage', ev.text, at); $('status').innerHTML = `<span class="pen"></span>${esc(ev.text)}`; lastLog = null; break;
     case 'say': line('say', ev.text, at); break;
@@ -1702,7 +1731,7 @@ function onEvent(ev) {
       if (!lastLog) lastLog = line('sub', ev.text, at); else lastLog.querySelector('span').textContent = ev.text;
       break;
     case 'done':  // the video itself comes with the status (follow), signed
-      showedDone = true; stats(ev); line('done', `Done in ${mmss(ev.seconds)}`, at);
+      showedDone = true; stats(ev); tech({ model: ev.model, effort: ev.effort, voice: ev.direction?.voice, bpm: ev.direction?.bpm }); line('done', `Done in ${mmss(ev.seconds)}`, at);
       $('status').textContent = `Done in ${mmss(ev.seconds)}.`; recent(); break;
     case 'error': line('error', ev.text, at); $('status').textContent = 'Failed.'; spend(); break;
     case 'cost': lastCost = ev.usd; if (timer) tick(); break;
@@ -1738,7 +1767,7 @@ function startClock(elapsed) { t0 = Date.now() - (elapsed || 0) * 1000; clearInt
 function finish() { clearInterval(timer); timer = null; clearTimeout(poll); poll = null; pending = null; unfresh(); $('go').disabled = !studioUp; $('stop').hidden = true; }
 function reset() {
   finish(); ytReset(); ubReset(); e2Reset(); ntReset(); lgReset(); $('sbMail').hidden = true; t0 = 0; lastCost = null; lastLog = null; showedDone = false; FILM = null; OWN = null; filmDone = null; whoFor = null;
-  $('stats').hidden = true; $('log').innerHTML = ''; $('clock').textContent = ''; $('views').hidden = true;
+  $('stats').hidden = true; TECH = {}; $('tech').hidden = true; $('log').innerHTML = ''; $('clock').textContent = ''; $('views').hidden = true;
   $('work').classList.remove('done'); $('made').open = true;
   $('logHead').textContent = 'What Claude is doing'; $('logMore').textContent = '';
   $('idea').hidden = true; $('idea').classList.remove('open'); $('ideaText').setAttribute('aria-expanded', 'false'); $('ideaAgain').hidden = true; $('sbSay').textContent = 'Share this film';
@@ -1948,6 +1977,7 @@ async function follow(since = 0, misses = 0) {
       }
     }
     if (s.frame) shape(s.frame);
+    tech({ look: s.look, length: s.length, auto: s.auto_length === true, frame: s.frame, picture: s.picture, ...(s.status === 'done' ? { picked: true } : {}) });
     for (const ev of s.events) onEvent(ev);
     const live = s.status === 'queued' || s.status === 'running';
     $('stop').hidden = !(live && mine.has(id)); $('stop').disabled = false;
