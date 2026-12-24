@@ -2103,9 +2103,9 @@ async function ntOpen() {
   if (!NT || (window.KCNotes && KCNotes.isOpen())) return;
   const id = NT.id, was = NT.doc.current;
   // the look of this release too, by the same version (notes.js css() finds it here): Cloudflare keeps a stylesheet for hours
-  if (!document.querySelector('link[data-notes]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/notes.css?v=bf3a542d96'; l.dataset.notes = '1'; document.head.appendChild(l); }
+  if (!document.querySelector('link[data-notes]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/notes.css?v=94d8982f71'; l.dataset.notes = '1'; document.head.appendChild(l); }
   try {
-    if (!window.KCNotes) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/notes.js?v=735585b4f5'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    if (!window.KCNotes) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/notes.js?v=94d8982f71'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
   } catch (e) { return; }
   if (id !== currentId) return;
   const v = $('screen').querySelector('video');
