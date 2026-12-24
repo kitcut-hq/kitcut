@@ -227,7 +227,7 @@ a:hover .playmark { transform: scale(1.1); background: var(--play); }
    focused (the browser's title waits a second, and says nothing to a keyboard). A small panel in the
    page's own colours, like a menu; above the control, from its left edge. */
 [data-tip] { position: relative; }
-[data-tip]:hover::after, [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 5; width: max-content; max-width: min(280px, 80vw); padding: 8px 10px; border-radius: 8px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); font: 400 12.5px/1.4 'DM Sans', system-ui, sans-serif; letter-spacing: 0; text-align: left; white-space: normal; box-shadow: var(--lift); pointer-events: none; }
+[data-tip]:hover::after, [data-tip]:is(:focus-visible, :has(:focus-visible))::after { content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 5; width: max-content; max-width: min(280px, 80vw); padding: 8px 10px; border-radius: 8px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); font: 400 12.5px/1.4 'DM Sans', system-ui, sans-serif; letter-spacing: 0; text-align: left; white-space: normal; box-shadow: var(--lift); pointer-events: none; }
 [data-tip].tip-end::after { left: auto; right: 0; }  /* a control at the right edge: the tip hangs from its right corner */
 .menu { position: absolute; right: 0; top: 40px; min-width: 240px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--lift); padding: 6px; display: grid; }
 .menu .who { padding: 8px 10px 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
@@ -381,7 +381,8 @@ button.chip[aria-pressed="true"] { font-weight: 500; background: var(--accent-so
    the film it follows, drawn in by series.js, with .dur, the episode's length, on it; 160px) beside
    .meta, the project's name (.lab: its label and a ? with a tip). Then its prompt (.narr, its @names marked); .opts, the length, look and frame
    and the button (.go) in one row, the button on a row of its own where the box is narrow; .act,
-   what it uses. Where the box is wide (a film's page) .top goes left and the rest right; where it
+   what it uses. .lenf, the length with its Auto tick (.check.sm, shown to the signed in): the tick
+   shares the label's line, and in a narrow box the length takes a line of its own. Where the box is wide (a film's page) .top goes left and the rest right; where it
    is very narrow, the picture goes over .meta */
 .nextep { container-type: inline-size; }
 .nextep > .in { display: grid; gap: 14px; }
@@ -429,6 +430,11 @@ button.chip[aria-pressed="true"] { font-weight: 500; background: var(--accent-so
 .nextep .mention button[aria-selected="true"], .nextep .mention button:hover { background: var(--hover); }
 .nextep .opts { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr) minmax(0, .85fr) auto; align-items: end; gap: 8px; }  /* the selects share the row, the look's a little more of it (Code-drawn, whole); the button is as long as its words */
 .nextep .opts select { width: 100%; }
+.nextep .lenf { grid-template-columns: auto auto; justify-content: space-between; }
+.nextep .lenf select { grid-column: 1 / -1; }
+/* with the tick: the length's column is at least as wide as "up to 8:00" (.panel.invite has no button column) */
+.nextep .opts:has(.check:not([hidden])) { grid-template-columns: minmax(114px, .85fr) minmax(0, 1.3fr) minmax(0, .85fr) auto; }
+.panel.invite .nextep .opts:has(.check:not([hidden])) { grid-template-columns: minmax(114px, .85fr) minmax(0, 1.3fr) minmax(0, .85fr); }
 /* Add References: under the box, a picture added shows as a chip in it (.named) with its own remove */
 .nextep .att { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .nextep .named .chip .x { margin-right: -5px; padding: 0 2px; border: 0; background: none; color: inherit; font-size: 15px; line-height: 1; cursor: pointer; }
@@ -437,6 +443,11 @@ button.chip[aria-pressed="true"] { font-weight: 500; background: var(--accent-so
 @container (max-width: 420px) {
   .nextep .opts { grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr) minmax(0, .85fr); }
   .nextep .go { grid-column: 1 / -1; }
+  /* with the tick three columns no longer fit: Length, select, Auto on a line, then look and frame */
+  .nextep .opts:has(.check:not([hidden])), .panel.invite .nextep .opts:has(.check:not([hidden])) { grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr); }
+  .nextep .lenf:has(.check:not([hidden])) { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+  .nextep .lenf:has(.check:not([hidden])) select { grid-column: 2; grid-row: 1; }
+  .nextep .lenf [data-tip]::after { left: auto; right: 0; }  /* the tick is at the right edge there */
 }
 @container (max-width: 300px) {
   .nextep .top { grid-template-columns: minmax(0, 1fr); }
@@ -497,6 +508,10 @@ textarea.input.sm { height: auto; padding: 8px 10px; font-size: 13px; line-heigh
 .slider:focus-visible::-moz-range-thumb, .slider:active::-moz-range-thumb { box-shadow: 0 2px 6px rgba(17, 17, 39, .28), 0 0 0 6px rgba(102, 241, 194, .4); }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
 .check input { margin-top: 3px; accent-color: var(--accent); }
+/* a small tick on a line of its own control (Auto, beside a film's length) */
+.check.sm { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.check.sm input { width: 16px; height: 16px; margin: 0; flex: none; }
+.check.sm input:disabled + span { color: var(--ink-3); }
 .empty { padding: 40px 24px; display: grid; justify-items: center; text-align: center; gap: 10px; }
 .empty .ico { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
 .empty .ico svg { width: 22px; height: 22px; }
@@ -688,7 +703,9 @@ html:not([data-view=film]) .hero .invited { justify-content: center; }
 .makebar .lenhead #lenHint { display: none; }
 .makebar .lentrack { grid-column: 2; grid-row: 1; }
 .makebar .ticks { display: none; }
-.makebar .autolen, .makebar .credit { margin: 0; }
+.makebar .lenhead .check { align-self: center; }
+.makebar .credit, #autoPlan { margin: 0; }
+#autoPlan { flex: 1 0 100%; }
 .makebar .credit { flex: 1 1 240px; }
 .makesub { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .makesub:not(:has(> :not([hidden]))) { display: none; }
@@ -899,14 +916,10 @@ a.google { width: 100%; margin-top: 14px; }
 .ticks { position: relative; height: 16px; font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .ticks .dim { opacity: .5; }
-#lenHint a, .credit a, #status a { color: var(--accent-2); }
+#lenHint a, .credit a, #status a, #autoPlan a { color: var(--accent-2); }
 .credit { margin: 4px 0 0; }
 .credit.short { color: var(--bad); }
-/* "Let Claude choose the length" (paid plans): the slider rests while it is ticked */
-.autolen { margin-top: 4px; align-items: center; font-size: 13px; color: var(--ink-2); }
-.autolen input { margin: 0; width: 16px; height: 16px; flex: none; }
-.autolen input:disabled + span { color: var(--ink-3); }
-.autolen a { color: var(--accent-2); }
+/* Auto (paid plans): Claude picks the length, and the slider rests while it is ticked */
 .len.auto .lentrack, .len.auto .ticks { opacity: .4; }
 .len.auto #length { cursor: default; }
 /* publishing to YouTube: a button under a finished film of your own (the dialog is publish.js's) */
@@ -1174,7 +1187,7 @@ try { if (JSON.parse(localStorage.getItem('kcShell') || 'null')?.user) document.
         <p class="note" id="frameUse" aria-live="polite"></p>
       </div>
       <div class="len">
-        <div class="lenhead"><label for="length">Length</label><b id="lenOut">0:30</b><span id="lenHint" hidden>Longer films are on Pro.</span></div>
+        <div class="lenhead"><label for="length">Length</label><b id="lenOut">0:30</b><label class="check sm" id="autoRow" data-tip="Let Claude choose the length" hidden><input type="checkbox" id="autoLen" aria-label="Let Claude choose the length"><span>Auto</span></label><span id="lenHint" hidden>Longer films are on Pro.</span></div>
         <div class="lentrack">
           <input type="range" id="length" class="slider" min="5" max="60" step="5" value="30" aria-valuetext="30 seconds">
           <button type="button" class="locked" id="lenLocked" title="Longer films are on Pro" aria-label="Longer films are on Pro"></button>
@@ -1183,7 +1196,7 @@ try { if (JSON.parse(localStorage.getItem('kcShell') || 'null')?.user) document.
       </div>
       <button class="btn primary aqua lg go" id="go" type="submit">Make a film</button>
       <div class="makesub">
-        <label class="check autolen" id="autoRow" hidden><input type="checkbox" id="autoLen"><span>Let Claude choose the length<span id="autoPlan" hidden> · on the paid plans. <a href="/pricing">See plans</a></span></span></label>
+        <p class="note" id="autoPlan" hidden>Auto length is on the paid plans. <a href="/pricing">See plans</a></p>
         <span class="claudepick" id="claudeRow" hidden title="The Claude model that writes and draws the film, and how hard it thinks. Fable 5.2 uses three credits a second.">
           <select class="input sm" id="cModel" aria-label="Claude model"><option value="claude-opus-5-6" selected>Opus 5.6</option><option value="claude-opus-5-5">Opus 5.5</option><option value="claude-fable-5-2">Fable 5.2 · 3× credits</option></select>
           <select class="input sm" id="cEffort" aria-label="How hard Claude thinks"><option value="low">Low effort</option><option value="medium">Medium effort</option><option value="high">High effort</option><option value="xhigh" selected>Extra high effort</option><option value="max">Max effort</option></select>
@@ -2069,7 +2082,7 @@ async function ntOpen() {
   // the look of this release too, by the same version (notes.js css() finds it here): Cloudflare keeps a stylesheet for hours
   if (!document.querySelector('link[data-notes]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/notes.css?v=bf3a542d96'; l.dataset.notes = '1'; document.head.appendChild(l); }
   try {
-    if (!window.KCNotes) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/notes.js?v=bf3a542d96'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    if (!window.KCNotes) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/notes.js?v=735585b4f5'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
   } catch (e) { return; }
   if (id !== currentId) return;
   const v = $('screen').querySelector('video');
@@ -2251,7 +2264,7 @@ function paintClaude() {
     $('cEffort').value = !free && [...$('cEffort').options].some((o) => o.value === claudeKept.effort) ? claudeKept.effort : 'xhigh';
   }
   $('cModel').disabled = $('cEffort').disabled = free;
-  $('claudePlan').hidden = !free || !$('autoRow').hidden;  // said once: the length's row says it already
+  $('claudePlan').hidden = !free || !$('autoRow').hidden;  // said once: the Auto line says it already
 }
 (() => {
   let kept = {};
@@ -2272,7 +2285,7 @@ function paintClaude() {
 })();
 const costOf = (v) => Math.max(v, (CREDITS && CREDITS.min_credits) || 0) * claudeRate();
 const shortOf = (v) => !!(CREDITS && costOf(v) > CREDITS.balance);
-// "Let Claude choose the length" (paid plans; the AUTO_LENGTH switch): the slider rests, the longest
+// Auto, "Let Claude choose the length" (paid plans): the slider rests, the longest
 // film the balance and the plan allow is held, and the film uses only the length Claude gives it
 // (the site's lib/plans.js autoCap, lib/credits.js trim). The tick is remembered in this browser.
 const autoOn = () => !$('autoRow').hidden && !$('autoLen').disabled && $('autoLen').checked;
@@ -2282,9 +2295,10 @@ const maxOf = () => Math.min((CREDITS && CREDITS.max_length) || 60, frameOf() ==
 const lengthAsked = () => (autoOn() ? capOf() : +$('length').value);
 function setAuto(on) { $('autoLen').checked = !!on; paintLength(); }
 function paintAuto() {
-  $('autoRow').hidden = !(CREDITS && GATES.auto_length);
+  $('autoRow').hidden = !CREDITS;  // the signed in; a visitor and the laptop studio have no tick
   const free = !!CREDITS && CREDITS.plan === 'free';
   $('autoLen').disabled = free;
+  if (free) $('autoLen').checked = false;  // never drawn ticked, whatever was remembered
   $('autoPlan').hidden = !free;
 }
 // The usable range is the plan's longest film (the laptop: 1:00); the track carries on, locked,
