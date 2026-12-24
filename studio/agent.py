@@ -1704,6 +1704,7 @@ async def make_film(
             "type": "job",
             "id": film.id,
             "model": film.claude_model or MODEL,
+            "effort": summary["effort"],  # the film's page says both while it is made
             "length": length,
             "look": look,
         }
