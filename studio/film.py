@@ -415,9 +415,18 @@ def may_run_to(asked, frame=None):
 # The Claude models a film may be made with (kitcut.ai's model picker, paid plans; the site charges
 # a Fable film three times the credits), each with what a token costs against the studio's own,
 # Opus 5.6 (agent.MODEL): a film's dollar budget grows by it, so a Fable film gets the same work, not
-# half of it. Opus 5.5's token prices are the same as 5.6's, so its rate is 1. lib/plans.js
-# CLAUDE_MODELS on the site must name the same three, 5.6 first.
-CLAUDE_MODELS = {"claude-opus-5-6": 1.0, "claude-opus-5-5": 1.0, "claude-fable-5-2": 2.0}
+# half of it. lib/plans.js CLAUDE_MODELS on the site must name the same ones, 5.6 first.
+CLAUDE_MODELS = {"claude-opus-5-6": 1.0, "claude-fable-5-2": 2.0}
+# no longer offered (owner, 2026-12-24): asked for by name, or on an older film's record, it is the
+# studio's own model, never a refusal
+RETIRED_MODELS = ("claude-opus-5-5",)
+
+
+def asked_model(model):
+    """The Claude model a request names; None (the studio's own) for a retired one."""
+    return None if model in RETIRED_MODELS else model
+
+
 # how hard Claude thinks (the CLI's --effort), when the person chose it
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 

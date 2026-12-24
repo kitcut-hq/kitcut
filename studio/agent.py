@@ -105,7 +105,7 @@ from claude_agent_sdk import (  # noqa: E402
 ROOT = KIT
 # Opus only: the drawing is the product, and a smaller model's films are not worth the saving.
 # Opus 5.6 since 2026-12-23 (first in the Claude Code CLI 2.1.354 / claude-agent-sdk 0.2.201);
-# film.CLAUDE_MODELS keeps Opus 5.5 for the person who picks it. The site's DEFAULT_MODEL in
+# Opus 5.5 left the list on 2026-12-24 (film.RETIRED_MODELS). The site's DEFAULT_MODEL in
 # lib/plans.js must name the same model.
 MODEL = "claude-opus-5-6"
 # how hard it thinks: adaptive thinking at this effort (the CLI's --effort). Pinned here, so a CLI
@@ -1143,7 +1143,7 @@ def _result_text(block):
 # (film.CLAUDE_MODELS) or runs (MODEL) keeps a row here while a film made on it may be priced.
 PRICES = {
     "claude-opus-5-6": {"in": 4, "out": 20, "w5m": 5, "w1h": 8, "read": 0.2},
-    # a film made with Opus 5.5 (film.CLAUDE_MODELS) or already on record
+    # films already on record (film.RETIRED_MODELS)
     "claude-opus-5-5": {"in": 4, "out": 20, "w5m": 5, "w1h": 8, "read": 0.2},
     # a film the person asked to be made with Fable (film.CLAUDE_MODELS)
     "claude-fable-5-2": {"in": 8, "out": 40, "w5m": 10, "w1h": 16, "read": 0.2},

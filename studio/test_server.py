@@ -875,17 +875,17 @@ async def main():
             and (plain.claude_model, plain.claude_effort) == (None, None),
             "a film keeps the model and effort chosen for it, and nothing else",
         )
-        # the default is Opus 5.6, Opus 5.5 stays a choice at the same rate, and every model the
+        # the default is Opus 5.6, Opus 5.5 is retired, and every model the
         # studio accepts or runs has a price row (a missing one would raise in _price)
         check(
             agent.MODEL == "claude-opus-5-6"
             and list(films.CLAUDE_MODELS)
-            == ["claude-opus-5-6", "claude-opus-5-5", "claude-fable-5-2"]
-            and films.CLAUDE_MODELS["claude-opus-5-5"] == films.CLAUDE_MODELS[agent.MODEL] == 1.0,
-            "Opus 5.6 is the default, Opus 5.5 and Fable 5.2 stay choices, 5.5 at the same rate",
+            == ["claude-opus-5-6", "claude-fable-5-2"]
+            and films.CLAUDE_MODELS[agent.MODEL] == 1.0,
+            "Opus 5.6 is the default, Fable 5.2 a choice, Opus 5.5 no longer one",
         )
         check(
-            all(m in agent.PRICES for m in [*films.CLAUDE_MODELS, agent.MODEL]),
+            all(m in agent.PRICES for m in [*films.CLAUDE_MODELS, *films.RETIRED_MODELS, agent.MODEL]),
             "every model the studio accepts or runs has a price row",
         )
         tokens = {
@@ -913,8 +913,8 @@ async def main():
         o55_id = (await r.json()).get("id", "")
         o55 = films.Film.open(o55_id)
         check(
-            r.status == 202 and o55.claude_model == "claude-opus-5-5",
-            "a film naming Opus 5.5 is accepted and keeps it",
+            r.status == 202 and o55.claude_model is None,
+            "a film naming the retired Opus 5.5 is accepted, and the studio's MODEL makes it",
         )
         r = await c.post(
             "/api/films",

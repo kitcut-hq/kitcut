@@ -349,7 +349,9 @@ def clean(ask, marks, n, claude):
         n = 0
     if not 1 <= n <= MAX_N:
         raise EditError(400, "variations is 1 to %d." % MAX_N)
-    claude = {k: v for k, v in (claude or {}).items() if v is not None}
+    claude = dict(claude or {})
+    claude["model"] = films.asked_model(claude.get("model"))
+    claude = {k: v for k, v in claude.items() if v is not None}
     if claude.get("model") is not None and claude["model"] not in films.CLAUDE_MODELS:
         raise EditError(400, "model must be one of: %s" % ", ".join(films.CLAUDE_MODELS))
     if claude.get("effort") is not None and claude["effort"] not in films.EFFORTS:

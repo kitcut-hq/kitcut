@@ -398,8 +398,7 @@ async def main():
         == {"model": "claude-fable-5-2", "effort": "max"}
         and rounds.claude_of({"round": {"claude": {"model": "gpt-9", "effort": "huge"}}}) == {}
         and rounds.claude_of({"model": "claude-fable-5-2"}) == {}
-        and rounds.claude_of({"round": {"claude": {"model": "claude-opus-5-5"}}})
-        == {"model": "claude-opus-5-5"}
+        and rounds.claude_of({"round": {"claude": {"model": "claude-opus-5-5"}}}) == {}
         and rounds.claude_of({"round": {"claude": {"model": "claude-opus-5-6"}}})
         == {"model": "claude-opus-5-6"},
         "a round's model and effort are its own: never the film's, never one the studio lacks",
