@@ -404,6 +404,7 @@ FIX_TOOLS = (
     "check",
     "stills",
     "strip",
+    "motion",  # measure again what was measured (Opus 5.6 asks for it); short in this turn
 )  # look and check; no voice (the words' times must not move)
 PAD_S = 2.0  # a frame this near a finding may change when it is fixed
 CHANGED = 0.02  # of a frame's pixels: more than this differs, and the frame has changed
@@ -415,7 +416,9 @@ FIX = (
     "Fix exactly these, in film.js (and in a cast file when the fault is there), and nothing "
     "else: no new ideas and no restyling. The narration is recorded: its words and their times "
     "must not move, so leave vo.json alone and keep every cue on its word. For each: make the "
-    "change, `check`, `strip` the moment and look at it. Prefer the fix that keeps the scene. You "
+    "change, `check`, `strip` the moment and look at it. A thing told as measured in the drawing "
+    "code is measured again by `motion`: call it once, after the last change. Prefer the fix that "
+    "keeps the scene. You "
     "have about %d minutes; when the last one is looked at, stop with one sentence saying what "
     "you changed."
 )

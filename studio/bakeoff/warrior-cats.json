@@ -1,0 +1,9 @@
+{
+ "about": "Opus 5.6 against 5.5, and how hard it thinks (2026-12-24): three scenes of the owner's Warrior Cats series that Opus 5.5 made on 2026-11-19, made again from the same idea, cast and recorded lines. A chase and a fight; a quiet wood that ends in an ambush; and the prophecy, whose new cat and den are taken out of the cast so that each arm draws its own. Arms: 'opus55' (5.5, xhigh, on today's code), 'opus56' (what the studio does today), 'high' (5.6 at high), 'better' (5.6 at high, and Anthropic's line for more polished visuals). Judged by eye first, moving; the grader and the studio's own reader beside it. Needs --from-home.",
+ "seconds": 40,
+ "prompts": [
+  {"id": "fight", "audience": "kids 8-12 and the book's fans", "from_film": "studio-20261119-212417-p6xpfb"},
+  {"id": "ambush", "audience": "kids 8-12 and the book's fans", "from_film": "studio-20261119-211517-uxwjsq"},
+  {"id": "prophecy", "audience": "kids 8-12 and the book's fans", "from_film": "studio-20261119-205817-jbwyey", "drop": ["spottedleaf", "medicine_den"]}
+ ]
+}

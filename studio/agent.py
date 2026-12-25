@@ -2414,9 +2414,8 @@ async def written(film, tools):
         return False
     if episode.untouched(film):  # started from the last episode's code and never changed it
         return False
-    narrated = film.record().get("narration") is not False  # a template's film is music only
-    if narrated and not os.path.exists(film.path("audio", "vo", "timeline.json")):
-        return False
+    if unvoiced(film):  # lines that were never spoken; a film with no lines is a silent one, and
+        return False  # whole (it was refused here until 2026-12-24, and lost its review's fix)
     try:
         tools.gate()
         await tools.check()
