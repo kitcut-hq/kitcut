@@ -52,7 +52,8 @@ Scenes already made (bakeoff/warrior-cats.json): a prompt with "from_film" makes
 studio's home (--from-home) again: its idea, length, look and project brief, its project's cast
 (copied into the arm's own home under a project id that is nobody's, so the real project is only
 read), and its recorded lines, which play again at no cost while the script stays the same.
-"drop": cast members left out of that copy, for the arm to draw anew.
+"drop": cast members left out of that copy, for the arm to draw anew. With a "prompt" of its own it
+is a new scene for that film's project: its cast and brief, no recorded lines (bakeoff/duchess.json).
 
 Results: <results>\\<set>\\<arm>\\<prompt id>\\ -- the film's home, result.json, grade\\
     <results> is STUDIO_BAKEOFF, else kitcut-studio-bakeoff beside the main checkout.
@@ -348,8 +349,10 @@ def scene_spec(p, from_home):
     for name in p.get("drop") or ():  # nor does the brief say it is there already
         brief = brief.replace(" %s," % name, "", 1)
     return {
-        "prompt": rec["prompt"],
-        "seconds": rec["length"],
+        # a new scene for that film's project ("prompt" in the set), or the film itself again
+        "prompt": p.get("prompt") or rec["prompt"],
+        "seconds": p.get("seconds") or rec["length"],
+        "takes": not p.get("prompt"),
         "look": rec["look"],
         "fps": rec.get("fps") or 60,
         "from_film": d,
@@ -378,7 +381,7 @@ def scene_library(spec, film):
         library.seed(film)
     vo = os.path.join(spec["from_film"], "audio", "vo")
     os.makedirs(film.path("audio", "vo"), exist_ok=True)
-    for name in os.listdir(vo) if os.path.isdir(vo) else ():
+    for name in os.listdir(vo) if spec["takes"] and os.path.isdir(vo) else ():
         if re.match(r"L\d+_T\d+_", name):  # the takes; the timeline is this film's to make
             shutil.copy2(os.path.join(vo, name), film.path("audio", "vo", name))
 

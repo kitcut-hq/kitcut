@@ -1,0 +1,27 @@
+{
+ "about": "Opus 5.6 against 5.5, and how hard it thinks (2026-12-24): three new 40-second scenes for the owner's own cat series, Duchess, with its finished cast. A chase and a fall; a quiet stalk that ends in a pounce; and a visitor each arm draws for itself. Arms: 'opus55' (5.5, xhigh, on today's code), 'opus56' (what the studio does today), 'high' (5.6 at high), 'better' (5.6 at high, and Anthropic's line for more polished visuals). The script is fixed, so the arms differ in the picture. Judged by eye first, moving; the grader and the studio's own reader beside it. Needs --from-home.",
+ "seconds": 40,
+ "prompts": [
+  {
+   "id": "chase",
+   "audience": "families, kids 4-10",
+   "from_film": "studio-20261130-152657-4kn3jh",
+   "seconds": 40,
+   "prompt": "NOT AN EPISODE: one short scene of the series, about 40 seconds, 16:9. Leave out the episode's fixed lines and the DIGNITY meter; everything else in the brief holds. The chase. Duchess (SK.cast.duchess) and the mouse (SK.cast.mouse) in her living room (SK.cast.room).\n\nTHE NARRATION, word for word:\n- L01. \"Duchess does not run. Running is for dogs.\"\n- L02. \"The mouse has taken her ribbon.\"\n- L03. \"This is not running. This is walking, urgently.\"\n- L04. \"The curtains were already like that.\"\n\nTHE BEATS:\n- 0-8 s. She sits composed on the rug, eyes closed: L01. The mouse tiptoes in behind her and takes the end of a purple ribbon lying beside her. One of her eyes opens: L02.\n- 8-26 s. The chase, music carrying it: the mouse runs with the ribbon streaming behind it, Duchess galloping after, full-bodied and fast, paws meeting the floor. Left to right across the room, back again over the sofa, then a leap at the window. L03 while she is at full gallop.\n- 26-33 s. She lands on the lilac curtain, hangs by her claws, and slides slowly down as it tears and the rail comes loose at one end.\n- 33-40 s. She sits on the rug again in the same pose as at the start, eyes closed, a scrap of lilac curtain on her head. The mouse sits beside her in the same pose, wearing the ribbon. L04. Hold."
+  },
+  {
+   "id": "stalk",
+   "audience": "families, kids 4-10",
+   "from_film": "studio-20261130-152657-4kn3jh",
+   "seconds": 40,
+   "prompt": "NOT AN EPISODE: one short scene of the series, about 40 seconds, 16:9. Leave out the episode's fixed lines and the DIGNITY meter; everything else in the brief holds. The stalk, at night. Duchess (SK.cast.duchess) and the mouse (SK.cast.mouse) in the kitchen (SK.cast.kitchen).\n\nTHE NARRATION, word for word:\n- L01. \"Midnight. The kitchen belongs to no one.\"\n- L02. \"She has not moved for eleven minutes. She is, technically, furniture.\"\n- L03. \"Now.\"\n- L04. \"The biscuit was never the point.\"\n\nTHE BEATS:\n- 0-9 s. The dark kitchen, moonlight from the window falling across the floor. A biscuit lies in the patch of light. L01. Two eyes glow in the dark, then blink.\n- 9-22 s. The mouse comes out, stops, sniffs, takes a few steps, stops again, each time nearer the biscuit. Between its stops the two eyes are each time a little nearer too. L02. Close on Duchess low to the floor, her haunches wriggling before a pounce.\n- 22-27 s. L03. She springs through the moonlight, stretched out in the air, and lands with a skid that carries her past the biscuit and into a stack of pans. A crash of pans; one lid spins on the floor and settles.\n- 27-40 s. Stillness. She sits among the pans with a colander on her head, eyes closed. The mouse walks up, breaks the biscuit in two and leaves half in front of her. L04. She opens one eye at it. Hold."
+  },
+  {
+   "id": "visitor",
+   "audience": "families, kids 4-10",
+   "from_film": "studio-20261130-152657-4kn3jh",
+   "seconds": 40,
+   "prompt": "NOT AN EPISODE: one short scene of the series, about 40 seconds, 16:9. Leave out the episode's fixed lines and the DIGNITY meter; everything else in the brief holds. The visitor. Duchess (SK.cast.duchess) in her living room (SK.cast.room), and A NEW CHARACTER, drawn in code the first time and kept in the project's cast as \"heron\": BARNABY, a tall grey heron. Long thin legs that bend and step like a real heron's, an S-shaped neck that folds and stretches, a long yellow beak, a black crest that lifts when he is surprised, blue-grey wings that open wide. In the same crayon line as Duchess, about three times her height. He never speaks.\n\nTHE NARRATION, word for word:\n- L01. \"At four o'clock, a heron came in through the window.\"\n- L02. \"Nobody had invited the heron.\"\n- L03. \"Duchess offered him a hard stare. He offered her a fish.\"\n- L04. \"He may stay until Thursday.\"\n\nTHE BEATS:\n- 0-10 s. Duchess sits on the rug, eyes closed. One long leg steps in over the window sill, then the other, then the neck folds in under the frame and Barnaby unfolds to his full height, his crest brushing the top of the picture. L01, L02.\n- 10-22 s. He walks round her, slowly, with high careful heron steps, and bends his neck right down until his beak is level with her face. She opens one eye. They stare at each other. L03 begins.\n- 22-31 s. He opens his wings wide, filling the frame and blowing her fur and the curtains back, and from under one wing brings out a small silver fish and lays it on the rug before her.\n- 31-40 s. Evening light in the window. The two sit side by side on the rug, he folded up on one leg, both with their eyes closed, only the fish's bones left on a plate between them. L04. Hold."
+  }
+ ]
+}

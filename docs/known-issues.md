@@ -1380,3 +1380,16 @@ lines is whole, one whose lines were never recorded is not.
 **With it.** The fix turn may call `motion` (`review.FIX_TOOLS`): Claude Opus 5.6 reached for it in
 4 of 14 fix turns and was told there is no such tool (Opus 5.5: 0 of 159). There it answers in a
 few lines, without the whole film's sheets (`tools.remeasured`), because the turn has $2.
+
+### KI-073 · open · studio · Opus 5.6 makes a different film when asked to adapt a copyrighted book
+
+**Symptom.** 2026-12-24: asked again for scene 2 of the owner's Warrior Cats series (its idea and the
+project's brief call it an adaptation of the graphic novel, its words kept exactly), Opus 5.6
+answered "I can't adapt *Warriors* itself: the scene, its cats and its script belong to the book" and
+made an original story about two rooftop cats. Opus 5.5 made the scene as asked, that day and in
+November. One scene, one try; in the 323 films since 2026-12-08 one other film (easaaq) had its
+characters swapped for originals the same way.
+**Cause.** The model's own judgement, not the studio's code. 5.6 is the only Opus the studio offers.
+**Effect.** The film ends as an ordinary finished one: that it is not what was asked for is said only
+in the film's progress text. Nothing on the site tells its person beforehand.
+**Not a fix.** Wording the request so the model does not notice what it adapts.

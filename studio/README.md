@@ -1561,11 +1561,12 @@ Another Claude, or the same one thinking less, on films already made: `--model`,
 `--add` (a sentence at the end of every prompt) belong to an arm, and a set's prompt may be a film
 the studio has made (`"from_film"`, read from `--from-home` and never written to): the same idea,
 length and look, a copy of its project's cast, and its recorded lines, which play again at no cost
-while their words stay the same. `bakeoff/warrior-cats.json` is the example:
+while their words stay the same. With a `"prompt"` of its own it is a new scene for that project
+(`bakeoff/duchess.json`):
 
 ```bash
-python studio/bakeoff.py --set warrior-cats --arm opus55 --tree <checkout> --from-home /srv/kitcut/studio --model claude-opus-5-5
-python studio/bakeoff.py --set warrior-cats --arm high   --tree <checkout> --from-home /srv/kitcut/studio --effort high
+python studio/bakeoff.py --set duchess --arm opus55 --tree <checkout> --from-home /srv/kitcut/studio --model claude-opus-5-5
+python studio/bakeoff.py --set duchess --arm high   --tree <checkout> --from-home /srv/kitcut/studio --effort high
 ```
 
 - **Made as a release makes a film:** `STUDIO_REPO`/`STUDIO_ENV_FILE` name the main checkout
