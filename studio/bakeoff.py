@@ -44,8 +44,8 @@ templates the films are made from (STUDIO_TEMPLATES). A set with "grade_extra": 
 also has each template film read beside its template's preview at the template's moments: does
 it keep the template's scenes, layouts and finish (1-5)?
 
-Another Claude, or the same one thinking less: --model and --effort make an arm's films with that model
-(one the studio no longer offers too) and at that effort, as if they were agent.MODEL and
+Another Claude, or the same one thinking less: --model and --effort make an arm's films with that
+model (one the studio no longer offers too) and at that effort, as if they were agent.MODEL and
 agent.EFFORT; --add puts a sentence at the end of every prompt of the arm.
 
 Scenes already made (bakeoff/warrior-cats.json): a prompt with "from_film" makes that film of a

@@ -1557,6 +1557,17 @@ python studio/bakeoff.py --set collage --grade
 python studio/bakeoff.py --set collage --compare collage painted
 ```
 
+Another Claude, or the same one thinking less, on films already made: `--model`, `--effort` and
+`--add` (a sentence at the end of every prompt) belong to an arm, and a set's prompt may be a film
+the studio has made (`"from_film"`, read from `--from-home` and never written to): the same idea,
+length and look, a copy of its project's cast, and its recorded lines, which play again at no cost
+while their words stay the same. `bakeoff/warrior-cats.json` is the example:
+
+```bash
+python studio/bakeoff.py --set warrior-cats --arm opus55 --tree <checkout> --from-home /srv/kitcut/studio --model claude-opus-5-5
+python studio/bakeoff.py --set warrior-cats --arm high   --tree <checkout> --from-home /srv/kitcut/studio --effort high
+```
+
 - **Made as a release makes a film:** `STUDIO_REPO`/`STUDIO_ENV_FILE` name the main checkout
   (its keys, the machine's locks) and the tree gets a `models\` junction, as `release.py` gives a
   snapshot. Remove that junction on its own (`cmd /c rmdir <tree>\models`) before removing the
