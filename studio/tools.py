@@ -1216,6 +1216,8 @@ class Tools:
         if sheet:
             self.sheet_v += 1
             self.emit({"type": "image", "path": "review/motion.png", "v": self.sheet_v})
+        if self.only is not None:  # the review's fix turn: what is still measured, and no sheets
+            return remeasured(text, events)  # to read over (its budget is $2)
         if sheets:
             text += (
                 "\n\nThe whole film, a frame a second, each with its time and the words being said"
@@ -1662,6 +1664,23 @@ class Tools:
             tools = [t for t in tools if t.name not in self.round.without]
             tools += self.round.tools(tool, wrap)
         return create_sdk_mcp_server("studio", tools=tools)
+
+
+def remeasured(text, events):
+    """What `motion` says in the review's fix turn (review.py): the measurements over again, the
+    ones it sends to that turn with them (motion.py `covered`, `crowded`...), without the whole
+    film's sheets -- the author looks at each moment with `strip`."""
+    ev = [e for e in events if e["kind"] != "meant"][:EVENTS_MAX]
+    return (
+        text
+        + "\n\n"
+        + (
+            "Still measured in the drawing code, over the whole film (only the things you were "
+            "asked to fix are yours; leave the others):\n" + "\n".join("- " + e["text"] for e in ev)
+            if ev
+            else "Nothing is measured in the drawing code any more."
+        )
+    )
 
 
 def balance_text(film, table=False):

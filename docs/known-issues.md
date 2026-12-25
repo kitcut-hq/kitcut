@@ -1363,3 +1363,33 @@ own code is still unseen.
 is taught the framing rules (`prompt.md` "Where the frame cuts"). A vision check of each painting
 for figures (their knees, not only their faces), and a way for a film's own figures to be named to
 the probe (an `SK.at` group the film names), are follow-ups of their own.
+
+### KI-072 · fixed · studio · A silent film's review fix was always thrown away
+
+**Symptom.** 8 to 24 December 2026: 17 films ended with "kept as it was: the fix left the film
+unable to run". Every one was a film with no narration, and every film with no narration that
+needed a fix was among them; no narrated film ever was. The mistakes the reader had found went out
+in the finished film, and each fix turn cost about $1.50 at list price for nothing.
+**Cause.** `agent.written()`, which decides whether a film's files are whole, asked for a recording
+(`audio/vo/timeline.json`) of every film that was not a template's. A silent film never has one.
+The main path had learned this long before (`agent.unvoiced`: lines written and never spoken); the
+fix turn, the last short turn (`wrap_up`) and a film past its time still asked the old question, so
+a silent film that ran over its time would have been lost too (read in the code, not met).
+**Fix.** 2026-12-24: `written()` asks `unvoiced()`. test_review.py holds both halves: a film with no
+lines is whole, one whose lines were never recorded is not.
+**With it.** The fix turn may call `motion` (`review.FIX_TOOLS`): Claude Opus 5.6 reached for it in
+4 of 14 fix turns and was told there is no such tool (Opus 5.5: 0 of 159). There it answers in a
+few lines, without the whole film's sheets (`tools.remeasured`), because the turn has $2.
+
+### KI-073 · open · studio · Opus 5.6 makes a different film when asked to adapt a copyrighted book
+
+**Symptom.** 2026-12-24: asked again for scene 2 of the owner's Warrior Cats series (its idea and the
+project's brief call it an adaptation of the graphic novel, its words kept exactly), Opus 5.6
+answered "I can't adapt *Warriors* itself: the scene, its cats and its script belong to the book" and
+made an original story about two rooftop cats. Opus 5.5 made the scene as asked, that day and in
+November. One scene, one try; in the 323 films since 2026-12-08 one other film (easaaq) had its
+characters swapped for originals the same way.
+**Cause.** The model's own judgement, not the studio's code. 5.6 is the only Opus the studio offers.
+**Effect.** The film ends as an ordinary finished one: that it is not what was asked for is said only
+in the film's progress text. Nothing on the site tells its person beforehand.
+**Not a fix.** Wording the request so the model does not notice what it adapts.

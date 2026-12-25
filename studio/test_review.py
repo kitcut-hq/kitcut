@@ -31,8 +31,12 @@ sys.path.insert(0, HERE)
 import agent  # noqa: E402, F401 -- imports _env first
 import motion  # noqa: E402
 import review  # noqa: E402
+import sched  # noqa: E402
 import shots  # noqa: E402
 import tools  # noqa: E402
+import validate  # noqa: E402
+
+import film as films  # noqa: E402
 
 bad = []
 
@@ -1420,6 +1424,35 @@ def main():
         and read("cast/cat.js") == "c1"
         and not os.path.exists(os.path.join(fd, "cast", "dog.js"))
         and not review._dirs_differ(stub, before),
+    )
+    # a film with no narration is whole without a recording: until 2026-12-24 it was not, and all 17
+    # silent films of two weeks that got a fix lost it ("the fix left the film unable to run")
+    quiet = films.Film.create("a quiet film", 5)
+    with open(quiet.path("film.js"), "w", encoding="utf-8") as f:
+        f.write("SK.film({duration: 5, camera: SK.camera([[0, [0, 0, 1]]]), draw(t) {}});\n")
+    with open(quiet.path("score.json"), "w", encoding="utf-8") as f:
+        f.write('{"bpm": 90, "events": []}')
+    with open(quiet.path("sfx.json"), "w", encoding="utf-8") as f:
+        f.write("[]")
+    qt = tools.Tools(quiet, sched.Sched(), lambda ev: None)
+    expect(
+        "fix: a silent film is whole with no recording, so its fix is kept",
+        asyncio.run(agent.written(quiet, qt)),
+        validate.gate(quiet),
+    )
+    with open(quiet.path("vo.json"), encoding="utf-8") as f:
+        vo = json.load(f)
+    with open(quiet.path("vo.json"), "w", encoding="utf-8") as f:
+        json.dump(vo | {"voice": "Kore", "language": "en", "lines": [{"text": "Hello."}]}, f)
+    expect(
+        "fix: ... one whose lines were never recorded is not whole",
+        not asyncio.run(agent.written(quiet, qt)),
+    )
+    expect(
+        "fix: the turn may measure again, and is told only what is still measured",
+        "motion" in review.FIX_TOOLS
+        and "- a card" in tools.remeasured("cuts: 1", [{"kind": "crowded", "text": "a card"}])
+        and "Nothing is measured" in tools.remeasured("cuts: 1", [{"kind": "meant", "text": "x"}]),
     )
     a_dir, b_dir = os.path.join(HOME, "was"), os.path.join(HOME, "now")
     os.makedirs(a_dir)

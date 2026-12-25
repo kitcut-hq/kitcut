@@ -44,6 +44,17 @@ templates the films are made from (STUDIO_TEMPLATES). A set with "grade_extra": 
 also has each template film read beside its template's preview at the template's moments: does
 it keep the template's scenes, layouts and finish (1-5)?
 
+Another Claude, or the same one thinking less: --model and --effort make an arm's films with that
+model (one the studio no longer offers too) and at that effort, as if they were agent.MODEL and
+agent.EFFORT; --add puts a sentence at the end of every prompt of the arm.
+
+Scenes already made (bakeoff/warrior-cats.json): a prompt with "from_film" makes that film of a
+studio's home (--from-home) again: its idea, length, look and project brief, its project's cast
+(copied into the arm's own home under a project id that is nobody's, so the real project is only
+read), and its recorded lines, which play again at no cost while the script stays the same.
+"drop": cast members left out of that copy, for the arm to draw anew. With a "prompt" of its own it
+is a new scene for that film's project: its cast and brief, no recorded lines (bakeoff/duchess.json).
+
 Results: <results>\\<set>\\<arm>\\<prompt id>\\ -- the film's home, result.json, grade\\
     <results> is STUDIO_BAKEOFF, else kitcut-studio-bakeoff beside the main checkout.
 
@@ -55,6 +66,7 @@ import os
 import re
 import sys
 import json
+import glob
 import html
 import time
 import base64
@@ -213,6 +225,10 @@ def worker(spec_path):
         lambda film, n=8: []
     )  # no note: the films of a set must not steer each other
     media.enabled = lambda: False  # a bake-off film stays on this machine
+    if spec.get("model"):  # as if it were the studio's own; the reader (review.py) stays today's
+        films.CLAUDE_MODELS.setdefault(spec["model"], 1.0)
+    if spec.get("effort"):  # each pass that names an effort of its own keeps it, as in the studio
+        agent.EFFORT = spec["effort"]
     if spec.get("mode") == "recipe":  # written from a recipe's rules and kit (recipes.py)
         with open(spec["brief"], encoding="utf-8") as f:
             brief = f.read()
@@ -242,10 +258,12 @@ def worker(spec_path):
             spec["prompt"],
             spec["seconds"],
             spec["look"],
-            client="bakeoff",
+            client=SCENE_CLIENT if spec.get("from_film") else "bakeoff",
             source="bakeoff",
             auth=spec["auth"],
             listed=False,
+            **({"model": spec["model"]} if spec.get("model") else {}),
+            **({"project": spec["project"], "fps": spec["fps"]} if spec.get("from_film") else {}),
             **({"attachments": pictures(spec["attach"][:6])} if spec.get("attach") else {}),
             # a set's frame ("frame": "9:16" on the set or a prompt): a Short, as the site asks
             # for one (frame and captions together, lib/mcp/tools.js frameInput)
@@ -255,6 +273,8 @@ def worker(spec_path):
                 else {}
             ),
         )
+    if spec.get("from_film"):
+        scene_library(spec, film)
     print("film %s" % film.dir, flush=True)
     events = os.path.join(spec["home"], "events.log")
 
@@ -291,6 +311,13 @@ def worker(spec_path):
             "dirty": spec["dirty"],
             "film": film.dir,
             "look": spec["look"],
+            "model": film.claude_model or agent.MODEL,
+            "effort": agent.EFFORT,
+            "added": spec.get("add"),
+            "claude_s": (rec.get("stages") or {}).get("claude"),
+            "metered_usd": rec.get("cost_metered_usd"),
+            "review": rec.get("review"),
+            "tokens": rec.get("tokens"),
             "ok": bool(rec.get("ok")),
             "error": rec.get("error"),
             "minutes": round((time.time() - t0) / 60, 1),
@@ -303,6 +330,60 @@ def worker(spec_path):
         },
     )
     return 0 if rec.get("ok") else 1
+
+
+# whose films the scenes made again are: nobody's -- a workspace and a project no person has
+SCENE_CLIENT, SCENE_PROJECT = "u:bakeoff0scene0", "p-bakeoffsce"
+
+
+def scene_spec(p, from_home):
+    """What a film already made was asked for: {prompt, seconds, look, frame, fps, project,
+    from_film, library}, read from its folder in a studio's home."""
+    d = os.path.join(from_home, "projects", p["from_film"])
+    rec = read_json(os.path.join(d, "studio.json"))
+    if not rec:
+        sys.exit("no film %s in %s" % (p["from_film"], from_home))
+    pr = rec.get("project") or {}
+    libs = glob.glob(os.path.join(from_home, "library", "*", pr.get("id") or "-"))
+    brief = pr.get("brief") or ""
+    for name in p.get("drop") or ():  # nor does the brief say it is there already
+        brief = brief.replace(" %s," % name, "", 1)
+    return {
+        # a new scene for that film's project ("prompt" in the set), or the film itself again
+        "prompt": p.get("prompt") or rec["prompt"],
+        "seconds": p.get("seconds") or rec["length"],
+        "takes": not p.get("prompt"),
+        "look": rec["look"],
+        "fps": rec.get("fps") or 60,
+        "from_film": d,
+        "library": libs[0] if libs else None,
+        "drop": p.get("drop") or [],
+        "project": {"id": SCENE_PROJECT, "name": pr.get("name") or "Scenes", "brief": brief},
+        **({"frame": rec["frame"]} if rec.get("frame") else {}),
+    }
+
+
+def scene_library(spec, film):
+    """The project's library copied into this home and given to the film (library.seed, which had
+    none to give when the film was made), and the first film's recorded lines beside it."""
+    import shutil
+
+    import library
+
+    lib = library.lib_of(film.record())
+    if spec["library"]:
+        shutil.copytree(spec["library"], library.dir_of(lib), dirs_exist_ok=True)
+        idx = os.path.join(library.dir_of(lib), "index.json")
+        d = read_json(idx)
+        for name in spec["drop"]:
+            d["cast"].pop(name)
+        write_json(idx, d)
+        library.seed(film)
+    vo = os.path.join(spec["from_film"], "audio", "vo")
+    os.makedirs(film.path("audio", "vo"), exist_ok=True)
+    for name in os.listdir(vo) if spec["takes"] and os.path.isdir(vo) else ():
+        if re.match(r"L\d+_T\d+_", name):  # the takes; the timeline is this film's to make
+            shutil.copy2(os.path.join(vo, name), film.path("audio", "vo", name))
 
 
 def pictures(paths):
@@ -397,6 +478,10 @@ def run_arm(args, s, root, repo):
             "commit": commit,
             "dirty": dirty,
             "mode": args.mode,
+            **({"model": args.model} if args.model else {}),
+            **({"effort": args.effort} if args.effort else {}),
+            **({"add": args.add} if args.add else {}),
+            **(scene_spec(p, args.from_home) if p.get("from_film") else {}),
             **({"templates": os.path.abspath(args.templates)} if args.templates else {}),
             **({"frame": p.get("frame") or s["frame"]} if p.get("frame") or s.get("frame") else {}),
         }
@@ -414,6 +499,8 @@ def run_arm(args, s, root, repo):
             spec.update(template=p["template"], frame=p.get("frame"))
         if p.get("recipe") and args.mode == "recipe":  # a brand's brief and pictures, the recipe's film
             spec.update(recipe=p["recipe"], brief=here(p["brief"]), pictures=p.get("pictures"))
+        if args.add:
+            spec["prompt"] += "\n\n" + args.add
         write_json(os.path.join(home, "spec.json"), spec)
         todo.append(spec)
     if not todo:
@@ -912,6 +999,14 @@ def main():
         choices=("prompt", "template", "recipe"),
         help="for a set with template forms: remake the template, or the same content as a prompt; "
         "recipe: each prompt's brief and pictures written from its recipe (recipes.py)",
+    )
+    ap.add_argument("--model", help="the arm's Claude model (default: the tree's agent.MODEL)")
+    ap.add_argument("--effort", help="how hard the arm's Claude thinks (default: agent.EFFORT)")
+    ap.add_argument("--add", help="a sentence put at the end of every prompt of the arm")
+    ap.add_argument(
+        "--from-home",
+        default=os.environ.get("STUDIO_HOME"),
+        help='the studio home a set\'s "from_film" scenes are read from (never written to)',
     )
     ap.add_argument("--templates", help="the templates folder the films are made from")
     args = ap.parse_args()
