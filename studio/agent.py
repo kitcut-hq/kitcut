@@ -9,7 +9,7 @@
     python studio/agent.py "a paper plane ..."         a whole film from the command line
     python studio/server.py                            the web page (http://127.0.0.1:8765)
 
-Claude (Opus 5.6) runs through the Claude Agent SDK, Claude Code's agent loop as a library, inside
+Claude (Opus 5.5) runs through the Claude Agent SDK, Claude Code's agent loop as a library, inside
 one film's sandbox (film.py): its working directory is the film's folder, it reads and writes only
 there (guard.py), and it drives the pipeline through the studio's tools (tools.py) -- there is no
 shell. It writes film.js, score.json and sfx.json (and the narration, and for a painted film the
@@ -104,10 +104,10 @@ from claude_agent_sdk import (  # noqa: E402
 
 ROOT = KIT
 # Opus only: the drawing is the product, and a smaller model's films are not worth the saving.
-# Opus 5.6 since 2026-12-23 (first in the Claude Code CLI 2.1.354 / claude-agent-sdk 0.2.201);
-# Opus 5.5 left the list on 2026-12-24 (film.RETIRED_MODELS). The site's DEFAULT_MODEL in
+# Opus 5.5 again since 2026-12-26 (5.6 was the default from 2026-12-23);
+# film.CLAUDE_MODELS keeps Opus 5.6 for the person who picks it. The site's DEFAULT_MODEL in
 # lib/plans.js must name the same model.
-MODEL = "claude-opus-5-6"
+MODEL = "claude-opus-5-5"
 # how hard it thinks: adaptive thinking at this effort (the CLI's --effort). Pinned here, so a CLI
 # update that moves the default cannot change the films unnoticed
 EFFORT = "xhigh"
@@ -1143,7 +1143,7 @@ def _result_text(block):
 # (film.CLAUDE_MODELS) or runs (MODEL) keeps a row here while a film made on it may be priced.
 PRICES = {
     "claude-opus-5-6": {"in": 4, "out": 20, "w5m": 5, "w1h": 8, "read": 0.2},
-    # films already on record (film.RETIRED_MODELS)
+    # the studio's own (MODEL), and films already on record
     "claude-opus-5-5": {"in": 4, "out": 20, "w5m": 5, "w1h": 8, "read": 0.2},
     # a film the person asked to be made with Fable (film.CLAUDE_MODELS)
     "claude-fable-5-2": {"in": 8, "out": 40, "w5m": 10, "w1h": 16, "read": 0.2},
