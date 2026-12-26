@@ -1389,7 +1389,8 @@ answered "I can't adapt *Warriors* itself: the scene, its cats and its script be
 made an original story about two rooftop cats. Opus 5.5 made the scene as asked, that day and in
 November. One scene, one try; in the 323 films since 2026-12-08 one other film (easaaq) had its
 characters swapped for originals the same way.
-**Cause.** The model's own judgement, not the studio's code. 5.6 is the only Opus the studio offers.
+**Cause.** The model's own judgement, not the studio's code. Since 2026-12-26 Opus 5.5 is the
+default again and 5.6 a choice, so this is met only by a film whose person picked 5.6.
 **Effect.** The film ends as an ordinary finished one: that it is not what was asked for is said only
 in the film's progress text. Nothing on the site tells its person beforehand.
 **Not a fix.** Wording the request so the model does not notice what it adapts.
