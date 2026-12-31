@@ -1,0 +1,150 @@
+{
+  "title": "Warriors: Into the Wild, told by the map (opening and Sunningrocks)",
+  "description": "The first Warriors novel told one place at a time on our illustrated territory map. This is the pilot: the opening and place 1 of 12, Sunningrocks (the prologue battle and the prophecy).",
+  "slug": "wcm-pilot",
+  "duration": 72.0,
+  "fps": 30,
+  "film": "film.js",
+  "cover": false,
+  "poster_t": 14.0,
+  "_sources": {
+    "events": "projects/warrior-cats-map/book-summary.md (Prologue; chapters 4, 20, 24 for the three teases), written from a full read of the novel",
+    "quote": "The prophecy line is six words quoted from the prologue; everything else is our own wording",
+    "map": "master/warrior-cats-map-clean-4.png, lettered by the film itself"
+  },
+  "images": {
+    "map": "images/map.jpg"
+  },
+  "fonts": [
+    {
+      "file": "fonts/Caveat.woff2",
+      "family": "Caveat",
+      "weight": "400 700",
+      "load": "700"
+    },
+    {
+      "file": "fonts/PlayfairDisplay-VF.ttf",
+      "family": "Playfair Display",
+      "weight": "400 900",
+      "load": "700 900"
+    },
+    {
+      "file": "fonts/PlayfairDisplay-Italic-VF.ttf",
+      "family": "Playfair Display",
+      "weight": "400 900",
+      "style": "italic",
+      "load": "400 700"
+    },
+    {
+      "file": "fonts/Oswald-VF.ttf",
+      "family": "Oswald",
+      "weight": "200 700",
+      "load": "500 600 700"
+    }
+  ],
+  "player": {
+    "accent": "#ffb347",
+    "paper": "#0b1418",
+    "ink": "#f3ead2",
+    "hint": "into the wild, told by the map · sound on",
+    "hint_font": "'Playfair Display', serif"
+  },
+  "vo": {
+    "tts": "gemini",
+    "model": "gemini-3.1-flash-tts-preview",
+    "voice": "Charon",
+    "style": "An energetic storyteller voicing a fast-paced trailer for an epic fantasy about wild cats: clear, confident and gripping, with wonder and a little menace. Speak quickly, with momentum, and keep the pauses between sentences very short.",
+    "takes": 2,
+    "lead": 0.15,
+    "gap": 0.25,
+    "language": "en",
+    "hotwords": [
+      "ThunderClan",
+      "RiverClan",
+      "WindClan",
+      "ShadowClan",
+      "Sunningrocks",
+      "Oakheart",
+      "Redtail",
+      "Tigerclaw",
+      "Spottedleaf",
+      "Rusty",
+      "Warriors"
+    ],
+    "lines": [
+      {
+        "text": "Every place on this map hides a story."
+      },
+      {
+        "text": "A murder."
+      },
+      {
+        "text": "A stolen litter of kits."
+      },
+      {
+        "text": "And a prophecy that changes everything."
+      },
+      {
+        "text": "This is Warriors: Into the Wild, told one place at a time.",
+        "pause": 0.25
+      },
+      {
+        "text": "Four Clans of wild cats share this forest: ThunderClan, RiverClan, WindClan and ShadowClan.",
+        "pause": 0.4
+      },
+      {
+        "text": "And the story starts right here, at Sunningrocks.",
+        "pause": 0.3
+      },
+      {
+        "text": "Warm, smooth boulders beside the river. ThunderClan hunts here, but RiverClan says the rocks are theirs."
+      },
+      {
+        "text": "So one night, under a half moon, RiverClan's deputy, Oakheart, comes to take them.",
+        "pause": 0.3
+      },
+      {
+        "text": "ThunderClan's deputy, Redtail, fights back, with the huge warrior Tigerclaw beside him."
+      },
+      {
+        "text": "But more RiverClan warriors are already swimming the river."
+      },
+      {
+        "text": "Outnumbered, Redtail calls the retreat. Sunningrocks is lost."
+      },
+      {
+        "text": "Back at camp, the medicine cat, Spottedleaf, sees a shooting star, and reads a message in it.",
+        "pause": 0.8
+      },
+      {
+        "text": "Fire alone can save our Clan.",
+        "pause": 0.6
+      },
+      {
+        "text": "But the fire isn't in the forest. It's a house cat named Rusty, asleep right here.",
+        "pause": 1.0
+      },
+      {
+        "text": "Next: the night he jumps the fence.",
+        "pause": 0.5
+      }
+    ]
+  },
+  "audio": {
+    "score": "score.json",
+    "sfx": "sfx.json",
+    "mix": {
+      "music_db": -0.5,
+      "sfx_db": 7.0,
+      "fade_out": 1.2
+    }
+  },
+  "captions": {
+    "max_words": 8
+  },
+  "render": {
+    "cq": 17,
+    "preset": "p5",
+    "audio_bitrate": "320k"
+  }
+}

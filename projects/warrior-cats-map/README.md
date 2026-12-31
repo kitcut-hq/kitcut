@@ -37,3 +37,20 @@ clean map and write the names again.
 where, every place with what the book says it looks like, and where the places sit relative to each
 other (the "Map check" section, for checking the map). The full texts of the novel and the graphic
 novel are kept only on the machine, in the gitignored `sources/book/`, because this repo is public.
+
+## The film: Into the Wild, told by the map
+
+`film/` is a sketch film (the `video-sketch` skill): the map is its one picture, the camera travels
+over it, and names, cat medallions, the battle and the night are drawn by `film/film.js` on the
+narrator's words. The pilot is the opening and place 1 of 12 (Sunningrocks, the prologue), 72 s.
+
+    python -c "from PIL import Image; Image.open('master/warrior-cats-map-clean-4.png').convert('RGB').save('film/images/map.jpg', quality=93, subsampling=0)"
+    python scripts/sketch-vo.py     --manifest projects/warrior-cats-map/film/sketch.json     # Gemini voice, ~$0.07
+    python projects/warrior-cats-map/film/sound.py                                            # score.json + sfx.json from the voice timeline
+    python scripts/sketch-audio.py  --manifest projects/warrior-cats-map/film/sketch.json --levels
+    python scripts/sketch-render.py --manifest projects/warrior-cats-map/film/sketch.json --web
+
+Run the voice, sound and render on kc-local (the first run was in `/srv/kitcut/scratch/wcm`).
+`REVIEW.md` is the review sheet a fresh reviewer gets (the `video-review` skill). The map's own
+geography differs from the book in three places (the Thunderpath, the road before Highstones, the
+river beside WindClan); the pilot keeps its routes off them.
