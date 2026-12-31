@@ -17,3 +17,4 @@
 - Not decided by the owner: whether to redraw the Thunderpath and Highstones before places 2-12.
   The retreat fades into the trees before the road so the pilot does not show it.
 - Next: place 2, Twolegplace (Rusty jumps the fence, Graypaw's ambush).
+- 2026-12-30 uploaded the pilot UNLISTED to @kitcut-hq: https://youtu.be/XtHdEjmlRoc (yt-upload.py run from a throwaway venv: the laptop's .venv is empty).
