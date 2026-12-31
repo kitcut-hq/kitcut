@@ -94,6 +94,11 @@ What a sensible person checks without a ruler:
 - Does it look like the same channel as its other films?
 - Is any part there twice, or there for no reason?
 - Is anything dead: a stretch where nothing arrives and nobody speaks?
+- Is every body whole? The pack's sheets show whole frames small, and a broken body does not show
+  at that size. Cut each character out at full size in every pose the film holds it in, and a
+  strip of five frames a second where it moves: four legs on a cat seen from the side, paws on
+  the ground, steps and not a slide, ears and tail where they belong. This is the one place a
+  reviewer looks closely without being asked: a viewer sees it at once.
 
 Use the close sheets, `pack.md` and `benchmarks.md` only to settle a doubt the whole raised ("the
 middle felt slow: was it?"). Never read them through looking for things to report. That is how a
@@ -202,6 +207,9 @@ something a careful maker had thought finished.
 - **The next one, after six rounds of reviewed small fixes:** "its goal not to provide feedback
   that require micro changes but see the entire picture ... make it more like the first one we
   made with a similar intro."
+- **A vertical pilot two reviewers had passed from small sheets (2026-12-31):** "You're lazy and
+  doing a low effort work. This particular video has something wrong with his legs." At full
+  size the stalking cat had no legs and the standing one had two.
 
 What that adds up to:
 
