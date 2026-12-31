@@ -53,16 +53,14 @@ faces are the series' own drawings from its two wide episodes (`film/cast/`, the
 
 Run the voice, sound and render on kc-local (the first run was in `/srv/kitcut/scratch/wcm`).
 
-`place2/` is place 2 of 12, Twolegplace (chapters 1 to 3), 5:22, built the same way from its own
-`film.js`, `sketch.json` and `sound.py`. Its cats speak in the series' own ElevenLabs voices beside
-the Gemini narrator (`vo.cast.<who>.tts`), and 36 of their 42 lines are the recordings of the
-series' two wide episodes, filed before the voice run:
+`place2/` is place 2 of 12, Twolegplace (chapters 1 to 3), 5:09, built the same way from its own
+`film.js`, `sketch.json` and `sound.py`. One narrator tells it and explains why things happen (the
+owner's ask: narration, not a replay of the episodes' dialogue): the questions come up as chips, and
+Rusty's four tests are ticked off top right. The cats on the map are faces alone, without the disc
+and ring (`BARE` in film.js). Its music is the series' own four themes and named sounds
+(`place2/sounds.json`, from "Fire Alone"), played by name from `sound.py`; the series' duck paddles
+on the garden pond.
 
-    python scripts/sketch-approved.py --manifest projects/warrior-cats-map/place2/sketch.json \
-        --from <studio>/projects/studio-20261124-113531-mnjbdq --from <studio>/projects/studio-20261124-085956-ch7tno
-
-Its music is the series' own four themes and named sounds (`place2/sounds.json`, from "Fire Alone"),
-played by name from `sound.py`; the series' duck paddles on the garden pond.
 `REVIEW.md` is the review sheet a fresh reviewer gets (the `video-review` skill). The map's own
 geography differs from the book in three places (the Thunderpath, the road before Highstones, the
 river beside WindClan); the pilot keeps its routes off them.

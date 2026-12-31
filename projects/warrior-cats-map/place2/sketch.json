@@ -1,19 +1,18 @@
 {
- "title": "Warriors: Into the Wild, told by the map (place 2, Twolegplace)",
- "description": "The first Warriors novel told one place at a time on our illustrated territory map. Place 2 of 12: Twolegplace, chapters 1 to 3 (Rusty jumps the fence, Graypaw, Bluestar's offer, the race to the camp, the collar, Firepaw, and Redtail is dead).",
+ "title": "Warriors: Into the Wild, told by the map (place 2, Twolegplace: why a kittypet?)",
+ "description": "The first Warriors novel told one place at a time on our illustrated territory map. Place 2 of 12: Twolegplace, chapters 1 to 3, explained: why Rusty jumps, why Graypaw attacks, why Bluestar offers a kittypet a place, why the snapped collar matters, and why he is named Firepaw.",
  "slug": "wcm-place2",
- "duration": 322.0,
+ "duration": 309.0,
  "fps": 30,
  "film": "film.js",
  "cover": false,
  "poster_t": 20.0,
  "_sources": {
-  "events": "The novel's chapters 1-3, read in full for this cut (sources/book/, kept off the public repo); book-summary.md",
-  "voices": "The characters speak in the series' own ElevenLabs voices (the two wide episodes 'Fire Alone' mnjbdq and 'Into the Woods' ch7tno, kitcut.ai project p-remjskky6e); 36 lines are those episodes' own recordings, filed as approved lines by scripts/sketch-approved.py; the narrator is Gemini Charon as in place 1",
-  "quote": "The characters' lines are the series' wording; the narrator's words are our own",
+  "events": "The novel's chapters 1-3, read in full (sources/book/, kept off the public repo); book-summary.md. Every 'why' rests on the text: Bluestar's 'we hunt to survive', 'ThunderClan needs more warriors', her patrols past his fence, 'StarClan has spoken', the flash in her eyes at the name",
+  "voice": "One narrator (Gemini Charon, as place 1), in our own words. The first cut replayed the two wide episodes' dialogue in the series' voices; the owner asked for narration that explains why things happen (2026-12-31)",
   "map": "master/warrior-cats-map-clean-4.png, lettered by the film itself",
-  "cast": "The cats' faces are the series' own drawings (cast/*.js); Whitestorm, Longtail, Ravenpaw and the Clan are its plain warrior in coats of their own",
-  "music": "The series' four themes (garden, graypaw, bluestar_hush, prophecy) and its named sounds, from the episode's sounds.json"
+  "cast": "The cats' faces are the series' own drawings (cast/*.js), alone on the map without discs (owner: 'Better without circles'); Whitestorm, Longtail, Ravenpaw and the Clan are its plain warrior in coats of their own",
+  "music": "The series' four themes (garden, graypaw, bluestar_hush, prophecy) and its named sounds, from the episode's sounds.json; its duck paddles on the garden pond"
  },
  "images": {
   "map": "images/map.jpg"
@@ -56,7 +55,7 @@
   "tts": "gemini",
   "model": "gemini-3.1-flash-tts-preview",
   "voice": "Charon",
-  "style": "A confident, engaging storyteller narrating an animated film about wild cats: clear and warm, at a natural, lively speaking pace, never slow or drawn out. Playful in the garden, tense in the ambush, warm when the leader makes her offer, breathless in the race through the forest, and quiet and grave at the very end. Keep the pauses between sentences short.",
+  "style": "A sharp, curious storyteller explaining an animated story about wild cats to fans who have read the book: clear and warm, at a natural, lively speaking pace, never slow or drawn out. He leans in when he asks why, and lets each answer land. Tense in the ambush and the fight, and quiet and grave at the very end. Keep the pauses between sentences short.",
   "takes": 2,
   "lead": 0.15,
   "gap": 0.3,
@@ -73,7 +72,6 @@
    "Redtail",
    "Rusty",
    "Smudge",
-   "Spottedleaf",
    "StarClan",
    "Sunningrocks",
    "sunhigh",
@@ -81,302 +79,123 @@
    "Tigerclaw",
    "Twolegplace",
    "Twoleg",
-   "Whitestorm",
-   "Warriors"
+   "Whitestorm"
   ],
-  "cast": {
-   "rusty": {
-    "tts": "elevenlabs",
-    "model": "eleven_v4",
-    "voice": "S0ypc51SmsvcKXTWvjqJ"
-   },
-   "graypaw": {
-    "tts": "elevenlabs",
-    "model": "eleven_v4",
-    "voice": "wSqOdjeNqDrHcoK0zorF"
-   },
-   "bluestar": {
-    "tts": "elevenlabs",
-    "model": "eleven_v4",
-    "voice": "M6N6IdXhi5YNZyZSDe7k"
-   },
-   "lionheart": {
-    "tts": "elevenlabs",
-    "model": "eleven_v4",
-    "voice": "rUwfJCzlNVSupX1xyzzX"
-   },
-   "smudge": {
-    "tts": "elevenlabs",
-    "model": "eleven_v4",
-    "voice": "mrQhZWGbb2k9qWJb5qeA"
-   },
-   "spottedleaf": {
-    "tts": "elevenlabs",
-    "model": "eleven_v4",
-    "voice": "l32B8XDoylOsZKiSdfhE"
-   },
-   "longtail": {
-    "tts": "elevenlabs",
-    "model": "eleven_v4",
-    "voice": "TxWZERZ5Hc6h9dGxVmXa"
-   }
-  },
   "lines": [
    {
-    "who": "spottedleaf",
-    "text": "[awed, full voice, slow and resonant] ...fire alone..."
+    "text": "Fire alone can save our Clan."
    },
    {
-    "who": "spottedleaf",
-    "text": "[solemn, louder, ringing and certain] ...can save our Clan!"
-   },
-   {
-    "text": "The fire Spottedleaf saw wasn't in the forest. It was a house cat, sitting on a garden fence."
+    "text": "That was the prophecy. But the cat it points to isn't a warrior. He's a house cat, sitting on a garden fence."
    },
    {
     "text": "Into the Wild, told by the map. Place two: Twolegplace.",
     "pause": 0.2
    },
    {
-    "text": "Houses and gardens, right on the edge of ThunderClan's forest. Rusty lives here, with a food bowl that's never empty. But every night, he dreams of hunting in those woods.",
+    "text": "Look where that fence is: right on the edge of ThunderClan's forest. On one side, a warm bed, and a bowl that's never empty. On the other, the forest he dreams about every night.",
     "pause": 0.3
    },
    {
-    "who": "rusty",
-    "text": "[wry, sighing, muttering to himself] Dreaming of mice..."
-   },
-   {
-    "who": "rusty",
-    "text": "[flat, resigned, muttering to himself] ...again."
-   },
-   {
-    "text": "Tonight, he sits on his fence post, staring into the dark trees."
-   },
-   {
-    "who": "smudge",
-    "text": "[alarmed, incredulous, urgent] You're not thinking of going into those woods, are you?"
-   },
-   {
-    "who": "rusty",
-    "text": "[breezy, cheerful, quick] Just for a look!"
-   },
-   {
-    "who": "smudge",
-    "text": "[alarmed, shouting, urgent] Watch out for wildcats, Rusty!"
-   },
-   {
-    "text": "And Rusty jumps. His collar bell rings out in the dark."
-   },
-   {
-    "who": "rusty",
-    "text": "[dismissive, cheerful, calling back from a distance, fading] Okay, okay..."
-   },
-   {
-    "text": "Past the fence, he smells a mouse. He crouches, just like in his dream. Then his bell jingles, and the mouse is gone.",
+    "text": "So why does he jump? Not because he's unhappy. Nothing is pushing Rusty out. Something is pulling him in.",
     "pause": 0.3
    },
    {
-    "who": "rusty",
-    "text": "[to himself, uneasy, quiet, each word clear] Paw... steps?"
+    "text": "His neighbour Smudge feels none of it. To him, those woods are just full of wildcats."
    },
    {
-    "who": "graypaw",
-    "text": "[fierce battle yowl, loud, sudden] Mmrrrow!"
+    "text": "Rusty jumps, and his collar bell rings out in the dark. Remember that bell."
    },
    {
-    "text": "Something hits him like an explosion. Claws in his back, teeth at his neck. He wriggles free and runs, but it's right behind him."
+    "text": "It costs him at once: he stalks a mouse, and the bell scares it away.",
+    "pause": 0.2
    },
    {
-    "who": "rusty",
-    "text": "[determined, brave] I'd rather go down fighting!"
+    "text": "Then something hits him from behind. Claws in his back, teeth at his neck. He wriggles free, and runs.",
+    "pause": 0.2
    },
    {
-    "text": "He spins around, and his attacker crashes into him, and tumbles over."
+    "text": "And this is the moment everything turns on. A kittypet should keep running. Rusty turns, and fights."
    },
    {
-    "who": "graypaw",
-    "text": "[cheerful, bright and loud, friendly sing-song] Hey there, kittypet!"
+    "text": "His attacker crashes into him, tumbles over, and sits up, grinning. It's Graypaw, a ThunderClan apprentice, on his first night out."
    },
    {
-    "who": "rusty",
-    "text": "[baffled, flat and quiet, slow deadpan] Kitty-what?"
+    "text": "Why did he attack? Because to a Clan, a stranger hunting on their land is a thief.",
+    "pause": 0.3
    },
    {
-    "who": "graypaw",
-    "text": "[amused, casual, teasing, unhurried] You put up a good fight for a tame little thing..."
+    "text": "And Graypaw wasn't alone. His leader, Bluestar, and his mentor, Lionheart, were watching from the ferns. It was a test, for both of them."
    },
    {
-    "who": "graypaw",
-    "text": "[playful, mock-ominous, leaning in, slower] ...but don't you know it's dangerous here in the woods?"
+    "text": "Lionheart wants the kittypet sent home. And Rusty says the wrong thing: surely there's enough prey to go around?"
    },
    {
-    "who": "rusty",
-    "text": "[defiant, snarling, loud] If you're the most dangerous thing out here, I think I can handle it!"
+    "text": "Bluestar's eyes blaze. There is never enough."
    },
    {
-    "who": "graypaw",
-    "text": "[cheerful, bright and quick, proud] I'm Graypaw!"
+    "text": "Spring is late, and prey is scarce. Her Clan hunts to survive. Rusty hunts for fun. A spoiled cat would argue. Rusty thinks, and says he's sorry."
    },
    {
-    "who": "graypaw",
-    "text": "[friendly, easygoing, matter-of-fact] I'm still in training to be a ThunderClan warrior."
+    "text": "That is what Bluestar was waiting for. She has often watched him on that fence. And she makes her offer: join ThunderClan."
    },
    {
-    "text": "A Clan cat. One of Smudge's wildcats. And he isn't alone."
+    "text": "Why a kittypet? Remember Sunningrocks. ThunderClan lost it because it was outnumbered. Bluestar can't afford to be proud.",
+    "pause": 0.4
    },
    {
-    "who": "bluestar",
-    "text": "[stern, calm, commanding] Graypaw."
-   },
-   {
-    "who": "bluestar",
-    "text": "[flat, cold, measured] That's enough."
-   },
-   {
-    "text": "Out of the ferns step ThunderClan's leader, Bluestar, and Graypaw's mentor, Lionheart."
-   },
-   {
-    "who": "lionheart",
-    "text": "[stern, authoritative, deliberate pace] What are you doing so close to Twolegplace?"
-   },
-   {
-    "text": "They've been watching the whole fight."
-   },
-   {
-    "who": "bluestar",
-    "text": "[calm, warm, measured, clear and carrying] You used your wits to defend yourself and reacted bravely."
-   },
-   {
-    "who": "bluestar",
-    "text": "[sincere, approving, firm and unhurried] Well done."
-   },
-   {
-    "who": "lionheart",
-    "text": "[indignant, forceful, emphatic on kittypet] This is still a kittypet!"
-   },
-   {
-    "who": "rusty",
-    "text": "[desperate, plaintive, voice rising] I just wanted a mouse!"
-   },
-   {
-    "who": "bluestar",
-    "text": "[furious, snarling, shouting, hard and fast] There is never enough!"
-   },
-   {
-    "who": "bluestar",
-    "text": "[furious, shouting, commanding] How dare you hunt for sport where we struggle to survive?!"
-   },
-   {
-    "text": "Rusty had never thought of it like that. At home, his bowl is always full."
-   },
-   {
-    "who": "rusty",
-    "text": "[earnest, steady, low] I won't hunt here again."
-   },
-   {
-    "text": "That's the answer Bluestar was hoping for."
-   },
-   {
-    "who": "bluestar",
-    "text": "[calm, warm, considering] Well, Rusty..."
-   },
-   {
-    "who": "bluestar",
-    "text": "[warm, clear, unhurried] ...would you like to join us in ThunderClan?"
-   },
-   {
-    "who": "graypaw",
-    "text": "[shocked, loud, blurting] Bluestar! Kittypets can't be warriors!"
-   },
-   {
-    "who": "bluestar",
-    "text": "[grave, low, measured] ThunderClan needs more warriors."
-   },
-   {
-    "text": "Remember Bluestar's worry, on the night of the prophecy? Too few warriors. This is her answer."
-   },
-   {
-    "who": "bluestar",
-    "text": "[solemn, calm, clear] You cannot live with a paw in both worlds."
-   },
-   {
-    "who": "bluestar",
-    "text": "[calm, firm, over her shoulder] Lionheart will return at sunhigh tomorrow for your answer."
+    "text": "But no cat can live with a paw in each world. If he comes, he leaves the gardens for good. He has until sunhigh tomorrow."
    },
    {
     "text": "That night, the mouse dream comes back. But now, yellow eyes watch him from the trees.",
     "pause": 0.7
    },
    {
-    "who": "rusty",
-    "text": "[to himself, sleepy, soft] But in my heart..."
-   },
-   {
-    "who": "rusty",
-    "text": "[to himself, quiet, certain, steady] ...I knew my answer the moment I stepped into those woods."
-   },
-   {
-    "text": "In the morning, he tells Smudge.",
+    "text": "By morning, his mind is made up. Smudge begs him to stay. They touch noses, one last time. And at sunhigh, Rusty jumps down from his fence for good.",
     "pause": 0.6
    },
    {
-    "who": "smudge",
-    "text": "[sad, quiet] Please don't go, Rusty. I might never see you again."
-   },
-   {
-    "text": "They touch noses one last time. And at sunhigh, Rusty jumps down from his fence, for good."
-   },
-   {
-    "text": "Lionheart is waiting, with a big white warrior, Whitestorm. They don't slow down for a kittypet.",
+    "text": "Lionheart is waiting, with a big white warrior, Whitestorm. They don't slow down. This run is one more test.",
     "pause": 0.4
    },
    {
     "text": "Over fallen trees. Through the pines, over ruts torn up by a Twoleg tree-eater. One is full of muddy water. Rusty has never touched water. He wades straight in."
    },
    {
-    "text": "At the edge of a ravine, they stop. Down the rocks, through a gorse tunnel, and into ThunderClan's camp."
+    "text": "The camp lies at the bottom of a ravine, behind a wall of gorse. You could walk right past it.",
+    "pause": 0.8
    },
    {
-    "who": "bluestar",
-    "text": "[clear, commanding, carrying across the clearing] Let all cats old enough to catch their own prey gather beneath the Highrock!"
+    "text": "From the Highrock, Bluestar tells her Clan they will train an outsider. The Clan does not like it."
    },
    {
-    "text": "Bluestar tells the Clan they will train an outsider. Not everyone likes it."
+    "text": "A young warrior, Longtail, says what many are thinking. Once a kittypet, always a kittypet. A hungry Clan doesn't need another mouth to feed."
    },
    {
-    "who": "longtail",
-    "text": "[jeering, loud, scornful] Look at his collar! Once a kittypet, always a kittypet!"
+    "text": "Nobody stops what happens next. Rusty leaps straight at him."
    },
    {
-    "text": "That's Longtail, a young warrior. And Rusty doesn't back down. He leaps right at him."
-   },
-   {
-    "text": "They roll across the clearing in a screeching ball of fur, until Longtail bites Rusty's collar, and pulls. Rusty can't breathe. He pulls back with everything he has."
+    "text": "They roll across the clearing in a screeching ball of fur, until Longtail bites the collar, and pulls. Rusty can't breathe. He pulls back with everything he has."
    },
    {
     "text": "Snap! Longtail is left holding a broken collar.",
     "pause": 0.3
    },
    {
-    "who": "bluestar",
-    "text": "[calm, grave, solemn] He has lost his collar in a battle for his honor. StarClan has spoken."
+    "text": "Why does it matter? The collar was the mark of his owners. Longtail used it to choke him. Instead, he set him free.",
+    "pause": 0.3
    },
    {
-    "text": "Rusty steps into a shaft of sunlight, and his ginger fur blazes like fire."
+    "text": "And Bluestar is clever. She calls it a sign from StarClan. No cat can argue with StarClan."
    },
    {
-    "who": "bluestar",
-    "text": "[proud, clear, ringing] From this day forward, this apprentice will be called Firepaw."
+    "text": "Rusty steps into a shaft of sunlight, and his ginger fur blazes like fire. So she gives him an apprentice's name: Firepaw."
    },
    {
-    "text": "Fire. Bluestar's eyes flash, as if the word means more to her than anyone knows."
+    "text": "Fire. Bluestar's eyes flash, as if the word means more to her than anyone knows. We know why."
    },
    {
-    "who": "graypaw",
-    "text": "[cheerful, bright, delighted] Hey, Firepaw! Great fight!"
-   },
-   {
-    "text": "But the celebration doesn't last. An apprentice staggers into the camp, bleeding: Ravenpaw. He climbs the Highrock, and gasps out three words.",
+    "text": "The Clan is still calling his name when an apprentice staggers into the camp, bleeding. Ravenpaw. He climbs the Highrock, and gasps three words.",
     "pause": 0.5
    },
    {
@@ -396,7 +215,7 @@
   "score": "score.json",
   "sfx": "sfx.json",
   "mix": {
-   "music_db": -5.5,
+   "music_db": -8.0,
    "sfx_db": 7.0,
    "fade_out": 1.2
   }

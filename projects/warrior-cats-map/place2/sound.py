@@ -4,7 +4,8 @@ Every cue sits on the word film.js hangs its picture on, so a re-recorded line m
 The music is the series' own: its four themes, kept in sounds.json beside this file (copied from
 the wide episode "Fire Alone") and played by name -- the garden theme in Twolegplace, Graypaw's
 theme while he chatters, the hush when Bluestar speaks, the prophecy for the star and for "Firepaw"
--- at the series' 96 bpm, with place 1's drone, drums and strings around them. Its kept sounds
+-- at the series' 96 bpm, with place 1's drone, drums and strings around them. One narrator tells
+the film, so the cues hang on his words; a chime marks each question, a pop each of Rusty's tests. Its kept sounds
 (Rusty's bell, the cricket, the fight's hits, StarClan's shimmer) are cued by name too.
 
 Invoke as: python projects/warrior-cats-map/place2/sound.py          (after sketch-vo.py)
@@ -48,107 +49,124 @@ def main():
         return round(t * BPM / 60.0, 3)
 
     T = dict(
-        star=start(0) - 0.5,
-        fire=start(0),
-        clan=start(1),
-        house=w(2, "house"),
-        title=start(3),
-        place=w(3, "place"),
-        houses=w(4, "houses"),
-        rusty=w(4, "rusty"),
-        bowl=w(4, "bowl"),
-        dreams=w(4, "dreams"),
-        mice=start(5),
-        post=w(7, "post"),
-        smudge=start(8),
-        wild=start(10),
-        jumps=w(11, "jumps"),
-        bell=w(11, "bell"),
-        okay=start(12),
-        past=start(13),
-        smells=w(13, "smells"),
-        crouches=w(13, "crouches"),
-        jingles=w(13, "jingles"),
-        gone=w(13, "gone"),
-        paw=start(14),
-        yowl=start(15),
-        hits=w(16, "hits"),
-        claws=w(16, "claws"),
-        teeth=w(16, "teeth"),
-        runs=w(16, "runs"),
-        fight=start(17),
-        spins=w(18, "spins"),
-        crashes=w(18, "crashes"),
-        tumbles=w(18, "tumbles"),
-        kitty=start(19),
-        what=start(20),
-        iam=start(24),
-        clancat=w(26, "clan"),
-        alone=w(26, "alone"),
-        blue=start(27),
-        ferns=w(29, "ferns"),
-        lion=w(29, "lionheart"),
-        close=start(30),
-        watching=w(31, "watching"),
-        wits=start(32),
-        still=start(34),
-        mouse=start(35),
-        never=start(36),
-        dare=start(37),
-        thought=start(38),
-        home=w(38, "home"),
-        sorry=start(39),
-        hoping=start(40),
-        wellr=start(41),
-        join=start(42),
-        cant=start(43),
-        needs=start(44),
-        remember=w(45, "remember"),
-        answer=w(45, "answer"),
-        worlds=start(46),
-        sunhigh=start(47),
-        night=start(48),
-        yellow=w(48, "yellow"),
-        heart=start(49),
-        knew=start(50),
-        morning=start(51),
-        please=start(52),
-        touch=w(53, "touch"),
-        jumps2=w(53, "jumps"),
-        waiting=start(54),
-        slow=w(54, "slow"),
-        fallen=w(55, "fallen"),
-        pines=w(55, "pines"),
-        ruts=w(55, "ruts"),
-        muddy=w(55, "muddy"),
-        wades=w(55, "wades"),
-        ravine=w(56, "ravine"),
-        gorse=w(56, "gorse"),
-        camp=w(56, "camp"),
-        gather=start(57),
-        outsider=w(58, "outsider"),
-        jeer=start(59),
-        leaps=w(60, "leaps"),
-        roll=w(61, "roll"),
-        bites=w(61, "bites"),
-        breathe=w(61, "breathe"),
-        snap=start(62),
-        spoken=start(63),
-        shaft=w(64, "shaft"),
-        blazes=w(64, "blazes"),
-        named=start(65),
-        named_end=end(65),
-        fire2=start(66),
-        hey=start(67),
-        but=start(68),
-        staggers=w(68, "staggers"),
-        climbs=w(68, "climbs"),
-        dead=start(69),
-        next=start(70),
-        sunning=w(70, "sunningrocks"),
-        tiger=w(70, "tigerclaw"),
-        ask=start(71),
+        star=w(0, "fire") - 0.25,
+        fire=w(0, "fire"),
+        clan=w(0, "clan"),
+        house=w(1, "house"),
+        title=start(2),
+        place=w(2, "place"),
+        houses=start(3),
+        edge=w(3, "edge"),
+        rusty=w(3, "one"),
+        bowl=w(3, "bowl"),
+        dreams=w(3, "dreams"),
+        why1=start(4),
+        pulling=w(4, "pulling"),
+        smudge=w(5, "smudge"),
+        wild=w(5, "woods"),
+        jumps=w(6, "jumps"),
+        bell=w(6, "bell"),
+        rembell=w(6, "remember"),
+        okay=end(6),
+        past=start(7),
+        smells=w(7, "stalks"),
+        jingles=w(7, "bell"),
+        gone=w(7, "away"),
+        hits=w(8, "hits"),
+        claws=w(8, "claws"),
+        teeth=w(8, "teeth"),
+        runs=w(8, "runs"),
+        moment=w(9, "moment"),
+        spins=w(9, "turns", 1),
+        fight=w(9, "fights"),
+        crashes=w(10, "crashes"),
+        tumbles=w(10, "tumbles"),
+        kitty=w(10, "grinning"),
+        iam=w(10, "graypaw"),
+        clancat=start(11),
+        thief=w(11, "thief"),
+        alone=w(12, "alone"),
+        ferns=w(12, "ferns"),
+        lion=w(12, "lionheart"),
+        watching=w(12, "watching"),
+        wits=w(12, "test"),
+        still=start(13),
+        home=w(13, "home"),
+        wrong=w(13, "wrong"),
+        mouse=w(13, "surely"),
+        never=w(14, "there"),
+        dare=w(15, "survive"),
+        spring=w(15, "spring"),
+        scarce=w(15, "scarce"),
+        thought=w(15, "argue"),
+        sorry=w(15, "sorry"),
+        wellr=start(16),
+        fence16=w(16, "fence"),
+        join=w(16, "join"),
+        needs=start(17),
+        sunw=w(17, "sunningrocks"),
+        outnum=w(17, "outnumbered"),
+        answer=w(17, "proud"),
+        worlds=start(18),
+        sunhigh=w(18, "sunhigh"),
+        night=start(19),
+        yellow=w(19, "yellow"),
+        knew=end(19),
+        morning=start(20),
+        please=w(20, "smudge"),
+        touch=w(20, "touch"),
+        jumps2=w(20, "jumps"),
+        waiting=start(21),
+        slow=w(21, "slow"),
+        fallen=w(22, "fallen"),
+        pines=w(22, "pines"),
+        ruts=w(22, "ruts"),
+        muddy=w(22, "muddy"),
+        wades=w(22, "wades"),
+        ravine=w(23, "ravine"),
+        gorse=w(23, "gorse"),
+        gather=start(24),
+        outsider=w(24, "outsider"),
+        longtail=w(25, "longtail"),
+        jeer=w(25, "once"),
+        leaps=w(26, "leaps"),
+        roll=w(27, "roll"),
+        bites=w(27, "bites"),
+        breathe=w(27, "breathe"),
+        snap=start(28),
+        why4=start(29),
+        free=w(29, "free"),
+        clever=w(30, "clever"),
+        shaft=w(31, "shaft"),
+        blazes=w(31, "blazes"),
+        firepaw=w(31, "firepaw"),
+        fire2=start(32),
+        weknow=w(32, "we"),
+        hey=start(33),
+        but=w(33, "when"),
+        staggers=w(33, "staggers"),
+        raven=w(33, "ravenpaw"),
+        climbs=w(33, "climbs"),
+        dead=start(34),
+        next=start(35),
+        sunning=w(35, "sunningrocks"),
+        tiger=w(35, "tigerclaw"),
+        ask=start(36),
     )
+    # what follows from those (as film.js): the leap, the rustle before it, the camp, the name, the four tests
+    T["yowl"] = T["hits"] - 0.4
+    T["paw"] = T["yowl"] - 1.0
+    T["crouches"] = T["smells"] + 0.2
+    T["what"] = T["kitty"] + 0.2
+    T["blue"] = w(12, "bluestar") - 0.5
+    T["close"] = T["home"] - 0.5
+    T["camp"] = T["gorse"] + 0.9
+    T["spoken"] = w(30, "sign") - 0.3
+    T["named_end"] = T["firepaw"] + 0.7
+    T["cant"] = T["needs"]
+    T["remember"] = T["sunw"] - 0.3
+    T["heart"] = T["knew"] - 1.0
+    T["tests"] = [T["wits"], T["sorry"] + 0.5, T["wades"] + 1.3, T["snap"] + 0.9]
 
     # ------------------------------------------------------------------ the score
     ev = []
@@ -254,11 +272,12 @@ def main():
     notes("contrabass", 0.5, [(T["paw"], "D1", hold(T["paw"], T["yowl"]), 0.7)])
 
     # the ambush and the scuffle: drums until he spins round
-    notes("timpani", 1.0, [(T["yowl"], "D2", 2, 1.1), (T["crashes"], "A1", 2, 1.0)])
-    bars = max(1, int((T["crashes"] - T["yowl"]) * BPM / 60.0 / 4))
+    notes("timpani", 1.0, [(T["yowl"], "D2", 2, 1.1), (T["spins"], "D2", 2, 0.9), (T["crashes"], "A1", 2, 1.0)])
+    # the drums stop for the moment he should keep running, and does not
+    bars = max(1, int((T["moment"] - T["yowl"]) * BPM / 60.0 / 4))
     ev.append({"type": "drums", "from": b(T["yowl"]), "bars": bars, "kit": {"kick": "x.....x...x.....", "rim": "....x.......x...", "shaker": "x.x.x.x.x.x.x.x."}})
     osti, t, i = [], T["yowl"], 0
-    while t < T["crashes"]:
+    while t < T["moment"]:
         osti.append((t, ["D3", "D3", "F3", "D3", "A3", "D3", "F3", "E3"][i % 8], 0.4, 0.75 if i % 4 == 0 else 0.5))
         t += 60.0 / BPM / 2
         i += 1
@@ -266,7 +285,6 @@ def main():
 
     # Graypaw chatters: his own theme
     theme("graypaw", T["kitty"] + 0.2, T["clancat"], only=["pizzicato_strings", "xylophone"])
-    theme("graypaw", T["clancat"] - 2.6, T["clancat"] + 2.6)
 
     # Bluestar: the hush when she speaks, warm strings for her praise, her fury
     ev.append({"type": "theme", "theme": "bluestar_hush", "at": [b(T["blue"] - 0.1), b(T["close"])]})
@@ -286,8 +304,9 @@ def main():
     notes("orchestral_harp", 0.65, [(T["join"] + k * 0.12, n, 2, 0.6) for k, n in enumerate(["F3", "C4", "F4", "A4", "C5", "F5"])])
     notes("french_horn", 0.6, [(T["join"], "F3+C4", 2.5, 0.7)])
     notes("xylophone", 0.45, [(T["cant"] + k * 0.2, n, 0.25, 0.5) for k, n in enumerate(["D6", "B5", "G5"])])
-    # "remember Bluestar's worry": the prophecy, again
-    ev.append({"type": "theme", "theme": "prophecy", "at": b(T["remember"] - 0.1)})
+    # "remember Sunningrocks": the battle that was lost, in low strings and a drum
+    notes("string_ensemble_1", 0.6, [(T["remember"], "D2+A2+D3+F3", hold(T["remember"], T["worlds"]), 0.75)])
+    notes("timpani", 0.9, [(T["remember"], "D2", 3, 0.9), (T["outnum"], "A1", 2, 0.8)])
     notes("flute", 0.5, [(T["worlds"], "A4", 2, 0.5), (T["worlds"] + 1.2, "F4", 2, 0.45)])
     notes("celesta", 0.5, [(T["sunhigh"] + k * 0.25, n, 2, 0.5) for k, n in enumerate(["C6", "A5", "F5"])])
 
@@ -295,7 +314,7 @@ def main():
     notes("celesta", 0.55, [(T["night"] + 0.3 + k * 0.3, n, 3, 0.5) for k, n in enumerate(["F5", "A5", "C6", "F6"])])
     ev.append({"inst": "tremolo_strings", "vel": 0.12, "swell": [0.2, 1], "notes": "%g D3+Ab3 %g" % (b(T["yellow"]), hold(T["yellow"], T["heart"]))})
     notes("string_ensemble_1", 0.6, [(T["knew"], "F3+A3+C4+F4", hold(T["knew"], T["morning"]), 0.6)])
-    theme("garden", T["morning"] + 0.2, T["please"], only=["clarinet", "pizzicato_strings"])
+    theme("garden", T["morning"] + 0.2, T["jumps2"], only=["clarinet", "pizzicato_strings"])
     notes("cello", 0.55, [(T["please"], "A3", 2, 0.6), (T["please"] + 1.3, "G3", 2, 0.55), (T["please"] + 2.6, "F3", 3, 0.55)])
     notes("orchestral_harp", 0.55, [(T["touch"] + k * 0.1, n, 2, 0.55) for k, n in enumerate(["F3", "A3", "C4", "F4"])])
     ev.append({"type": "gliss", "from": b(T["jumps2"] - 0.2), "to": b(T["jumps2"] + 0.5), "lo": "C4", "hi": "C6", "v0": 0.15, "v1": 0.4, "root": "F", "scale": "major"})
@@ -334,7 +353,8 @@ def main():
     ev.append({"type": "theme", "theme": "prophecy", "at": b(T["named_end"] - 0.7)})
     notes("timpani", 1.0, [(T["named_end"] - 0.72, "D2", 4, 1.1)])
     notes("french_horn", 0.8, [(T["named_end"] - 0.7, "D3", 1.2, 0.9), (T["named_end"], "A3", 1.2, 0.9), (T["fire2"] + 0.4, "D4", 3, 1.0)])
-    theme("graypaw", T["hey"] - 0.1, T["hey"] + 5.1, only=["clarinet", "xylophone"])
+    notes("xylophone", 0.45, [(T["hey"] + k * 0.18, n, 0.25, 0.5) for k, n in enumerate(["G5", "B5", "D6", "G6"])])
+    notes("clarinet", 0.4, [(T["hey"] + 0.1, "D5", 1, 0.5), (T["hey"] + 0.7, "G5", 2, 0.5)])
     # the news
     ev.append({"type": "roll", "inst": "timpani", "note": "A1", "from": b(T["staggers"]), "to": b(T["dead"] - 0.05), "v0": 0.05, "v1": 0.6})
     notes("contrabass", 0.6, [(T["but"] + 0.3, "D1", hold(T["but"] + 0.3, T["next"]), 0.8)])
@@ -384,10 +404,17 @@ def main():
     add(T["rusty"] - 0.15, "pop", -23, 0.2, f0=760, f1=340, sec=0.09)
     add(T["bowl"], "clink", -25, 0.3, sec=0.4, freqs=[900, 1350, 2100], tau=0.08)
     sound(T["dreams"] + 0.6, "dream_pop", db=-24)
-    sound(T["post"] - 0.1, "rusty_bell")
-    add(T["post"] + 0.4, "thunk", -24, -0.2, sec=0.2)
-    for k in (8, 10, 52):
-        card(start(k))
+    for t0 in (T["smudge"], T["kitty"], T["blue"] + 0.5, T["lion"], T["still"], T["wrong"], T["never"] - 1.0, T["thought"], T["wellr"], T["please"], T["gather"], T["longtail"], T["clever"], T["raven"]):
+        card(t0)
+    # the questions the film stops to answer, and the tests ticked off
+    for key in ("why1", "clancat", "needs", "why4"):
+        add(T[key], "chime", -22, sec=1.2, freqs=[880, 1320, 1760])
+        add(T[key] - 0.1, "swoosh_soft", -25, sec=0.4)
+    for i, t0 in enumerate(T["tests"]):
+        add(t0, "pop", -21, 0.6, f0=700 + 90 * i, f1=380, sec=0.09)
+        add(t0 + 0.05, "chime", -24, 0.6, sec=1.0, freqs=[1568 + 120 * i, 2349 + 180 * i])
+    sound(T["rembell"] + 0.2, "rusty_bell", db=-16)
+    add(T["moment"], "rumble", -24, sec=2.2)
     sound(T["jumps"] + 0.1, "rusty_bell", db=-18)
     sound(T["bell"] + 0.05, "rusty_bell", db=-16)
     add(T["jumps"] + 0.55, "thunk", -21, -0.3, sec=0.25)
@@ -411,14 +438,13 @@ def main():
     # the Clan cats step out
     sound(T["alone"], "leaves_rustle", db=-24, pan=-0.4)
     sound(T["ferns"], "leaves_rustle", db=-24, pan=-0.4)
-    for k in (27, 30, 32, 34, 36, 41, 43, 57, 59, 63, 65, 67):
-        card(start(k))
     add(T["never"], "boom", -16, sec=0.9)
-    travel(T["close"] + 0.4, 1.0, -24, 0.4)
-    travel(T["home"], 0.9, -25, 0.5)
-    travel(T["remember"], 1.4, -21)
-    add(T["answer"], "shimmer", -24, sec=1.2, f0=900, f1=4200)
-    add(T["sunhigh"] + 0.8, "chime", -24, sec=1.4, freqs=[1175, 1760, 2637])
+    travel(T["close"], 1.0, -24, 0.4)
+    travel(T["needs"] + 0.3, 1.4, -21)
+    add(T["outnum"], "thunk", -18, -0.5, sec=0.35)
+    add(T["sunhigh"], "chime", -24, sec=1.4, freqs=[1175, 1760, 2637])
+    travel(T["clancat"] + 0.3, 1.0, -24, -0.3)
+    add(T["free"], "shimmer", -23, sec=1.2, f0=900, f1=4200)
     # the dream, the morning
     sound(T["yellow"], "starclan_sign", db=-30)
     add(T["morning"], "swoosh_soft", -22, sec=1.2)
@@ -455,6 +481,8 @@ def main():
     sound(T["spoken"] + 1.0, "starclan_sign", db=-22)
     add(T["shaft"], "shimmer", -21, sec=1.6, f0=700, f1=5200)
     add(T["blazes"], "rumble", -22, sec=2.0)
+    for k in range(5):  # the Clan calls his new name
+        add(T["hey"] + 0.3 + k * 0.45, "pop", -27, ((k % 3) - 1) * 0.5, f0=620 + 60 * k, f1=320, sec=0.08)
     add(T["named_end"] - 0.7, "boom", -13, sec=1.6)
     add(T["named_end"] - 0.7, "shimmer", -20, sec=1.8, f0=900, f1=6000)
     # the news

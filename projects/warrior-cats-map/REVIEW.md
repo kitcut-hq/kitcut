@@ -31,6 +31,7 @@ For place 2 (`place2/`, chapters 1 to 3):
 - Rusty is a young ginger house cat with a blue collar and a gold bell. One moonlit night he jumps
   down from his garden fence into the woods, though his neighbour Smudge warns him about wildcats.
   His bell jingles and the mouse he is stalking gets away.
+- It is Graypaw's first night out as an apprentice (he says so in chapter 1).
 - Graypaw, a young grey ThunderClan apprentice, ambushes him from behind; Rusty wriggles free, runs,
   turns and fights back. Graypaw is cheerful about it and calls him "kittypet".
 - Bluestar (leader) and Lionheart (Graypaw's mentor) step out. They praise him, then Bluestar is
@@ -43,9 +44,15 @@ For place 2 (`place2/`, chapters 1 to 3):
 - At the camp, Longtail (a pale tabby) jeers at the kittypet; Rusty attacks him; Longtail pulls his
   collar until it snaps. Bluestar names him Firepaw. Then Ravenpaw (a black apprentice) staggers in,
   bleeding, climbs the Highrock and says Redtail is dead.
-- The characters speak in the series' own voices; 36 of their lines are the two episodes' own
-  recordings. Smudge in the series is grey and white (the book says black and white): the film
-  follows the series' drawing and never names his colour.
+- One narrator tells it and explains it, as in place 1; no character speaks in its own voice (the
+  owner's verdict of 2026-12-31, below). A cat he quotes gets a portrait card with the words.
+  Smudge in the series is grey and white (the book says black and white): the film follows the
+  series' drawing and never names his colour.
+- Every "why" the narrator gives must rest on the book: Bluestar's fury (her Clan hunts to survive,
+  prey is scarce, Rusty hunts for sport), her offer (ThunderClan needs more warriors; she has often
+  seen him on his fence from her border patrols), the lost Sunningrocks (outnumbered, in the
+  prologue), the collar (she says StarClan has spoken its approval, and no cat argues), the name
+  (her eyes flash as if the words mean more to her than Rusty knows).
 
 ## The owner's verdicts
 - 2026-12-30, the request for this pilot: "Ok do an opening and the first event/location. Don't make
@@ -66,3 +73,11 @@ For place 2 (`place2/`, chapters 1 to 3):
 - 2026-12-31, on place 2's cats on the map: "Do we need circles around the cat faces?", then, shown
   the same six moments both ways: "Better without circles". From place 2 on, a cat on the map is its
   face alone (a soft halo, its Clan's colour as a light under it); the speaker cards keep the ring.
+- 2026-12-31, on the first cut of place 2, where the cats spoke the two episodes' own recorded lines:
+  "In this case, we're just replicating the existing voiceovers for the cats and basically having
+  the copy of what we already have. I need to want it be more narration style instead of reusing
+  the existing voices, if you know what I mean." And: "You can look at this as not just repeating
+  the book and having the replication. Instead, you may be like explaining why something happened,
+  because some people may have read the book but they didn't get it. So look at this from this
+  angle." So: one narrator, in our own words, who explains why; never a replay of the episodes'
+  dialogue, never the book retold line by line.

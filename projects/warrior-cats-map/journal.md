@@ -87,3 +87,35 @@
   thumbnail was remade in the new look (still not settable by API on that channel).
 - Sound was not listened to by anyone. Next: place 3, Sunningrocks and the camp (Redtail's death,
   Tigerclaw's story).
+
+## 2026-12-31  Place 2 remade: one narrator who explains why
+- Owner on the dialogue cut: "we're just replicating the existing voiceovers for the cats and
+  basically having the copy of what we already have. I need to want it be more narration style
+  instead of reusing the existing voices", then "not just repeating the book ... explaining why
+  something happened, because some people may have read the book but they didn't get it. So look at
+  this from this angle."
+- Rewritten from the book's chapters 1-3 as 37 narrator lines (684 words, 5:09), no character
+  voices: what happens, briefly, then why. Four questions come up as chips (why does he jump, why
+  did Graypaw attack, why a kittypet, why does the collar matter) and Rusty's four tests are ticked
+  off top right (fought back, said sorry, kept up, stood his ground). The map carries the answers:
+  his fence drawn as ThunderClan's border, the hunting ground with its prey thinning out against the
+  full bowl at his house, the pull-back to Sunningrocks for "outnumbered", the bell that comes back
+  as the snapped collar, "Fire" tied to the prophecy. A cat the narrator quotes gets its card with
+  the words. Voice: Gemini Charon again, $0.53. The series' themes, sounds and duck stay.
+- film.js was re-timed to the new lines (the clock, the camera, the scenes before the run, the
+  cards and the overlay were rewritten; the run and the camp kept). music_db -8 (one voice now talks
+  almost throughout).
+- A fresh reviewer: SHOW IT. Fixed after it: no ring stays round a face any more (the "moment"
+  pulse, the watching ring, the gorse ring, the Highrock rings and the bell's rings are light or
+  arcs: the owner's "Better without circles"), and the central why (her Clan hunts to survive, Rusty
+  hunts for fun) was moved from a still group of faces onto the map. It doubted "first night out":
+  Graypaw says it in chapter 1, so it stays (added to REVIEW.md).
+- Final render 5:09 (1920x1080, 30 fps, -14.1 LUFS), uploaded UNLISTED to Warrior Cats Animated:
+  https://youtu.be/He3FscZN1sI, title "Why ThunderClan took in a kittypet | Into the Wild, told by
+  the map (Place 2: Twolegplace)", description with 19 chapters. The two earlier place 2 uploads
+  (the dialogue cut: BQR38HPL2Lo with circles, D1alXRdZYII without) are still there, unlisted,
+  superseded: removing them is the owner's call. Thumbnail made (option 1 of four, "Why a
+  kittypet?" on Bluestar's fury, place2/outputs/wcm-place2-thumb.jpg) but not set: the channel
+  refuses custom thumbnails by API.
+- Nobody has listened to the sound. Place 1 (film/) is still the older style (circles, no "why").
+  Next: place 3, Sunningrocks and the camp, in this style.
