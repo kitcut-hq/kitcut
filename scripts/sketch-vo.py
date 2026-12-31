@@ -37,6 +37,11 @@ Several people speaking (talking heads, sketch/heads.js): "cast" names each spea
 laid over the film's own ({"alex": {"voice": "Puck"}, "sam": {"voice": "Kore", "style": ...}}),
 and a line says who speaks it ("who": "alex"). The timeline keeps each line's "who", which is
 what sketch-render uses to move that speaker's mouth; a line without one is the narrator.
+A speaker may be on another service than the narrator: {"rusty": {"tts": "elevenlabs", "voice":
+"<id>", "model": "eleven_v4"}} beside a Gemini narrator reads Rusty's lines in his ElevenLabs
+voice, with the ElevenLabs tail word, and nothing of the narrator's model or direction. An
+approved recording of a line (audio/vo/approved/, keyed by its words, service, voice and model)
+is used for it instead of a new take: a series' characters can say again what they once said.
 
 "tts": "gemini" is Google's Gemini text-to-speech. "model" (default gemini-3.8-flash-tts),
 "voice" (a Gemini voice: Kore, Leda, Puck, Aoede, ...), and "style" (how to say it, e.g. "warm
@@ -219,11 +224,27 @@ def line_vo(vo, ln):
     """The voice settings one line is read with: the film's, with its speaker's laid over them.
     A film where several people speak (talking heads) names them in "cast", {who: {"voice",
     "style", "settings"}}, and each line says who speaks it ("who"); a line without "who" is
-    the narrator, read with the film's own voice."""
+    the narrator, read with the film's own voice.
+
+    A speaker may be read by another service than the narrator ("tts" in its cast entry: a
+    series' characters in their own ElevenLabs voices beside a Gemini narrator). Such a speaker
+    takes nothing of the narrator's that belongs to the narrator's service -- its model, its
+    direction, its tail word, its settings -- unless its own entry names them."""
     who = ln.get("who")
     if not who:
         return vo
-    return {**vo, **(vo.get("cast") or {}).get(who, {})}
+    spec = (vo.get("cast") or {}).get(who, {})
+    out = {**vo, **spec}
+    if spec.get("tts") and spec["tts"] != vo.get("tts", "elevenlabs"):
+        for k in ("model", "style", "tail", "settings"):
+            if k not in spec:
+                out.pop(k, None)
+    return out
+
+
+def line_tts(vo, ln):
+    """The service one line is read by: its speaker's own (cast.<who>.tts), else the film's."""
+    return line_vo(vo, ln).get("tts") or vo.get("tts", "elevenlabs")
 
 
 def fingerprint(line, vo):
@@ -1244,10 +1265,21 @@ def main():
         sys.exit("no vo.lines in %s" % m["_path"])
     if args.tts:
         vo["tts"] = args.tts
+        # a draft on one service is on it for every speaker
+        vo["cast"] = {
+            w: {k: v for k, v in s.items() if k not in ("tts", "model")}
+            for w, s in (vo.get("cast") or {}).items()
+        }
     tts = vo.get("tts", "elevenlabs")
     takes = args.takes or vo.get("takes", 3 if tts == "elevenlabs" else 1)
     lang = str(vo.get("language") or "en")[:2]
-    tail = vo.get("tail", TAILS.get(lang, "OK.")) if tts == "elevenlabs" else ""
+
+    def tail_of(ln):
+        """The word an ElevenLabs take ends on and is cut at; none on the other services."""
+        if line_tts(vo, ln) != "elevenlabs":
+            return ""
+        return line_vo(vo, ln).get("tail", TAILS.get(lang, "OK."))
+
     jobs = args.jobs or int(vo.get("jobs", 1))
     lines = vo["lines"]
     only = {int(x) for x in args.only.split(",")} if args.only else set(range(len(lines)))
@@ -1273,26 +1305,47 @@ def main():
                 "line %d: who %r is not in vo.cast (%s)" % (i, ln["who"], ", ".join(cast) or "none")
             )
     for who, spec in cast.items():
+        ctts = spec.get("tts") or tts  # a speaker may be on another service than the narrator
+        if ctts not in ("elevenlabs", "edge", "gemini"):
+            sys.exit("cast %r: tts %r is not one of: elevenlabs, edge, gemini" % (who, ctts))
+        if ctts != tts and not spec.get("voice"):
+            sys.exit(
+                "cast %r: a speaker on %s, not the film's %s, needs its own voice"
+                % (who, ctts, tts)
+            )
         v = spec.get("voice") or voice
-        if tts == "gemini" and v not in GEMINI_VOICES:
+        if ctts == "gemini" and v not in GEMINI_VOICES:
             sys.exit(
                 "cast %r: gemini voice %r is not one of: %s" % (who, v, ", ".join(GEMINI_VOICES))
             )
-        if tts != "gemini" and v not in ids:
-            ids[v] = dub.resolve_voice(v, tts)
+        if ctts != "gemini" and v not in ids:
+            dub = dub or import_module("dub-tts")
+            ids[v] = dub.resolve_voice(v, ctts)
 
-    # plan
-    chars = sum(len(ln["text"]) + len(tail) + 2 for i, ln in enumerate(lines) if i in only)
-    cost = 1.0
-    try:
-        cost = (
-            dub._el_config()
-            .get("models", {})
-            .get(vo.get("model", "eleven_v3"), {})
-            .get("cost_credits_per_character", 1.0)
-        )
-    except Exception:  # noqa: BLE001 -- the registry is optional for planning (and absent for gemini)
-        pass
+    # plan: what the ElevenLabs lines cost, the ones an approved recording reads left out
+    approved_keys = set(_sketch.approved_lines(vdir))
+
+    def el_credits(ln):
+        lvo = line_vo(vo, ln)
+        if line_tts(vo, ln) != "elevenlabs":
+            return 0
+        if _sketch.voice_line_key(ln["text"], lvo, "elevenlabs") in approved_keys:
+            return 0
+        per = 1.0
+        try:
+            per = (
+                dub._el_config()
+                .get("models", {})
+                .get(lvo.get("model", "eleven_v3"), {})
+                .get("cost_credits_per_character", 1.0)
+            )
+        except Exception:  # noqa: BLE001 -- the registry is optional for planning
+            pass
+        return (len(ln["text"]) + len(tail_of(ln)) + 2) * per
+
+    el_lines = [i for i, ln in enumerate(lines) if i in only and line_tts(vo, ln) == "elevenlabs"]
+    el_lines = [i for i in el_lines if el_credits(lines[i])]  # an approved recording costs nothing
+    chars = sum(len(lines[i]["text"]) + len(tail_of(lines[i])) + 2 for i in el_lines)
     model_name = {"elevenlabs": vo.get("model", "eleven_v3"), "gemini": vo.get("model")}.get(tts)
     t = vo.get("lead", 0.6)
     print(
@@ -1306,6 +1359,17 @@ def main():
             jobs,
         )
     )
+    others = {}  # the speakers read by another service than the narrator's
+    for who, spec in cast.items():
+        if (spec.get("tts") or tts) != tts:
+            lvo = line_vo(vo, {"who": who})
+            name = "%s (%s)" % (
+                spec["tts"],
+                lvo.get("model") or _sketch.TTS_MODEL.get(spec["tts"], ""),
+            )
+            others.setdefault(name, []).append(who)
+    for name, whos in others.items():
+        print("  on %s: %s" % (name, ", ".join(whos)))
     for i, ln in enumerate(lines):
         est = len(words_of(ln["text"])) / WPS
         st = ln["start"] if "start" in ln else t + float(ln.get("pause") or 0)
@@ -1317,8 +1381,9 @@ def main():
         print("  %2d  %5.2fs +%4.1fs  %s%s" % (i, st, est, who, spoken(ln["text"])[:90]))
         t = st + est + vo.get("gap", 0.35)
     print("  estimated end %.1fs of %.1fs" % (t - vo.get("gap", 0.35), m["duration"]))
-    if tts == "elevenlabs":
-        print("  %d characters x %d takes = ~%d credits" % (chars, takes, chars * takes * cost))
+    if el_lines:
+        cr = sum(el_credits(lines[i]) for i in el_lines)
+        print("  %d characters x %d takes = ~%d credits" % (chars, takes, cr * takes))
     if args.plan:
         print("\n  --plan: nothing rendered")
         return
@@ -1343,8 +1408,9 @@ def main():
                     continue
                 lvo = line_vo(vo, ln)  # the speaker's voice, when the line names one
                 # the words as said (the say map) are what is recorded: a new spelling records again
-                fp = fingerprint({**ln, "text": said(ln["text"], vo)}, {**lvo, "tts": tts})
-                key = _sketch.voice_line_key(ln["text"], lvo, tts)
+                ltts = line_tts(vo, ln)
+                fp = fingerprint({**ln, "text": said(ln["text"], vo)}, {**lvo, "tts": ltts})
+                key = _sketch.voice_line_key(ln["text"], lvo, ltts)
                 if key in approved:
                     given[i] = key
                     use_approved(os.path.join(vdir, "L%02d_T0_%s" % (i, fp)), approved[key], key)
@@ -1371,8 +1437,9 @@ def main():
                 if plain:
                     lvo = {**lvo, "style": ""}
                 lvoice = lvo.get("voice") or voice
+                ltts, tail = line_tts(vo, ln), tail_of(ln)  # the speaker's service may be its own
                 note = "  line %d take %d" % (i, k)
-                if tts == "elevenlabs":
+                if ltts == "elevenlabs":
                     sent = ln["text"] + ("\n\n" + tail if tail else "")
                     mp3, align = el_take(sent, ids[lvoice], lvo)
                     with open(base + ".mp3", "wb") as f:
@@ -1381,7 +1448,7 @@ def main():
                         user_spend(vdir, lvo, len(sent))
                     else:  # KitCut's own key: the studio's money, counted like Gemini's
                         studio_spend(vdir, lvo, len(sent))
-                elif tts == "gemini":
+                elif ltts == "gemini":
                     say = said(ln["text"], vo)  # what the voice is given: the say map applied
                     try:
                         audio, meta = gemini_plain(say, lvo)
@@ -1459,8 +1526,9 @@ def main():
                     raise
         cand = {}
 
-        def trimmed(k, base):
-            """One take's line cut out of its recording (base_line.wav): a candidate."""
+        def trimmed(k, base, tail=""):
+            """One take's line cut out of its recording (base_line.wav): a candidate. tail: the
+            word an ElevenLabs take ends on (tail_of its line)."""
             with open(base + ".json", encoding="utf-8") as f:
                 align = json.load(f)
             src = base + (".mp3" if os.path.exists(base + ".mp3") else ".wav")
@@ -1496,7 +1564,7 @@ def main():
             for i, fp in results.items():
                 for k in range(1 if i in given else takes):
                     base = os.path.join(vdir, "L%02d_T%d_%s" % (i, k, fp))
-                    cand.setdefault(i, []).append(trimmed(k, base))
+                    cand.setdefault(i, []).append(trimmed(k, base, tail_of(lines[i])))
         with st("score"):
             # a scoring service answers several takes at once (--jobs, as the voice does); the
             # local model has the CPU to itself, one take at a time
@@ -1564,7 +1632,7 @@ def main():
                 for n in range(STRAY_TRIES):
                     note += synth((i, c["take"], new), plain=n == STRAY_TRIES - 1) + "\n"
                     fresh.add(new)
-                    c2 = trimmed(c["take"], new)
+                    c2 = trimmed(c["take"], new, tail_of(lines[i]))
                     settle(i, c2, score((i, c2)))
                     spent.append(c2["tts"])
                     if not c2["stray"] and c2["acc"] >= c["acc"] - 0.05:

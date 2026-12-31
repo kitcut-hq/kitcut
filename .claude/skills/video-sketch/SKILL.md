@@ -55,6 +55,10 @@ edit. Read `projects/<id>/journal.md` before re-deciding anything; end with a no
    Pauses that belong to the picture (a click, a screen change) go on the line as `"pause"`
    (quiet before it), with no `start`: re-recording a line then moves the rest. Do not write a
    per-project layout.py.
+   A series' characters speak in the voices the series gave them, even beside a narrator on
+   another service (`vo.cast.<who>.tts`, docs/reference.md "A speaker on another service"); a line
+   they already said in an episode is that episode's own recording, not a new take:
+   `scripts/sketch-approved.py --manifest ... --from <episode folder> --list`, then without `--list`.
 5. **Picture.** Write `film.js` scene by scene, every cue on a word -- all of them at the top with
    `const T = SK.cues({snap: [2, 'snap'], end: [5, null, 'e']})` (a miss warns instead of hiding
    behind a fallback second). Reach for the kit before drawing text furniture, a chart, a screen,
