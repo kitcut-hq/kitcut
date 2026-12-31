@@ -37,9 +37,9 @@ def main():
         one=by_i[2]["start"], dreaming=w(2, "dreaming"), neck=w(2, "neck"),
         wakes=w(3, "wakes"), pinches=w(3, "pinches"),
         two=by_i[4]["start"], woods=w(4, "woods"), mouse=w(4, "mouse"), breath=w(4, "breath"), rings=w(4, "rings"),
+        first=w(3, "first"), fit=w(3, "fit"), gone=by_i[5]["start"], own=w(5, "own"), never=w(5, "never"), end=by_i[5]["end"],
     )
-    T["gone"] = T["rings"] + 1.05
-    dur = T["gone"] + 1.9
+    dur = T["end"] + 1.3
 
     ev = []
 
@@ -68,6 +68,9 @@ def main():
     # awake: a sour note for the pinch
     notes("clarinet", 0.5, [(T["pinches"], "Eb4", 1.5, 0.6)])
     notes("pizzicato_strings", 0.6, [(T["pinches"] + 0.05, "D3+Ab3", 1, 0.7)])
+    # what it means: the dream comes back for a moment
+    notes("music_box", 0.5, [(T["fit"] - 0.4 + k * 0.28, n, 1.2, 0.5) for k, n in enumerate(["F5", "A5", "C6"])])
+    notes("string_ensemble_1", 0.4, [(T["first"], "D3+F3+A3", hold(T["first"], T["two"]), 0.5)])
     # two: the woods, tiptoe strings; they stop while he holds his breath
     notes("french_horn", 0.5, [(T["two"], "D3", 1.2, 0.7)])
     tip, t, i = [], T["woods"], 0
@@ -80,6 +83,9 @@ def main():
     # the mouse is gone: three falling notes and a drum
     notes("xylophone", 0.5, [(T["gone"] + k * 0.18, n, 0.25, 0.55) for k, n in enumerate(["D6", "B5", "G5"])])
     notes("timpani", 0.8, [(T["gone"] + 0.55, "A1", 2, 0.8)])
+    # what it cost him: low strings, and a last low note on "never"
+    notes("string_ensemble_1", 0.5, [(T["own"], "D2+A2+D3+F3", hold(T["own"], dur - 0.3), 0.6)])
+    notes("contrabass", 0.5, [(T["never"], "D1", hold(T["never"], dur - 0.3), 0.7)])
     score = {"bpm": BPM, "drum_gain": 0.4, "events": ev}
 
     cues = []
@@ -128,6 +134,8 @@ def main():
     add(T["gone"], "zip", -20, 0.4, sec=0.22, f0=900, f1=2800)
     sound(T["gone"] + 0.03, "leaves_rustle", pan=0.4)
     add(T["gone"] + 0.2, "pop", -22, f0=760, f1=340, sec=0.09)
+    sound(T["own"], "rusty_bell", db=-17)
+    add(T["fit"] - 0.45, "swoosh_soft", -26, sec=0.5)
     cues.sort(key=lambda c: c["t"])
 
     if "--list" in sys.argv:

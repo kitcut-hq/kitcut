@@ -1,12 +1,12 @@
 {
  "title": "Warrior cats: Into the wild | Why Rusty's collar had to break (PILOT: the opening only)",
- "description": "One why, one video, vertical. The collar is Rusty's house-cat life worn round his neck: it pinches in the first scene, its bell costs him his first mouse, an enemy nearly strangles him with it, and then it snaps. This is the pilot: the first 25 seconds.",
+ "description": "One why, one video, vertical. The collar is Rusty's house-cat life worn round his neck: it pinches in the first scene, its bell costs him his first mouse, an enemy nearly strangles him with it, and then it snaps. This is the pilot: the first 37 seconds.",
  "slug": "wcw-collar-pilot",
  "frame": [
   1080,
   1920
  ],
- "duration": 29.0,
+ "duration": 38.6,
  "fps": 30,
  "film": "film.js",
  "cover": false,
@@ -87,10 +87,14 @@
     "text": "One. The first time we meet him, he's dreaming of a hunt. And in the dream, his neck is bare."
    },
    {
-    "text": "Then he wakes up. And the collar pinches."
+    "text": "Then he wakes up, and the collar pinches. That's the first thing the book tells us about it: it does not fit the cat he wants to be."
    },
    {
-    "text": "Two. That night, in the woods, he finds a real mouse. He holds his breath. And the bell rings."
+    "text": "Two. That night, in the woods, he finds a real mouse. He holds his breath. And the bell rings.",
+    "pause": 0.35
+   },
+   {
+    "text": "The mouse is gone. His own collar warned it. With that bell on, he will never be a hunter."
    }
   ]
  },

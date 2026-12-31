@@ -28,12 +28,11 @@
   const T = {
     it: L(1).start, house: w(1, 'house'), three: w(1, 'three'), snaps: w(1, 'snaps'),
     one: L(2).start, dreaming: w(2, 'dreaming'), neck: w(2, 'neck'), bare: w(2, 'bare'),
-    wakes: w(3, 'wakes'), pinches: w(3, 'pinches'),
+    wakes: w(3, 'wakes'), pinches: w(3, 'pinches'), first: w(3, 'first'), fit: w(3, 'fit'),
     two: L(4).start, woods: w(4, 'woods'), mouse: w(4, 'mouse'), breath: w(4, 'breath'), rings: w(4, 'rings'),
-    end: L(4).end,
+    gone: L(5).start, own: w(5, 'own'), bell: w(5, 'bell'), hunter: w(5, 'hunter'), end: L(5).end,
   };
-  T.gone = T.rings + 1.05;       // back to the woods: the mouse has gone
-  const DUR = T.gone + 1.9;
+  const DUR = T.end + 1.3;
 
   /* ---------------------------------------------------------------- the map behind, always travelling */
   const cz = (x, y, z) => {
@@ -45,7 +44,7 @@
     K(0, 3600, 1300, 1.5), K(T.it - .02, 3640, 1320, 1.62, E.lin),            // Twolegplace, from the forest side
     K(T.it, 3690, 1340, 1.9), K(T.one - .02, 3650, 1330, 2.12, E.lin),        // his fence
     K(T.one, 3985, 1352, 2.05), K(T.two - .02, 3940, 1340, 2.4, E.lin),       // his house
-    K(T.two, 3560, 1400, 1.7), K(T.rings, 3500, 1418, 2.0, E.lin), K(DUR, 3440, 1425, 2.3, E.lin), // the woods
+    K(T.two, 3560, 1400, 1.7), K(T.rings, 3500, 1418, 2.0, E.lin), K(DUR, 3420, 1428, 2.45, E.lin), // the woods
   ], [{ t: T.snaps + .02, w: .22, amp: 12 }, { t: T.rings + .02, w: .2, amp: 9 }]);
 
   function grade(t) { // night over the map; warmer inside the house
@@ -120,6 +119,18 @@
     const c = g(); c.save(); c.globalAlpha *= a; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 8, rx, rx * .13, 0, 0, TAU); c.fill(); c.restore();
     glow(x, y - rx * .35, rx * 1.5, col, .5 * a);
   }
+  /** his collar where a pose hides it: a blue band across the neck and the gold bell hanging from it (k: size, rot: the band's lie) */
+  function neckBell(x, y, k, rot, swing, a = 1) {
+    if (a <= 0) return; const c = g(); c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(k, k); c.lineCap = 'round';
+    c.save(); c.rotate(rot); c.strokeStyle = '#1b2530'; c.lineWidth = 36; c.beginPath(); c.moveTo(-54, 0); c.quadraticCurveTo(0, 18, 54, 0); c.stroke();
+    c.strokeStyle = BLUE; c.lineWidth = 26; c.stroke(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 3; c.setLineDash([8, 8]); c.beginPath(); c.moveTo(-46, -3); c.quadraticCurveTo(0, 13, 46, -3); c.stroke(); c.restore();
+    c.translate(0, 14); c.rotate(swing);
+    c.strokeStyle = '#8a6414'; c.lineWidth = 5; c.beginPath(); c.arc(0, 9, 8, 0, TAU); c.stroke();
+    c.fillStyle = GOLD; c.beginPath(); c.arc(0, 42, 27, 0, TAU); c.fill(); c.lineWidth = 5; c.strokeStyle = '#1b2530'; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(-9, 32, 7, 0, TAU); c.fill();
+    c.fillStyle = '#5a3e0a'; c.fillRect(-15, 46, 30, 5); c.beginPath(); c.arc(0, 57, 5, 0, TAU); c.fill();
+    c.restore();
+  }
   const noCollar = (fn) => { SK.NO_COLLAR = true; try { fn(); } finally { SK.NO_COLLAR = false; } };
 
   /* ---------------------------------------------------------------- the scenes (screen space, over the map) */
@@ -187,53 +198,55 @@
     chip('IT KEEPS HIM A HOUSE CAT', CX, CHIPY, T.house - .2, T.three - .25, { size: 54, col: '#8fc4ff' });
     chip('THE BOOK WARNS YOU 3 TIMES', CX, CHIPY, T.three - .1, T.one - .15, { size: 54, col: GOLD });
   }
-  function dreamScene(t) { // T.one .. T.wakes: asleep in his bed; in the dream he wears no collar
+  // the dream: a night forest in a bubble, and the hunter in it with a bare neck
+  function dreamBubble(t, bx, cy, rx, ry, p, hl) {
+    if (p <= 0) return; const c = g(), k = rx / 455;
+    c.save(); c.beginPath(); c.ellipse(bx, cy, rx * p, ry * p, 0, 0, TAU); c.fillStyle = '#16233c'; c.fill(); c.lineWidth = 14 * k; c.strokeStyle = '#fff3cf'; c.stroke(); c.clip();
+    c.translate(bx, cy); c.scale(k, k);
+    c.fillStyle = '#f4ecc8'; c.beginPath(); c.arc(250, -130, 52, 0, TAU); c.fill(); glow(250, -130, 190, 'rgba(244,236,200,.8)', .5);
+    c.fillStyle = '#0d1a14'; for (let i = 0; i < 9; i++) { const x = -460 + i * 118, hh = 150 + rnd(i) * 150; c.beginPath(); c.moveTo(x - 70, 190); c.lineTo(x, 190 - hh); c.lineTo(x + 70, 190); c.closePath(); c.fill(); }
+    c.fillStyle = '#1d3526'; c.fillRect(-460, 150, 920, 200);
+    const creep = ((t - T.one) * 34) % 330, rx0 = -250 + creep, gy = 168;
+    noCollar(() => SK.at(rx0, gy, 0, .74, () => R.walk({ crouch: 1, dist: creep / .74, face: 'happy', lx: .8 })));
+    mouse(300 + Math.sin(t * 3) * 6, gy - 22, 2.5, 1, -1);
+    glow(rx0 + 98, gy - 150, 105, 'rgba(255,220,120,.95)', hl * (.6 + .3 * Math.sin(t * 9))); // his bare neck
+    c.restore();
+  }
+  function dreamScene(t) { // T.one .. T.wakes: asleep in his bed, the collar on him; in the dream he wears none
     if (t < T.one || t >= T.wakes) return;
-    const c = g(), k = ramp(t, T.one, T.wakes), by = 1262;
+    const c = g(), k = ramp(t, T.one, T.wakes), by = 1262, s = 1.5 * (1 + .04 * k), x0 = CX - 10;
     dim(.46, '14,8,8'); floor(CX, by, 470, 'rgba(255,170,90,.5)');
-    // his bed: a cushion in a basket
     c.save(); c.fillStyle = '#7c3b34'; c.beginPath(); c.ellipse(CX, by - 6, 470, 74, 0, 0, TAU); c.fill(); c.fillStyle = '#a65a48'; c.beginPath(); c.ellipse(CX, by - 26, 430, 56, 0, 0, TAU); c.fill(); c.restore();
-    SK.at(CX - 10, by - 24, 0, 1.5 * (1 + .04 * k), () => R.curl({ twitch: .5 + .5 * Math.sin(t * 5) }));
+    SK.at(x0, by - 24, 0, s, () => R.curl({ twitch: .5 + .5 * Math.sin(t * 5) }));
+    neckBell(x0 + 52 * s, by - 24 - 62 * s, s * .82, 1.15, .5 + Math.sin(t * 2.4) * .1);
     c.save(); c.fillStyle = '#7c3b34'; c.beginPath(); c.ellipse(CX, by + 22, 470, 46, 0, 0, Math.PI); c.fill(); c.restore();
-    // the dream, over him
-    const a = ease(t, T.one + .1, T.dreaming + .1), bx = CX - 10, cy = 706, rx = 455, ry = 262;
+    const a = ease(t, T.one + .1, T.dreaming + .1);
     [[CX + 300, 1010, 20], [CX + 250, 955, 30]].forEach(([x, y, r2], i) => { const p = E.back(clamp(a * 3 - i)); if (p > 0) { c.save(); c.fillStyle = '#fff3cf'; c.globalAlpha = .93; c.beginPath(); c.arc(x, y - Math.sin(t * 2 + i) * 4, r2 * p, 0, TAU); c.fill(); c.restore(); } });
-    const p = E.back(clamp(a * 3 - 2));
-    if (p > 0) {
-      c.save(); c.beginPath(); c.ellipse(bx, cy, rx * p, ry * p, 0, 0, TAU); c.fillStyle = '#16233c'; c.fill(); c.lineWidth = 14; c.strokeStyle = '#fff3cf'; c.stroke(); c.clip();
-      // the forest at night, a moon, and the hunter
-      c.fillStyle = '#f4ecc8'; c.beginPath(); c.arc(bx + 250, cy - 130, 52, 0, TAU); c.fill(); glow(bx + 250, cy - 130, 190, 'rgba(244,236,200,.8)', .5);
-      c.fillStyle = '#0d1a14'; for (let i = 0; i < 9; i++) { const x = bx - 460 + i * 118, hh = 150 + rnd(i) * 150; c.beginPath(); c.moveTo(x - 70, cy + 190); c.lineTo(x, cy + 190 - hh); c.lineTo(x + 70, cy + 190); c.closePath(); c.fill(); }
-      c.fillStyle = '#1d3526'; c.fillRect(bx - rx, cy + 150, rx * 2, 200);
-      const creep = (t - T.one) * 34, rx0 = bx - 250 + creep, gy = cy + 168;
-      noCollar(() => SK.at(rx0, gy, 0, .74, () => R.walk({ crouch: 1, dist: creep / .74, face: 'happy', lx: .8 })));
-      mouse(bx + 300 + Math.sin(t * 3) * 6, gy - 22, 2.5, 1, -1);
-      // "his neck is bare": a light where the collar would be
-      const n = ease(t, T.neck - .2, T.neck + .15); glow(rx0 + 98, gy - 150, 105, 'rgba(255,220,120,.95)', n * (.6 + .3 * Math.sin(t * 9)));
-      c.restore();
-    }
+    dreamBubble(t, CX - 10, 706, 455, 262, E.back(clamp(a * 3 - 2)), ease(t, T.neck - .2, T.neck + .15));
     chip('IN HIS DREAM: NO COLLAR', CX, CHIPY, T.neck - .15, T.wakes - .1, { size: 54, col: GOLD });
   }
-  function awake(t) { // T.wakes .. T.two: he wakes to his bowl, and the collar pinches
+  function awake(t) { // T.wakes .. T.two: he wakes to his bowl, the collar pinches; what that means
     if (t < T.wakes || t >= T.two) return;
-    const c = g(), k = ramp(t, T.wakes, T.two), fy = 1250, pin = ease(t, T.pinches - .25, T.pinches + .05);
-    const s = 1.36 * (1 + .05 * k + .08 * pin), x0 = CX - 90, ny = fy - 232 * s;
+    const c = g(), k = ramp(t, T.wakes, T.two), fy = 1250, pin = ease(t, T.pinches - .25, T.pinches + .05), why = ease(t, T.fit - .5, T.fit - .1);
+    const s = 1.36 * (1 + .07 * k + .08 * pin), x0 = CX - 90 - 60 * why, ny = fy - 232 * s;
     dim(.46, '14,8,8'); floor(CX - 40, fy, 420, 'rgba(255,170,90,.55)');
-    const wob = pin * Math.sin(t * 34) * .035;
-    SK.at(x0, fy, 0, s, () => R.sit({ face: pin > .3 ? 'annoyed' : 'bored', lx: pin > .3 ? 0 : .8, ly: pin > .3 ? .2 : .7, tilt: wob, earBack: pin * .7 }));
-    // the bowl, and the pellets rattling into it (the noise that ended the dream)
-    bowl(880, fy - 8, 3.1, 1);
+    const wob = pin * (1 - why) * Math.sin(t * 34) * .035;
+    SK.at(x0, fy, 0, s, () => R.sit({ face: why > .5 ? 'worried' : pin > .3 ? 'annoyed' : 'bored', lx: why > .5 ? .7 : pin > .3 ? 0 : .8, ly: why > .5 ? -.7 : pin > .3 ? .2 : .7, tilt: wob, earBack: pin * .7 * (1 - why * .5), up: why * .5 }));
+    bowl(880, fy - 8, 3.1, 1 - why);
     for (let i = 0; i < 14; i++) { const d = t - T.wakes - i * .05; if (d > 0 && d < .45) { c.fillStyle = '#7b5232'; c.beginPath(); c.arc(880 + (rnd(i) - .5) * 110, fy - 330 + d * d * 1500, 12, 0, TAU); c.fill(); } }
-    // the pinch: red marks squeezing in on the collar from both sides
-    if (pin > 0) {
+    if (pin > 0) { // the pinch: red marks squeezing in on the collar from both sides
       const q = .5 + .5 * Math.sin(t * 13);
-      c.save(); c.globalAlpha = pin; c.strokeStyle = '#ff5a4a'; c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round'; c.shadowColor = '#ff5a4a'; c.shadowBlur = 16;
+      c.save(); c.globalAlpha = pin * (1 - why * .6); c.strokeStyle = '#ff5a4a'; c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round'; c.shadowColor = '#ff5a4a'; c.shadowBlur = 16;
       for (const side of [-1, 1]) for (let j = 0; j < 3; j++) { const x = x0 + side * (150 + j * 46 - q * 26) * (s / 1.36), y = ny + 8; c.beginPath(); c.moveTo(x + side * 24, y - 34); c.lineTo(x, y); c.lineTo(x + side * 24, y + 34); c.stroke(); }
       c.restore();
     }
-    chip('AWAKE: IT PINCHES', CX, CHIPY, T.pinches - .2, T.two - .12, { size: 56, col: '#ff7a66' });
+    // "the cat he wants to be": the hunter of his dream comes back, bare-necked, and he looks up at him
+    dreamBubble(t, 835, 545, 225, 135, E.back(why), why);
+    chip('AWAKE: IT PINCHES', CX, CHIPY, T.pinches - .2, T.first - .15, { size: 56, col: '#ff7a66' });
+    chip('THE FIRST THING WE LEARN', CX, CHIPY, T.first - .05, T.fit - .45, { size: 54, col: GOLD });
+    chip('IT DOES NOT FIT HIM', CX, CHIPY, T.fit - .35, T.two - .12, { size: 58, col: '#ff7a66' });
   }
-  function inTheWoods(t) { // T.two .. the end: his first real mouse; he holds his breath; the bell rings
+  function inTheWoods(t) { // T.two .. the end: his first real mouse; he holds his breath; the bell rings; what it cost
     if (t < T.two) return;
     const c = g(), ring = t >= T.rings && t < T.gone, fy = 1236;
     if (ring) { // the cut to the bell
@@ -245,24 +258,29 @@
       return;
     }
     const gone = t >= T.gone, k = ramp(t, T.two, T.rings);
-    dim(.4, '4,8,16'); floor(420, fy, 400, 'rgba(110,140,220,.5)');
-    // grass
+    dim(.4, '4,8,16'); floor(430, fy, 400, 'rgba(110,140,220,.5)');
     c.save(); c.strokeStyle = '#17301f'; c.lineWidth = 7; c.lineCap = 'round'; for (let i = 0; i < 46; i++) { const x = i * 24 + rnd(i) * 10, hgt = 46 + rnd(i + 9) * 60, sw = Math.sin(t * 2 + i) * 6; c.beginPath(); c.moveTo(x, fy + 30); c.quadraticCurveTo(x + sw * .5, fy + 30 - hgt * .6, x + sw, fy + 30 - hgt); c.stroke(); } c.restore();
-    const creep = (Math.min(t, T.breath - .15) - T.two) * 21, s = 1.15 * (1 + .05 * k); // he creeps up, then stops and holds his breath
-    const rx0 = 380 + Math.max(0, creep);
+    const creep = (Math.min(t, T.breath - .15) - T.two) * 14, s = 1.08 * (1 + .05 * k); // he creeps up, then stops and holds his breath
+    const rx0 = 430 + Math.max(0, creep), held = ease(t, T.breath - .25, T.breath + .05);
     if (!gone) {
       SK.at(rx0, fy, 0, s, () => R.walk({ crouch: 1, dist: Math.max(0, creep) / s, face: 'neutral', lx: 1, ly: .3 }));
+      neckBell(rx0 + 128 * s, fy - 128 * s, s * .85, .7, Math.sin(t * 6.5) * .34 * (1 - held)); // the bell swings as he creeps, and hangs still while he holds his breath
       const ma = ease(t, T.mouse - .35, T.mouse - .05, E.out);
       mouse(905, fy - 34 + Math.sin(t * 7) * 3, 3.9, ma, -1);
       glow(905, fy - 44, 190, 'rgba(255,240,200,.9)', ma * .42);
       chip('HIS FIRST REAL MOUSE', CX, CHIPY, T.mouse - .15, T.breath - .2, { size: 56, col: '#bff0b0' });
       chip('HE HOLDS HIS BREATH…', CX, CHIPY, T.breath - .1, T.rings - .05, { size: 56, col: '#cfe3ff' });
-    } else { // the mouse has gone; he stands there
-      const d = t - T.gone;
-      SK.at(rx0 + 30, fy, 0, s * 1.12, () => R.stand({ face: 'alarmed', lx: 1, ly: 0, earBack: .7 }));
+    } else { // the mouse has gone; he stands there, and looks down at his own bell
+      const d = t - T.gone, own = ease(t, T.own - .3, T.own + .1), z = 1 + .2 * own + .05 * ramp(t, T.gone, DUR), s2 = s * 1.12 * z, sx = rx0 + 30 - 150 * own;
+      noCollar(() => SK.at(sx, fy, 0, s2, () => R.stand({ face: own > .5 ? 'worried' : 'alarmed', lx: own > .5 ? .3 : 1, ly: own > .5 ? .9 : 0, earBack: .7 })));
+      neckBell(sx + 165 * s2, fy - 215 * s2, s2 * .95, .8, Math.sin(t * 5) * .22);
+      glow(sx + 165 * s2, fy - 172 * s2, 170, 'rgba(255,210,90,.95)', own * (.45 + .25 * Math.sin(t * 7)));
+      if (own > 0) rings(sx + 165 * s2, fy - 168 * s2, T.own - .1, 3, .5);
       for (let i = 0; i < 7; i++) { const u = d * 1.6 - i * .1; if (u > 0 && u < 1) { c.save(); c.globalAlpha = (1 - u) * .7; c.fillStyle = '#cfd6c6'; c.beginPath(); c.arc(905 + i * 26 + u * 60, fy - 20 - rnd(i) * 30 - u * 30, 16 + u * 22, 0, TAU); c.fill(); c.restore(); } }
       mouse(905 + d * 900, fy - 34 - Math.abs(Math.sin(d * 20)) * 16, 3.9, 1 - ramp(d, .1, .32), 1);
-      chip('THE MOUSE IS GONE', CX, CHIPY, T.gone + .05, DUR, { size: 58, col: '#ff7a66' });
+      chip('THE MOUSE IS GONE', CX, CHIPY, T.gone + .05, T.own - .3, { size: 58, col: '#ff7a66' });
+      chip('HIS OWN COLLAR WARNED IT', CX, CHIPY, T.own - .2, T.bell - .35, { size: 54, col: GOLD });
+      chip('WITH THE BELL: NEVER A HUNTER', CX, CHIPY, T.bell - .25, DUR, { size: 50, col: '#ff7a66' });
     }
   }
 
@@ -272,8 +290,8 @@
     const c = g(), y = 132 - (1 - a) * 30;
     c.save(); c.globalAlpha = a; shade(0, 330, .8); c.fillStyle = 'rgba(6,13,18,.9)'; rr(c, CX - 482, y - 50, 964, 100, 16); c.fill(); c.fillStyle = AMBER; c.fillRect(CX - 482, y - 50, 9, 100); c.restore();
     caps('WHY THE COLLAR HAD TO BREAK', CX + 4, y + 2, 50, { a, col: '#fff7e6', wt: 700, ls: 5.5 });
-    // three bells: one for each warning; a bell fills when its warning has been given
-    const done = [T.pinches, T.rings, Infinity];
+    // three bells: one for each warning; a bell lights as the narrator counts it
+    const done = [T.one, T.two, Infinity];
     for (let i = 0; i < 3; i++) {
       const p = E.back(ramp(t, T.three + i * .13, T.three + i * .13 + .28)); if (p <= 0) continue;
       const x = CX + (i - 1) * 132, yy = 252, on = ramp(t, done[i], done[i] + .2), pulse = on > 0 ? 1 + .35 * Math.max(0, 1 - (t - done[i]) / .5) : 1, r = 36 * p * pulse;
