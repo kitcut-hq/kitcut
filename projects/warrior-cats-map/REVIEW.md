@@ -63,3 +63,6 @@ For place 2 (`place2/`, chapters 1 to 3):
   attached to each character in case if they need to speak. the kitcut project already has the
   voices. also there was a duck swimming, some eixsting musinc we used in the norizontal series.
   reuse if applicable without dragging it".
+- 2026-12-31, on place 2's cats on the map: "Do we need circles around the cat faces?", then, shown
+  the same six moments both ways: "Better without circles". From place 2 on, a cat on the map is its
+  face alone (a soft halo, its Clan's colour as a light under it); the speaker cards keep the ring.

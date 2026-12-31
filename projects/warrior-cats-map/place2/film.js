@@ -2,7 +2,7 @@
 
    The same film as place 1 (film/film.js): one picture, the illustrated territory map (images/map.jpg,
    4417 x 2475), whose pixels are the world; the camera travels over it; names are lettered by the film;
-   cats are medallions carrying the series' own faces (cast/); night is a grade laid over the map.
+   cats are the series' own faces (cast/), alone on the map with a soft halo and their Clan's colour as a light under them; night is a grade laid over the map.
    The characters speak in their own voices (lines with a "who" in sketch.json): each one's portrait
    card comes up in a lower corner with what they say, and their medallion's mouth moves on their line.
    Every cue hangs on a spoken word. */
@@ -61,7 +61,8 @@
   const CROUCH = [3538, 1410], MOUSE = [3478, 1428], FACE_R = [3648, 1386], FACE_G = [3548, 1404];
   const BLUE_AT = [3432, 1362], LION_AT = [3440, 1470], MEET = [3470, 1420], POND = [3735, 925];
   const TH = '#ffab45', HOUSE = '#ff8a2a';
-  const BARE = false; // true: the cats on the map are faces alone, with no disc or ring (the portrait cards keep theirs)
+  // the cats on the map are faces alone, with no disc or ring (owner, 2026-12-31: "Better without circles"); the portrait cards keep theirs
+  const BARE = true;
   const ROUTE = [[3500, 1418], [3390, 1478], [3270, 1560], [3160, 1640], [3040, 1700], [2920, 1665], [2790, 1590], [2690, 1520], [2620, 1480], [2575, 1500], [ENTRY[0], ENTRY[1]]];
 
   /* ---------------------------------------------------------------- camera: always inside the map */

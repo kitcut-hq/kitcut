@@ -79,7 +79,11 @@
   place2/thumbs.json) was refused: the channel is not allowed custom thumbnails yet (YouTube 403).
 - Owner, while it uploaded: "Do we need circles around the cat faces?" film.js has `BARE` (false):
   true draws the cats on the map as faces alone with a soft halo and a Clan-coloured light, the
-  portrait cards keep their ring. Six moments compared side by side; a full faces-alone render was
-  made on kc-local (/srv/kitcut/scratch/wcm/place2/outputs/wcm-place2-bare.mp4). Not decided.
+  portrait cards keep their ring. Six moments compared side by side, sent to the owner.
+- Owner: "Better without circles". `BARE = true` is now place 2's look. The faces-alone film
+  (same sound, 5:22) uploaded UNLISTED to Warrior Cats Animated: https://youtu.be/D1alXRdZYII
+  (place2/outputs/wcm-place2-faces.mp4). The circles upload https://youtu.be/BQR38HPL2Lo is still
+  there, unlisted: removing it is the owner's call. Place 1 (film/) still has circles. The
+  thumbnail was remade in the new look (still not settable by API on that channel).
 - Sound was not listened to by anyone. Next: place 3, Sunningrocks and the camp (Redtail's death,
   Tigerclaw's story).
