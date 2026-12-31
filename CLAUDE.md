@@ -678,7 +678,10 @@ faces, boxes, whips), speakers cut out of their photos (`scripts/portrait-cutout
 only -- is `projects/websummit-speakers/` and docs/reference.md "Motion-design films". Each script times
 its stages into the run log; `--timings` answers "how long does a film take". After touching
 any of it, run `python scripts/check-sketch.py` — the notation, every sound generator, the
-ducker, the tail-word cut and the bundler; no API, no browser, seconds.
+ducker, the tail-word cut and the bundler; no API, no browser, seconds. **Before a film with a
+character in it is shown to anyone, look at the character at full size in every pose and at a strip
+of five frames a second** (the video-sketch skill's step 6, and the video-review skill): small
+contact sheets hid a cat with no legs on 2026-12-31.
 
 **The kit** (`sketch/kit.js`) is what films kept drawing by hand -- text, charts, screens, logos,
 end cards, page transitions, `SK.cues` -- in every look; its header is the API the studio's
