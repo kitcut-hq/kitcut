@@ -30,3 +30,10 @@ The other lettering styles are `paper` and `classic`.
 The area names are in the `A` table in `areas.py`; `KEEP` lists the parts of the map each area
 leaves alone, so change it to redraw one of those. Afterwards, save `map-current.png` as the new
 clean map and write the names again.
+
+## The book
+
+`book-summary.md` is a guide to the first novel in our own words: what happens in each chapter and
+where, every place with what the book says it looks like, and where the places sit relative to each
+other (the "Map check" section, for checking the map). The full texts of the novel and the graphic
+novel are kept only on the machine, in the gitignored `sources/book/`, because this repo is public.
