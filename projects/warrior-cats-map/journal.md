@@ -47,3 +47,39 @@
   series drawings to copy into `film/cast/` when they appear.
 
 - 2026-12-31: the 3:32 cut uploaded unlisted to Warrior Cats Animated (@warriorcatsanimatedfilm): https://youtu.be/rJxJATUNlM0, same title, description with 12 chapters in film/youtube-description.txt. The KitCut copy (D7TbNfvEYnA) stays.
+
+## 2026-12-31  Place 2: Twolegplace (chapters 1 to 3)
+- Owner: "ok let's do the next one. if needed you can use the voices attached to each character in
+  case if they need to speak. the kitcut project already has the voices. also there was a duck
+  swimming, some eixsting musinc we used in the norizontal series. reuse if applicable without
+  dragging it".
+- Made `place2/`: 5:22, the fence, Graypaw's ambush, Bluestar's offer, goodbye to Smudge, the race
+  through the pines past the Treecutplace, Longtail and the collar, Firepaw, "Redtail is dead", next
+  Sunningrocks. Chapters 1-3 read in full first (sources/book on kc-local). The four-Clans recap of
+  place 1 was not repeated.
+- Voices: the series' cast voices (ElevenLabs eleven_v4, ids in sketch.json) beside the Gemini
+  narrator (Charon, as place 1). sketch-vo.py learned a speaker on its own service
+  (`vo.cast.<who>.tts`) and scripts/sketch-approved.py files lines already recorded elsewhere; 36 of
+  42 character lines are the episodes' own takes (mnjbdq, ch7tno). 6 new lines; Smudge's first take
+  said "Please don't go, Rusty" twice (both takes), re-recorded with a plainer direction. Spend:
+  Gemini $0.56, ElevenLabs about 1,200 credits. Tool PR kitcut-hq/kitcut#137 (merge blocked by the
+  safety check, left open); the voice ran from a scratch copy of the tools on kc-local
+  (/srv/kitcut/scratch/wcm/kc, scripts copied, the rest linked to /srv/kitcut/repo).
+- Music: the series' themes by name (garden, graypaw, bluestar_hush, prophecy) at its 96 bpm, its
+  bell, cricket, fight and StarClan sounds; the duck from "Fire Alone" paddles on the garden pond.
+- Smudge is grey and white in the series (black and white in the book): the narration never names
+  his colour. Whitestorm, Longtail and Ravenpaw are the plain warrior in new coats (white,
+  paletabby, raven) added in film.js.
+- A fresh reviewer: SHOW IT, three plain mistakes fixed (the title over the map lettering,
+  "Twolegplace. Twolegplace:" said twice, the ambush's medallions standing still).
+- Final render 5:22 (1920x1080, 30 fps, -14.1 LUFS). Uploaded UNLISTED to Warrior Cats Animated:
+  https://youtu.be/BQR38HPL2Lo, title "Warriors: Into the Wild, told by the map | Place 2:
+  Twolegplace", description with 18 chapters (place2/youtube-description.txt). The custom thumbnail
+  (place2/outputs/wcm-place2-thumb.jpg, "AMBUSHED!", option 2 of four from thumb-options.py with
+  place2/thumbs.json) was refused: the channel is not allowed custom thumbnails yet (YouTube 403).
+- Owner, while it uploaded: "Do we need circles around the cat faces?" film.js has `BARE` (false):
+  true draws the cats on the map as faces alone with a soft halo and a Clan-coloured light, the
+  portrait cards keep their ring. Six moments compared side by side; a full faces-alone render was
+  made on kc-local (/srv/kitcut/scratch/wcm/place2/outputs/wcm-place2-bare.mp4). Not decided.
+- Sound was not listened to by anyone. Next: place 3, Sunningrocks and the camp (Redtail's death,
+  Tigerclaw's story).

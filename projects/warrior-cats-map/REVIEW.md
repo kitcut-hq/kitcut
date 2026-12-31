@@ -27,6 +27,26 @@ Files: `film/` (film.js, sketch.json, sound.py).
 - Later in the book: Redtail is murdered near Sunningrocks; ShadowClan steals ThunderClan kits.
 - The map is ours and places things where it places them; do not ask for the map to be redrawn.
 
+For place 2 (`place2/`, chapters 1 to 3):
+- Rusty is a young ginger house cat with a blue collar and a gold bell. One moonlit night he jumps
+  down from his garden fence into the woods, though his neighbour Smudge warns him about wildcats.
+  His bell jingles and the mouse he is stalking gets away.
+- Graypaw, a young grey ThunderClan apprentice, ambushes him from behind; Rusty wriggles free, runs,
+  turns and fights back. Graypaw is cheerful about it and calls him "kittypet".
+- Bluestar (leader) and Lionheart (Graypaw's mentor) step out. They praise him, then Bluestar is
+  furious when he says there must be prey to spare. He apologises; she offers him a place in
+  ThunderClan ("ThunderClan needs more warriors") and Lionheart will come back for his answer at
+  sunhigh the next day.
+- He says goodbye to Smudge. Lionheart and Whitestorm (a big white warrior) race him through pine
+  woods with ruts from the Twolegs' tree machine (one full of water) to the camp at the bottom of a
+  ravine, in through gorse.
+- At the camp, Longtail (a pale tabby) jeers at the kittypet; Rusty attacks him; Longtail pulls his
+  collar until it snaps. Bluestar names him Firepaw. Then Ravenpaw (a black apprentice) staggers in,
+  bleeding, climbs the Highrock and says Redtail is dead.
+- The characters speak in the series' own voices; 36 of their lines are the two episodes' own
+  recordings. Smudge in the series is grey and white (the book says black and white): the film
+  follows the series' drawing and never names his colour.
+
 ## The owner's verdicts
 - 2026-12-30, the request for this pilot: "Ok do an opening and the first event/location. Don't make
   me ask to rework it. Make it good. Horizontal format. I want this video on YouTube get get likes,
@@ -38,3 +58,8 @@ Files: `film/` (film.js, sketch.json, sound.py).
   elaborate more. Also important, use the characters from the 2 series horizontal episodes as
   avatars. Update." And, while it was being made: "There's a character for each mention cat like
   spottedleaf".
+- 2026-12-31, the 3:32 cut uploaded unlisted to Warrior Cats Animated at the owner's request.
+- 2026-12-31, the request for place 2: "ok let's do the next one. if needed you can use the voices
+  attached to each character in case if they need to speak. the kitcut project already has the
+  voices. also there was a duck swimming, some eixsting musinc we used in the norizontal series.
+  reuse if applicable without dragging it".
