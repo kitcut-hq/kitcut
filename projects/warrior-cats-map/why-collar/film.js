@@ -119,7 +119,7 @@
     const c = g(); c.save(); c.globalAlpha *= a; c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(x, y + 8, rx, rx * .13, 0, 0, TAU); c.fill(); c.restore();
     glow(x, y - rx * .35, rx * 1.5, col, .5 * a);
   }
-  /** his collar where a pose hides it: a blue band across the neck and the gold bell hanging from it (k: size, rot: the band's lie) */
+  /** the sleeper's collar (his curled-up drawing has none): a blue band across the neck and the gold bell lying by it (k: size, rot: the band's lie) */
   function neckBell(x, y, k, rot, swing, a = 1) {
     if (a <= 0) return; const c = g(); c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(k, k); c.lineCap = 'round';
     c.save(); c.rotate(rot); c.strokeStyle = '#1b2530'; c.lineWidth = 36; c.beginPath(); c.moveTo(-54, 0); c.quadraticCurveTo(0, 18, 54, 0); c.stroke();
@@ -129,6 +129,19 @@
     c.fillStyle = GOLD; c.beginPath(); c.arc(0, 42, 27, 0, TAU); c.fill(); c.lineWidth = 5; c.strokeStyle = '#1b2530'; c.stroke();
     c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(-9, 32, 7, 0, TAU); c.fill();
     c.fillStyle = '#5a3e0a'; c.fillRect(-15, 46, 30, 5); c.beginPath(); c.arc(0, 57, 5, 0, TAU); c.fill();
+    c.restore();
+  }
+  /** his collar in the side view, in the pose's own units (draw it inside the same SK.at as the pose): the end of the band under
+   *  his cheek and the bell on his chest, where his own drawing has them, but large enough to read. cr: how low he crouches */
+  function sideCollar(cr, swing) {
+    const c = g(); c.save(); c.translate(0, cr * 62); c.lineCap = 'round';
+    c.strokeStyle = '#1b2530'; c.lineWidth = 28; c.beginPath(); c.moveTo(184, -264); c.quadraticCurveTo(203, -246, 211, -224); c.stroke();
+    c.strokeStyle = BLUE; c.lineWidth = 20; c.stroke();
+    c.translate(211, -216); c.rotate(swing);
+    c.strokeStyle = '#8a6414'; c.lineWidth = 4; c.beginPath(); c.arc(0, 6, 6, 0, TAU); c.stroke();
+    c.fillStyle = GOLD; c.beginPath(); c.arc(0, 30, 20, 0, TAU); c.fill(); c.lineWidth = 4.5; c.strokeStyle = '#1b2530'; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(-7, 23, 5, 0, TAU); c.fill();
+    c.fillStyle = '#5a3e0a'; c.fillRect(-11, 33, 22, 4); c.beginPath(); c.arc(0, 41, 4, 0, TAU); c.fill();
     c.restore();
   }
   const noCollar = (fn) => { SK.NO_COLLAR = true; try { fn(); } finally { SK.NO_COLLAR = false; } };
@@ -207,9 +220,9 @@
     c.fillStyle = '#0d1a14'; for (let i = 0; i < 9; i++) { const x = -460 + i * 118, hh = 150 + rnd(i) * 150; c.beginPath(); c.moveTo(x - 70, 190); c.lineTo(x, 190 - hh); c.lineTo(x + 70, 190); c.closePath(); c.fill(); }
     c.fillStyle = '#1d3526'; c.fillRect(-460, 150, 920, 200);
     const creep = ((t - T.one) * 34) % 330, rx0 = -250 + creep, gy = 168;
-    noCollar(() => SK.at(rx0, gy, 0, .74, () => R.walk({ crouch: 1, dist: creep / .74, face: 'happy', lx: .8 })));
+    noCollar(() => SK.at(rx0, gy, 0, .74, () => R.walk({ crouch: .55, dist: creep / .74, face: 'happy', lx: .8 })));
     mouse(300 + Math.sin(t * 3) * 6, gy - 22, 2.5, 1, -1);
-    glow(rx0 + 98, gy - 150, 105, 'rgba(255,220,120,.95)', hl * (.6 + .3 * Math.sin(t * 9))); // his bare neck
+    glow(rx0 + 146, gy - 150, 105, 'rgba(255,220,120,.95)', hl * (.6 + .3 * Math.sin(t * 9))); // his bare neck
     c.restore();
   }
   function dreamScene(t) { // T.one .. T.wakes: asleep in his bed, the collar on him; in the dream he wears none
@@ -257,27 +270,38 @@
       big('DING!', T.rings, T.gone, { size: 250, col: GOLD, y: 600, italic: true, rot: -.07 });
       return;
     }
-    const gone = t >= T.gone, k = ramp(t, T.two, T.rings);
+    const k = ramp(t, T.two, T.rings), s = 1.08, sitAt = T.own - .4;
     dim(.4, '4,8,16'); floor(430, fy, 400, 'rgba(110,140,220,.5)');
-    c.save(); c.strokeStyle = '#17301f'; c.lineWidth = 7; c.lineCap = 'round'; for (let i = 0; i < 46; i++) { const x = i * 24 + rnd(i) * 10, hgt = 46 + rnd(i + 9) * 60, sw = Math.sin(t * 2 + i) * 6; c.beginPath(); c.moveTo(x, fy + 30); c.quadraticCurveTo(x + sw * .5, fy + 30 - hgt * .6, x + sw, fy + 30 - hgt); c.stroke(); } c.restore();
-    const creep = (Math.min(t, T.breath - .15) - T.two) * 14, s = 1.08 * (1 + .05 * k); // he creeps up, then stops and holds his breath
-    const rx0 = 430 + Math.max(0, creep), held = ease(t, T.breath - .25, T.breath + .05);
-    if (!gone) {
-      SK.at(rx0, fy, 0, s, () => R.walk({ crouch: 1, dist: Math.max(0, creep) / s, face: 'neutral', lx: 1, ly: .3 }));
-      neckBell(rx0 + 128 * s, fy - 128 * s, s * .85, .7, Math.sin(t * 6.5) * .34 * (1 - held)); // the bell swings as he creeps, and hangs still while he holds his breath
+    const grass = (n, base, h0, h1, col, seed) => { c.save(); c.strokeStyle = col; c.lineWidth = 7; c.lineCap = 'round'; for (let i = 0; i < n; i++) { const x = i * (W / n) + rnd(i + seed) * 12, hgt = h0 + rnd(i + seed + 9) * h1, sw = Math.sin(t * 2 + i) * 6; c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x + sw * .5, base - hgt * .6, x + sw, base - hgt); c.stroke(); } c.restore(); };
+    grass(46, fy + 6, 50, 70, '#132a1b', 0);                                  // the grass behind him
+    // he walks in on four legs, drops into a stalk, creeps up, and freezes: every paw stays planted (dist follows x)
+    const xAt = (u) => u < T.woods + .2 ? lerp(-330, 300, ease(u, T.two, T.woods + .2, E.out)) : lerp(300, 440, ease(u, T.woods + .2, T.breath - .2, E.lin));
+    const x = xAt(Math.min(t, T.breath - .2)), dist = (x + 330) / s;
+    if (t < sitAt) { // side view: the stalk, then the start when the bell rings
+      const up = ease(t, T.gone, T.gone + .25, E.out), cr = (ease(t, T.woods - .35, T.woods + .3) * .55 + ease(t, T.breath - .4, T.breath) * .15) * (1 - up);
+      const held = ease(t, T.breath - .25, T.breath + .05), after = t >= T.gone;
+      SK.at(x - (after ? 26 * up : 0), fy, 0, s, () => {
+        noCollar(() => R.walk({ crouch: cr, dist, face: after ? 'alarmed' : 'neutral', lx: 1, ly: after ? 0 : .3, earBack: after ? .45 : held * .4, puff: after ? .6 * (1 - ramp(t, T.gone + .5, T.gone + 1.2)) : 0 }));
+        sideCollar(cr, after ? Math.sin((t - T.gone) * 15) * .5 * Math.exp(-(t - T.gone) * 2.2) : Math.sin(t * 6.5) * .34 * (1 - held)); // it swings as he creeps, and hangs still while he holds his breath
+      });
+    } else { // he sits down, and looks at his own bell
+      const u = ramp(t, sitAt, sitAt + .3), own = ease(t, T.own - .1, T.own + .5), s2 = 1.2 * (1 + .25 * own + .04 * ramp(t, T.own, DUR)), sx = lerp(x, CX - 40, E.out(u));
+      const hop = -Math.sin(Math.PI * u) * 46, by = fy + hop - 232 * s2;
+      SK.at(sx, fy + hop, 0, s2, () => R.sit({ face: 'worried', lx: 0, ly: .95 * own, earBack: .6, lean: .15 * own }));
+      glow(sx, by + 40, 190, 'rgba(255,210,90,.95)', own * (.45 + .25 * Math.sin(t * 7)));
+      rings(sx, by + 40, T.own, 3, .55); rings(sx, by + 40, T.bell, 3, .55);
+    }
+    grass(34, fy + 34, 26, 34, '#1d4027', 77);                                // and the grass his paws stand in
+    if (t < T.gone) {
       const ma = ease(t, T.mouse - .35, T.mouse - .05, E.out);
-      mouse(905, fy - 34 + Math.sin(t * 7) * 3, 3.9, ma, -1);
-      glow(905, fy - 44, 190, 'rgba(255,240,200,.9)', ma * .42);
+      mouse(930, fy - 30 + Math.sin(t * 7) * 3, 3.5, ma, -1);
+      glow(930, fy - 40, 180, 'rgba(255,240,200,.9)', ma * .42);
       chip('HIS FIRST REAL MOUSE', CX, CHIPY, T.mouse - .15, T.breath - .2, { size: 56, col: '#bff0b0' });
       chip('HE HOLDS HIS BREATH…', CX, CHIPY, T.breath - .1, T.rings - .05, { size: 56, col: '#cfe3ff' });
-    } else { // the mouse has gone; he stands there, and looks down at his own bell
-      const d = t - T.gone, own = ease(t, T.own - .3, T.own + .1), z = 1 + .2 * own + .05 * ramp(t, T.gone, DUR), s2 = s * 1.12 * z, sx = rx0 + 30 - 150 * own;
-      noCollar(() => SK.at(sx, fy, 0, s2, () => R.stand({ face: own > .5 ? 'worried' : 'alarmed', lx: own > .5 ? .3 : 1, ly: own > .5 ? .9 : 0, earBack: .7 })));
-      neckBell(sx + 165 * s2, fy - 215 * s2, s2 * .95, .8, Math.sin(t * 5) * .22);
-      glow(sx + 165 * s2, fy - 172 * s2, 170, 'rgba(255,210,90,.95)', own * (.45 + .25 * Math.sin(t * 7)));
-      if (own > 0) rings(sx + 165 * s2, fy - 168 * s2, T.own - .1, 3, .5);
-      for (let i = 0; i < 7; i++) { const u = d * 1.6 - i * .1; if (u > 0 && u < 1) { c.save(); c.globalAlpha = (1 - u) * .7; c.fillStyle = '#cfd6c6'; c.beginPath(); c.arc(905 + i * 26 + u * 60, fy - 20 - rnd(i) * 30 - u * 30, 16 + u * 22, 0, TAU); c.fill(); c.restore(); } }
-      mouse(905 + d * 900, fy - 34 - Math.abs(Math.sin(d * 20)) * 16, 3.9, 1 - ramp(d, .1, .32), 1);
+    } else { // the mouse has gone
+      const d = t - T.gone;
+      for (let i = 0; i < 7; i++) { const u = d * 1.6 - i * .1; if (u > 0 && u < 1) { c.save(); c.globalAlpha = (1 - u) * .7; c.fillStyle = '#cfd6c6'; c.beginPath(); c.arc(930 + i * 26 + u * 60, fy - 20 - rnd(i) * 30 - u * 30, 16 + u * 22, 0, TAU); c.fill(); c.restore(); } }
+      mouse(930 + d * 900, fy - 30 - Math.abs(Math.sin(d * 20)) * 16, 3.5, 1 - ramp(d, .1, .32), 1);
       chip('THE MOUSE IS GONE', CX, CHIPY, T.gone + .05, T.own - .3, { size: 58, col: '#ff7a66' });
       chip('HIS OWN COLLAR WARNED IT', CX, CHIPY, T.own - .2, T.bell - .35, { size: 54, col: GOLD });
       chip('WITH THE BELL: NEVER A HUNTER', CX, CHIPY, T.bell - .25, DUR, { size: 50, col: '#ff7a66' });
@@ -305,8 +329,8 @@
   function overlay(t) {
     hook(t); onTheFence(t); dreamScene(t); awake(t); inTheWoods(t);
     strap(t);
-    big('ONE', T.one, T.one + .75, { col: GOLD, y: 700, size: 300 });
-    big('TWO', T.two, T.two + .75, { col: GOLD, y: 700, size: 300 });
+    big('ONE', T.one, T.one + .75, { col: GOLD, y: 560, size: 260 });
+    big('TWO', T.two, T.two + .75, { col: GOLD, y: 560, size: 260 });
     for (const tc of [T.it, T.one, T.wakes, T.two, T.rings, T.gone]) flash(tc);
   }
 

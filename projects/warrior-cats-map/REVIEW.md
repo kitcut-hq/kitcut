@@ -104,6 +104,14 @@ The owner's words (2026-12-31):
   actually breaks ... we could easily have an entire video with a very strong hook that explains why".
 - Earlier verdicts still hold: no circles round the cats' faces; a narrator who explains why, never
   a replay of the episodes' dialogue.
+- On the first collar pilot (2026-12-31, the cut at youtu.be/XlXIV92bqJ4): "You're lazy and doing a
+  low effort work. This particular video has something wrong with his legs". What was wrong, seen
+  at full size: stalking, Rusty had no legs (the series' crouch at its lowest folds them away, and
+  the collar drawn over him hid the front paws), and standing still he showed two legs, not four.
+  Two reviewers and the maker had only looked at whole frames at a quarter size. So: **a cat in
+  side view shows four legs, on the ground, in every frame; look at every pose a film holds at
+  full size (`why-collar/poses.js` is the pose sheet) and at a strip of five frames a second
+  before anyone is shown it.**
 
 What must be true in the collar video (chapters 1 to 3, checked against the text): in his dream he
 wears no collar and on waking it pinches; the bell rings as he stalks his first mouse and the mouse
