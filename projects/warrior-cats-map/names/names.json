@@ -1,0 +1,145 @@
+{
+ "map_size": [
+  4417,
+  2475
+ ],
+ "note": "x, y = centre of the name",
+ "names": [
+  {
+   "name": "Highstones",
+   "kind": "land",
+   "x": 983,
+   "y": 137,
+   "size": 75,
+   "angle": 0
+  },
+  {
+   "name": "Mothermouth",
+   "kind": "place",
+   "x": 729,
+   "y": 360,
+   "size": 55,
+   "angle": 0
+  },
+  {
+   "name": "WindClan Camp",
+   "kind": "camp",
+   "x": 983,
+   "y": 583,
+   "size": 60,
+   "angle": 0
+  },
+  {
+   "name": "Barley's Farm",
+   "kind": "place",
+   "x": 579,
+   "y": 972,
+   "size": 57,
+   "angle": 0
+  },
+  {
+   "name": "Fourtrees",
+   "kind": "land",
+   "x": 2286,
+   "y": 570,
+   "size": 75,
+   "angle": 0
+  },
+  {
+   "name": "Sunningrocks",
+   "kind": "place",
+   "x": 1690,
+   "y": 923,
+   "size": 57,
+   "angle": 0
+  },
+  {
+   "name": "ShadowClan Camp",
+   "kind": "camp",
+   "x": 3313,
+   "y": 592,
+   "size": 60,
+   "angle": 0
+  },
+  {
+   "name": "Carrionplace",
+   "kind": "place",
+   "x": 4163,
+   "y": 557,
+   "size": 57,
+   "angle": 0
+  },
+  {
+   "name": "Thunderpath",
+   "kind": "road",
+   "x": 3313,
+   "y": 1104,
+   "size": 57,
+   "angle": 9
+  },
+  {
+   "name": "River",
+   "kind": "water",
+   "x": 1429,
+   "y": 972,
+   "size": 60,
+   "angle": 70
+  },
+  {
+   "name": "Falls",
+   "kind": "place",
+   "x": 1210,
+   "y": 1413,
+   "size": 57,
+   "angle": 0
+  },
+  {
+   "name": "ThunderClan Camp",
+   "kind": "camp",
+   "x": 2396,
+   "y": 1656,
+   "size": 60,
+   "angle": 0
+  },
+  {
+   "name": "Owl Tree",
+   "kind": "place",
+   "x": 1546,
+   "y": 1972,
+   "size": 60,
+   "angle": 0
+  },
+  {
+   "name": "RiverClan Camp",
+   "kind": "camp",
+   "x": 1104,
+   "y": 2208,
+   "size": 55,
+   "angle": 0
+  },
+  {
+   "name": "Twolegplace",
+   "kind": "land",
+   "x": 3975,
+   "y": 1837,
+   "size": 66,
+   "angle": 0
+  },
+  {
+   "name": "Treecutplace",
+   "kind": "place",
+   "x": 2893,
+   "y": 2098,
+   "size": 60,
+   "angle": 0
+  },
+  {
+   "name": "Tallpines",
+   "kind": "land",
+   "x": 2175,
+   "y": 2231,
+   "size": 71,
+   "angle": 0
+  }
+ ]
+}
