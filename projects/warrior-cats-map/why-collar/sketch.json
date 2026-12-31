@@ -1,0 +1,112 @@
+{
+ "title": "Warrior cats: Into the wild | Why Rusty's collar had to break (PILOT: the opening only)",
+ "description": "One why, one video, vertical. The collar is Rusty's house-cat life worn round his neck: it pinches in the first scene, its bell costs him his first mouse, an enemy nearly strangles him with it, and then it snaps. This is the pilot: the first 25 seconds.",
+ "slug": "wcw-collar-pilot",
+ "frame": [
+  1080,
+  1920
+ ],
+ "duration": 29.0,
+ "fps": 30,
+ "film": "film.js",
+ "cover": false,
+ "modules": [
+  "captions"
+ ],
+ "_sources": {
+  "facts": "The novel's chapters 1 to 3, checked line by line (the dream with a bare neck and the collar that pinches on waking; the bell that rings as he stalks his first mouse; Longtail's words about the bell; the collar in Longtail's teeth; Bluestar's 'StarClan has spoken'; the collar buried). The words collar and bell never appear after chapter 3. why-ideas.md, idea 1.",
+  "format": "docs/shorts-guidebook.md: the question on frame 0, the voice at once, words burned in, nothing standing still, 90 s to 3 min when whole. The guidebook's 'no music' was the owner's call for news Shorts (2026-10-09); this series has its own themes, which the owner asked to reuse (2026-12-31), so they play quietly here. Flagged to the owner with the pilot.",
+  "cast": "The series' own Rusty (cast/rusty.js): sitting, curled asleep, stalking, and the episode's close-up of his bell. cast/body_cat.js has one change: SK.NO_COLLAR draws him without the collar (the dream).",
+  "voice": "One narrator (Gemini Charon, as places 1 and 2), brisker for a vertical video.",
+  "music": "The series' garden theme and its named sounds (sounds.json, from the episode 'Fire Alone')."
+ },
+ "images": {
+  "map": "images/map.jpg"
+ },
+ "fonts": [
+  {
+   "file": "fonts/Caveat.woff2",
+   "family": "Caveat",
+   "weight": "400 700",
+   "load": "700"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "load": "700 900"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-Italic-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "style": "italic",
+   "load": "400 700"
+  },
+  {
+   "file": "fonts/Oswald-VF.ttf",
+   "family": "Oswald",
+   "weight": "200 700",
+   "load": "500 600 700"
+  }
+ ],
+ "player": {
+  "accent": "#ffb347",
+  "paper": "#0b1418",
+  "ink": "#f3ead2",
+  "hint": "into the wild, told by the map · sound on",
+  "hint_font": "'Playfair Display', serif"
+ },
+ "vo": {
+  "tts": "gemini",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voice": "Charon",
+  "style": "A sharp, confident storyteller letting fans in on a detail they missed in a book about wild cats, for a short vertical video. Brisk and energetic, clear, steady, with emphasis on the key words. He counts 'One.' and 'Two.' crisply. Keep the pauses between sentences very short.",
+  "takes": 2,
+  "lead": 0.1,
+  "gap": 0.16,
+  "language": "en",
+  "hotwords": [
+   "Rusty",
+   "collar",
+   "Bluestar",
+   "Longtail",
+   "StarClan",
+   "ThunderClan",
+   "kittypet",
+   "Twoleg"
+  ],
+  "lines": [
+   {
+    "text": "Rusty's collar was never just a collar."
+   },
+   {
+    "text": "It was the one thing keeping him a house cat. And the book warns you three times before it snaps."
+   },
+   {
+    "text": "One. The first time we meet him, he's dreaming of a hunt. And in the dream, his neck is bare."
+   },
+   {
+    "text": "Then he wakes up. And the collar pinches."
+   },
+   {
+    "text": "Two. That night, in the woods, he finds a real mouse. He holds his breath. And the bell rings."
+   }
+  ]
+ },
+ "audio": {
+  "score": "score.json",
+  "sfx": "sfx.json",
+  "mix": {
+   "music_db": -10.0,
+   "sfx_db": 6.0,
+   "fade_out": 0.6
+  }
+ },
+ "render": {
+  "cq": 17,
+  "preset": "p5",
+  "audio_bitrate": "320k"
+ },
+ "cast": "cast"
+}

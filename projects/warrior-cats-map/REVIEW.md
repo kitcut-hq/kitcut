@@ -81,3 +81,34 @@ For place 2 (`place2/`, chapters 1 to 3):
   because some people may have read the book but they didn't get it. So look at this from this
   angle." So: one narrator, in our own words, who explains why; never a replay of the episodes'
   dialogue, never the book retold line by line.
+
+## The "why" videos (vertical), from 2026-12-31
+
+What they are: one video, one why, across the whole book, for someone who read it and passed over
+something (`why-ideas.md`: 50 of them, 10 to start with). Vertical, 1.5 to 3 minutes, one narrator,
+the words burned in, the series' own cats large over the travelling map.
+
+The owner's words (2026-12-31):
+
+- "the format when we explain something or tell why something happened is a great way to tell the
+  story, and we can build an entire video around a single why. It doesn't have to be like a specific
+  little part of the book ... something to tell that goes across an entire book."
+- "You know, the feeling when you read something or watch a movie for the first time and you don't
+  get something immediately, you have to rewatch."
+- "each time you work on this, you need to remember who our audience and how they watch, because
+  they are on YouTube and they may need a hook to start watching and then something at the end. So
+  pretty much standard techniques that are used on YouTube."
+- "the following video we'll be doing in the short vertical format. It doesn't have to be a super
+  short video. There are a couple minutes format that we can do, but it's going to be vertical one."
+- On the collar: "this little thing that he had on his neck was keeping him home, and losing it
+  actually breaks ... we could easily have an entire video with a very strong hook that explains why".
+- Earlier verdicts still hold: no circles round the cats' faces; a narrator who explains why, never
+  a replay of the episodes' dialogue.
+
+What must be true in the collar video (chapters 1 to 3, checked against the text): in his dream he
+wears no collar and on waking it pinches; the bell rings as he stalks his first mouse and the mouse
+escapes; Bluestar calls him an outsider and the collar is what gives him away; Longtail says the
+bell will warn enemies; Longtail takes the collar in his teeth and Rusty cannot breathe; it snaps;
+Bluestar jumps down from the Highrock and says StarClan has spoken; a warrior calls it luck; Rusty
+kicks dirt over it; the word collar is never used again after chapter 3. Rusty is ginger with a
+blue collar and a gold bell; a cat is on four legs, never upright.
