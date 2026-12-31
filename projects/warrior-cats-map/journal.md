@@ -45,3 +45,5 @@
   https://youtu.be/XtHdEjmlRoc. Voice spend for this cut: $1.39 (two recordings).
 - Sound was not listened to by anyone. Next: place 2, Twolegplace; Graypaw, Lionheart and Smudge have
   series drawings to copy into `film/cast/` when they appear.
+
+- 2026-12-31: the 3:32 cut uploaded unlisted to Warrior Cats Animated (@warriorcatsanimatedfilm): https://youtu.be/rJxJATUNlM0, same title, description with 12 chapters in film/youtube-description.txt. The KitCut copy (D7TbNfvEYnA) stays.
