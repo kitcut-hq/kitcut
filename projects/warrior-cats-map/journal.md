@@ -18,3 +18,30 @@
   The retreat fades into the trees before the road so the pilot does not show it.
 - Next: place 2, Twolegplace (Rusty jumps the fence, Graypaw's ambush).
 - 2026-12-30 uploaded the pilot UNLISTED to @kitcut-hq: https://youtu.be/XtHdEjmlRoc (yt-upload.py run from a throwaway venv: the laptop's .venv is empty).
+
+## 2026-12-30  The longer cut, with the series' characters
+- Owner on the pilot: "Not bad. I want to slow it down and elaborate more ... use the characters from
+  the 2 series horizontal episodes as avatars", then "There's a character for each mention cat like
+  spottedleaf".
+- The faces are the series' own code drawings (studio films mnjbdq "Fire Alone" and ch7tno "Into the
+  Woods" on kc-local, their `cast/` folders), copied to `film/cast/` and loaded by the manifest's
+  `"cast"`. `cat()` in film.js draws a cat's `head` pose inside the medallion; faces change with the
+  story (snarl, cocky, alarmed, worried, stern, blaze, warm, puzzled) and mouths move on their lines.
+  They draw fine in the clean look. No Redtail or Mousefur exists in the series: the plain warrior in
+  the coats `blackginger` and `brown`.
+- Script rewritten from the novel's prologue, read in full: 33 lines, 469 words (was 16 lines). New
+  beats: the four territories one at a time, Tigerclaw pinning Oakheart and their exchange, Mousefur's
+  rescue and the slashed nose, Redtail's reasons and order, Tigerclaw the last to leave ("remember that
+  look"), Bluestar's worries, the wounded, StarClan, Bluestar's doubt.
+- Voice: a "slow, unhurried" direction read at 1.7 words a second (4:36, the hook took 5 s): too slow.
+  "Natural, lively pace, never slow" gave 2.26 (3:28). Film is 212 s.
+- Sound: a sampled note dies after a few seconds, so long holds left the music silent for seconds at a
+  time; `notes()` in sound.py now strikes a hold again every 8 beats. music_db -5.5.
+
+- A fresh reviewer (video-review): SHOW IT. Its one risk (the fight's faces are small for 100 s) is met
+  by letting a card's face grow to a third of the frame at the pin, "Retreat!" and "remember that look"
+  (`big` on a card); the place tag now reads ThunderClan Camp at the camp.
+- Uploaded UNLISTED to @kitcut-hq: https://youtu.be/D7TbNfvEYnA (3:32). The 72 s pilot stays at
+  https://youtu.be/XtHdEjmlRoc. Voice spend for this cut: $1.39 (two recordings).
+- Sound was not listened to by anyone. Next: place 2, Twolegplace; Graypaw, Lionheart and Smudge have
+  series drawings to copy into `film/cast/` when they appear.

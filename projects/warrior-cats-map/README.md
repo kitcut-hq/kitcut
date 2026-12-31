@@ -42,10 +42,11 @@ novel are kept only on the machine, in the gitignored `sources/book/`, because t
 
 `film/` is a sketch film (the `video-sketch` skill): the map is its one picture, the camera travels
 over it, and names, cat medallions, the battle and the night are drawn by `film/film.js` on the
-narrator's words. The pilot is the opening and place 1 of 12 (Sunningrocks, the prologue), 72 s.
+narrator's words. It is the opening and place 1 of 12 (Sunningrocks, the prologue), 3:32. The cats'
+faces are the series' own drawings from its two wide episodes (`film/cast/`, the manifest's `"cast"`).
 
     python -c "from PIL import Image; Image.open('master/warrior-cats-map-clean-4.png').convert('RGB').save('film/images/map.jpg', quality=93, subsampling=0)"
-    python scripts/sketch-vo.py     --manifest projects/warrior-cats-map/film/sketch.json     # Gemini voice, ~$0.07
+    python scripts/sketch-vo.py     --manifest projects/warrior-cats-map/film/sketch.json     # Gemini voice, ~$0.40
     python projects/warrior-cats-map/film/sound.py                                            # score.json + sfx.json from the voice timeline
     python scripts/sketch-audio.py  --manifest projects/warrior-cats-map/film/sketch.json --levels
     python scripts/sketch-render.py --manifest projects/warrior-cats-map/film/sketch.json --web

@@ -2,15 +2,16 @@
   "title": "Warriors: Into the Wild, told by the map (opening and Sunningrocks)",
   "description": "The first Warriors novel told one place at a time on our illustrated territory map. This is the pilot: the opening and place 1 of 12, Sunningrocks (the prologue battle and the prophecy).",
   "slug": "wcm-pilot",
-  "duration": 72.0,
+  "duration": 212.0,
   "fps": 30,
   "film": "film.js",
   "cover": false,
-  "poster_t": 14.0,
+  "poster_t": 16.0,
   "_sources": {
-    "events": "projects/warrior-cats-map/book-summary.md (Prologue; chapters 4, 20, 24 for the three teases), written from a full read of the novel",
+    "events": "The novel's prologue, read in full for this cut (names, order of the fight, the talk at camp); book-summary.md for the three teases",
     "quote": "The prophecy line is six words quoted from the prologue; everything else is our own wording",
-    "map": "master/warrior-cats-map-clean-4.png, lettered by the film itself"
+    "map": "master/warrior-cats-map-clean-4.png, lettered by the film itself",
+    "cast": "The cats' faces are the series' own drawings from the two wide episodes (kitcut.ai project p-remjskky6e, 'Fire Alone' and 'Into the Woods'): film/cast/*.js"
   },
   "images": {
     "map": "images/map.jpg"
@@ -53,23 +54,27 @@
     "tts": "gemini",
     "model": "gemini-3.1-flash-tts-preview",
     "voice": "Charon",
-    "style": "An energetic storyteller voicing a fast-paced trailer for an epic fantasy about wild cats: clear, confident and gripping, with wonder and a little menace. Speak quickly, with momentum, and keep the pauses between sentences very short.",
+    "style": "A confident, engaging storyteller narrating an animated film about wild cats: clear and warm, at a natural, lively speaking pace, never slow or drawn out. Punchy in the opening, tense in the battle, quieter and full of wonder in the camp at night. Keep the pauses between sentences short.",
     "takes": 2,
     "lead": 0.15,
-    "gap": 0.25,
+    "gap": 0.34,
     "language": "en",
     "hotwords": [
-      "ThunderClan",
-      "RiverClan",
-      "WindClan",
-      "ShadowClan",
-      "Sunningrocks",
+      "Bluestar",
+      "Mousefur",
       "Oakheart",
       "Redtail",
-      "Tigerclaw",
-      "Spottedleaf",
+      "RiverClan",
       "Rusty",
-      "Warriors"
+      "ShadowClan",
+      "Spottedleaf",
+      "StarClan",
+      "Sunningrocks",
+      "ThunderClan",
+      "Tigerclaw",
+      "Twolegplace",
+      "Warriors",
+      "WindClan"
     ],
     "lines": [
       {
@@ -85,48 +90,91 @@
         "text": "And a prophecy that changes everything."
       },
       {
-        "text": "This is Warriors: Into the Wild, told one place at a time.",
-        "pause": 0.25
+        "text": "This is Warriors: Into the Wild, told one place at a time."
       },
       {
-        "text": "Four Clans of wild cats share this forest: ThunderClan, RiverClan, WindClan and ShadowClan.",
-        "pause": 0.4
+        "text": "Four Clans of wild cats share this forest, and each one guards its own territory."
       },
       {
-        "text": "And the story starts right here, at Sunningrocks.",
-        "pause": 0.3
+        "text": "ThunderClan, in the woods. RiverClan, along the river. WindClan, up on the open moor. And ShadowClan, in the darkest part of the forest."
       },
       {
-        "text": "Warm, smooth boulders beside the river. ThunderClan hunts here, but RiverClan says the rocks are theirs."
+        "text": "Our story begins where two of those territories meet. At Sunningrocks."
       },
       {
-        "text": "So one night, under a half moon, RiverClan's deputy, Oakheart, comes to take them.",
-        "pause": 0.3
+        "text": "Sunningrocks is a bare mound of smooth granite boulders, right beside the river, with the forest close behind."
       },
       {
-        "text": "ThunderClan's deputy, Redtail, fights back, with the huge warrior Tigerclaw beside him."
+        "text": "ThunderClan hunts here. But RiverClan says these rocks are theirs."
       },
       {
-        "text": "But more RiverClan warriors are already swimming the river."
+        "text": "So one night, under a half moon, RiverClan's deputy, Oakheart, leads his warriors onto the rocks."
       },
       {
-        "text": "Outnumbered, Redtail calls the retreat. Sunningrocks is lost."
+        "text": "A ThunderClan patrol is there to meet them. Dark shapes creep over the boulders. Claws glint in the moonlight. And then, the rocks explode into a fight."
       },
       {
-        "text": "Back at camp, the medicine cat, Spottedleaf, sees a shooting star, and reads a message in it.",
-        "pause": 0.8
+        "text": "In the middle of it all, ThunderClan's biggest warrior, Tigerclaw, pins Oakheart to the ground."
       },
       {
-        "text": "Fire alone can save our Clan.",
-        "pause": 0.6
+        "text": "These rocks belong to ThunderClan, he growls. Oakheart spits right back: after tonight, they will be RiverClan's."
       },
       {
-        "text": "But the fire isn't in the forest. It's a house cat named Rusty, asleep right here.",
-        "pause": 1.0
+        "text": "And Oakheart has a reason to sound so sure. Down at the shore, more RiverClan warriors are sliding out of the river."
       },
       {
-        "text": "Next: the night he jumps the fence.",
-        "pause": 0.5
+        "text": "They swim like otters. And they charge straight up the rocks, without even shaking the water from their fur."
+      },
+      {
+        "text": "A young ThunderClan warrior, Mousefur, is pinned down. Tigerclaw lets go of Oakheart to save her, and gets his nose slashed open for it."
+      },
+      {
+        "text": "Tigerclaw wants to fight on. But ThunderClan's deputy, Redtail, can see the truth. There are too many of them."
+      },
+      {
+        "text": "We cannot afford to lose any more warriors, he says. And he gives the order: retreat."
+      },
+      {
+        "text": "ThunderClan melts back into the trees. Behind them, RiverClan yowls in victory. Sunningrocks is lost."
+      },
+      {
+        "text": "Tigerclaw is the last to leave. He stops at the edge of the forest, and looks back, furious. Remember that look."
+      },
+      {
+        "text": "Back at camp, ThunderClan's leader, Bluestar, sits awake under the stars."
+      },
+      {
+        "text": "Since she became leader, her Clan has never been beaten on its own land. Until tonight."
+      },
+      {
+        "text": "Spring is late. There are fewer kits. And without new warriors, ThunderClan may not survive."
+      },
+      {
+        "text": "Beside her sits Spottedleaf, the medicine cat, who has spent the night treating the wounded."
+      },
+      {
+        "text": "Together they look to the stars, to StarClan, the warriors of long ago, hoping for an answer."
+      },
+      {
+        "text": "And then, a shooting star blazes over the treetops."
+      },
+      {
+        "text": "Spottedleaf's fur bristles. It is a message, she says."
+      },
+      {
+        "text": "Fire alone can save our Clan."
+      },
+      {
+        "text": "Bluestar does not understand. Every Clan fears fire. How could fire save them?"
+      },
+      {
+        "text": "But Spottedleaf has never been wrong."
+      },
+      {
+        "text": "And the fire isn't in the forest at all. It's a ginger house cat named Rusty, fast asleep in Twolegplace, dreaming of the woods."
+      },
+      {
+        "text": "Next: the night he jumps the fence."
       }
     ]
   },
@@ -134,7 +182,7 @@
     "score": "score.json",
     "sfx": "sfx.json",
     "mix": {
-      "music_db": -0.5,
+      "music_db": -5.5,
       "sfx_db": 7.0,
       "fade_out": 1.2
     }
@@ -146,5 +194,6 @@
     "cq": 17,
     "preset": "p5",
     "audio_bitrate": "320k"
-  }
+  },
+  "cast": "cast"
 }

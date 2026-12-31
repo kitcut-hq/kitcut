@@ -5,9 +5,14 @@ A narrated film that tells the first Warriors novel (Into the Wild) one place at
 illustrated territory map (`master/warrior-cats-map-clean-4.png`, 4417 x 2475). Twelve places are
 planned; the pilot is the opening and place 1 (Sunningrocks, the prologue). Horizontal, for YouTube.
 Look: the map fills the frame, names are hand-lettered (Caveat), titles in Playfair Display, labels
-in Oswald capitals, cats are round medallions with a face and their Clan's colour as the ring
-(ThunderClan orange, RiverClan blue, WindClan pale green, ShadowClan purple). No drawn cat bodies:
-the owner has rejected drawn cats' bodies, legs and tails in another Warrior Cats project.
+in Oswald capitals. Cats are round medallions with their Clan's colour as the ring (ThunderClan
+orange, RiverClan blue, WindClan pale green, ShadowClan purple), and the face in each is the
+series' own drawing of that cat from the two wide episodes ("Fire Alone", "Into the Woods";
+kitcut.ai project p-remjskky6e), copied to `film/cast/`: Rusty, Bluestar, Tigerclaw, Oakheart,
+Spottedleaf (Graypaw, Lionheart, Smudge and Princess exist there too, for later places). Redtail
+and Mousefur have no drawing in the series: they are its plain warrior in their own coats. When a
+cat is named, a portrait card (the face large, name, role, what they say) comes up in a lower
+corner. Heads only: the owner rejected drawn bodies, legs and tails in another Warrior Cats project.
 Files: `film/` (film.js, sketch.json, sound.py).
 
 ## What must be true (the book)
@@ -29,3 +34,7 @@ Files: `film/` (film.js, sketch.json, sound.py).
 - Standing, from other films of this owner: a film must keep moving from frame 0 ("It's too still.
   The video starts with a single still that doesn't move ... viewers will turn off"); start fast (a
   slow 24 s cold open was cut); a plain mistake is seen at once.
+- 2026-12-30, on the 72 s pilot (https://youtu.be/XtHdEjmlRoc): "Not bad. I want to slow it down and
+  elaborate more. Also important, use the characters from the 2 series horizontal episodes as
+  avatars. Update." And, while it was being made: "There's a character for each mention cat like
+  spottedleaf".
