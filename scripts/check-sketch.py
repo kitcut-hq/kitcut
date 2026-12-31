@@ -211,6 +211,36 @@ def heads():
         != vo_mod.fingerprint(ln, vo_mod.line_vo(vo, ln))
         and vo_mod.fingerprint(ln, vo_mod.line_vo(vo, ln)) == vo_mod.fingerprint(ln, vo),
     )
+    # a speaker on another service than the narrator: none of the narrator's model or direction
+    gem = {
+        "tts": "gemini",
+        "model": "gemini-3.1-flash-tts-preview",
+        "voice": "Charon",
+        "style": "a storyteller",
+        "cast": {
+            "cat": {"tts": "elevenlabs", "model": "eleven_v4", "voice": "S0ypc51SmsvcKXTWvjqJ"},
+            "pup": {"tts": "elevenlabs", "voice": "wSqOdjeNqDrHcoK0zorF"},
+            "owl": {"voice": "Puck"},
+        },
+    }
+    cat, pup = vo_mod.line_vo(gem, {"who": "cat"}), vo_mod.line_vo(gem, {"who": "pup"})
+    check(
+        "heads: a speaker on another service takes its own service, model and voice",
+        vo_mod.line_tts(gem, {"who": "cat"}) == "elevenlabs"
+        and cat["model"] == "eleven_v4"
+        and "style" not in cat
+        and "model" not in pup
+        and vo_mod.line_tts(gem, {}) == "gemini"
+        and vo_mod.line_tts(gem, {"who": "owl"}) == "gemini"
+        and vo_mod.line_vo(gem, {"who": "owl"})["style"] == "a storyteller",
+        str(cat),
+    )
+    check(
+        "heads: an approved recording is found by words, service, voice and model, not [tags]",
+        _sketch.voice_line_key("[sad] Hello, Rusty!", cat, "elevenlabs")
+        == _sketch.voice_line_key("[cheerful, bright] Hello, Rusty!", cat, "elevenlabs")
+        != _sketch.voice_line_key("Hello, Rusty!", pup, "elevenlabs"),
+    )
     # the page: the module, the rigs and their pictures, and the voice lines with mouths
     tmp = tempfile.mkdtemp(prefix="check-sketch-heads-")
     try:

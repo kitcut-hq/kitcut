@@ -5815,6 +5815,26 @@ voice while the narrator keeps his, and an approved voice line is matched in the
 line's own speaker. Only a film's heads and actors have mouths (`SK.talk`); a character's
 lines carry its `who` and move none.
 
+**A speaker on another service than the narrator** names it in its cast entry: a series' characters
+in their own ElevenLabs voices beside a Gemini narrator.
+
+```json
+"cast": {"rusty": {"tts": "elevenlabs", "model": "eleven_v4", "voice": "S0ypc51SmsvcKXTWvjqJ"}}
+```
+
+Such a speaker takes nothing of the narrator's service (its model, direction, tail word or
+settings) unless its entry names them, needs its own `voice`, and its takes end on the ElevenLabs
+tail word and are cut at it. `--plan` lists who is on which service and prices only the ElevenLabs
+lines no approved recording reads; `--tts edge` puts every speaker on edge for a free draft.
+
+**Lines a series already recorded** are reused, not recorded again: `scripts/sketch-approved.py
+--manifest <m> --from <film folder> [--from ...]` finds every line whose words (its `[tags]` left
+out), service, voice and model match a line one of those films recorded, and files that film's
+chosen take in `audio/vo/approved/` with an index, the key `sketch-vo.py` looks approved recordings
+up by. `--list` says which would be filed and which are new; nothing is recorded or spent. The Warrior
+Cats map film's place 2 (`projects/warrior-cats-map/place2/`) took 36 of its 42 character lines
+from the series' two wide episodes this way: the performances the owner had already heard.
+
 Every cast voice is checked before anything is spent; a speaker's voice is part of its lines'
 cache key (the narrator's lines keep theirs, so an existing film re-renders nothing); a Gemini
 refusal in a film with a cast takes the backup voice by the speaker's label (the film's takes
