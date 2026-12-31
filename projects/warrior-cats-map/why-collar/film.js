@@ -32,6 +32,7 @@
     two: L(4).start, woods: w(4, 'woods'), mouse: w(4, 'mouse'), breath: w(4, 'breath'), rings: w(4, 'rings'),
     gone: L(5).start, own: w(5, 'own'), bell: w(5, 'bell'), hunter: w(5, 'hunter'), end: L(5).end,
   };
+  T.sit = T.own - .4;            // the cut to him sitting, looking at his bell
   const DUR = T.end + 1.3;
 
   /* ---------------------------------------------------------------- the map behind, always travelling */
@@ -44,7 +45,8 @@
     K(0, 3600, 1300, 1.5), K(T.it - .02, 3640, 1320, 1.62, E.lin),            // Twolegplace, from the forest side
     K(T.it, 3690, 1340, 1.9), K(T.one - .02, 3650, 1330, 2.12, E.lin),        // his fence
     K(T.one, 3985, 1352, 2.05), K(T.two - .02, 3940, 1340, 2.4, E.lin),       // his house
-    K(T.two, 3560, 1400, 1.7), K(T.rings, 3500, 1418, 2.0, E.lin), K(DUR, 3420, 1428, 2.45, E.lin), // the woods
+    K(T.two, 3560, 1400, 1.7), K(T.rings, 3500, 1418, 2.0, E.lin), K(T.sit - .02, 3480, 1422, 2.1, E.lin), // the woods
+    K(T.sit, 3330, 1470, 2.5), K(DUR, 3300, 1478, 2.8, E.lin),                                                // closer: he sits
   ], [{ t: T.snaps + .02, w: .22, amp: 12 }, { t: T.rings + .02, w: .2, amp: 9 }]);
 
   function grade(t) { // night over the map; warmer inside the house
@@ -76,7 +78,7 @@
     c.restore(); return tot;
   }
   function chip(str, x, y, t0, t1, o = {}) {
-    const t = SK.T, a = E.out(ramp(t, t0, t0 + .18)) * (1 - ease(t, t1, t1 + .3)); if (a <= 0) return;
+    const t = SK.T, a = E.out(ramp(t, t0, t0 + .18)) * (1 - ease(t, t1, t1 + .12)); if (a <= 0) return; // out in .12 s: the next chip takes its place
     const c = g(), size = o.size ?? 50; c.save(); c.font = `700 ${size}px "Oswald"`; const tw = c.measureText(str).width + size * .12 * str.length; c.restore();
     c.save(); c.translate(x, y); c.rotate(o.rot ?? 0); c.scale(1.3 - .3 * a, 1.3 - .3 * a); c.globalAlpha = a; c.fillStyle = 'rgba(6,13,18,.9)'; rr(c, -tw / 2 - 30, -size * .82, tw + 60, size * 1.64, 14); c.fill(); c.fillStyle = o.col ?? AMBER; c.fillRect(-tw / 2 - 30, -size * .82, 8, size * 1.64); c.restore();
     SK.at(x, y, o.rot ?? 0, 1.3 - .3 * a, () => caps(str, 6, 2, size, { a, col: o.txt ?? '#fff7e6', wt: 700, ls: size * .12 }));
@@ -194,7 +196,7 @@
     fence(fy);
     const x0 = CX - 150 + sh, nx = x0, ny = fy - 232 * s; // the collar, under his chin
     const tug = ease(t, T.house - .1, T.house + .2) * (1 - ease(t, T.three - .3, T.three)) * .1;
-    SK.at(x0, fy, 0, s, () => R.sit({ perch: true, face: t > T.snaps ? 'alarmed' : t > T.house ? 'worried' : 'neutral', lx: t > T.house ? .7 : .1, ly: t > T.house ? -.5 : 0, tilt: tug, earBack: t > T.snaps ? .8 : 0 }));
+    SK.at(x0, fy, 0, s, () => R.sit({ face: t > T.snaps ? 'alarmed' : t > T.house ? 'worried' : 'neutral', lx: t > T.house ? .7 : .1, ly: t > T.house ? -.5 : 0, tilt: tug, earBack: t > T.snaps ? .8 : 0 }));
     glow(nx, ny + 10, 150, 'rgba(120,180,255,.9)', .35 + .2 * Math.sin(t * 6));
     // the tether: from the collar to the house, drawn over him
     const p = ease(t, T.house - .35, T.house + .25);
@@ -255,8 +257,8 @@
     }
     // "the cat he wants to be": the hunter of his dream comes back, bare-necked, and he looks up at him
     dreamBubble(t, 835, 545, 225, 135, E.back(why), why);
-    chip('AWAKE: IT PINCHES', CX, CHIPY, T.pinches - .2, T.first - .15, { size: 56, col: '#ff7a66' });
-    chip('THE FIRST THING WE LEARN', CX, CHIPY, T.first - .05, T.fit - .45, { size: 54, col: GOLD });
+    chip('AWAKE: IT PINCHES', CX, CHIPY, T.pinches - .2, T.first - .2, { size: 56, col: '#ff7a66' });
+    chip('THE FIRST THING WE LEARN', CX, CHIPY, T.first - .05, T.fit - .5, { size: 54, col: GOLD });
     chip('IT DOES NOT FIT HIM', CX, CHIPY, T.fit - .35, T.two - .12, { size: 58, col: '#ff7a66' });
   }
   function inTheWoods(t) { // T.two .. the end: his first real mouse; he holds his breath; the bell rings; what it cost
@@ -270,13 +272,13 @@
       big('DING!', T.rings, T.gone, { size: 250, col: GOLD, y: 600, italic: true, rot: -.07 });
       return;
     }
-    const k = ramp(t, T.two, T.rings), s = 1.08, sitAt = T.own - .4;
+    const k = ramp(t, T.two, T.rings), s = 1.08, sitAt = T.sit;
     dim(.4, '4,8,16'); floor(430, fy, 400, 'rgba(110,140,220,.5)');
     const grass = (n, base, h0, h1, col, seed) => { c.save(); c.strokeStyle = col; c.lineWidth = 7; c.lineCap = 'round'; for (let i = 0; i < n; i++) { const x = i * (W / n) + rnd(i + seed) * 12, hgt = h0 + rnd(i + seed + 9) * h1, sw = Math.sin(t * 2 + i) * 6; c.beginPath(); c.moveTo(x, base); c.quadraticCurveTo(x + sw * .5, base - hgt * .6, x + sw, base - hgt); c.stroke(); } c.restore(); };
     grass(46, fy + 6, 50, 70, '#132a1b', 0);                                  // the grass behind him
     // he walks in on four legs, drops into a stalk, creeps up, and freezes: every paw stays planted (dist follows x)
     const xAt = (u) => u < T.woods + .2 ? lerp(-330, 300, ease(u, T.two, T.woods + .2, E.out)) : lerp(300, 440, ease(u, T.woods + .2, T.breath - .2, E.lin));
-    const x = xAt(Math.min(t, T.breath - .2)), dist = (x + 330) / s;
+    const x = xAt(Math.min(t, T.breath - .2)), dist = (x + 330) / s + 162; // + 162: he stops at 875, a moment of the stride with all four legs apart (poses-stride.js)
     if (t < sitAt) { // side view: the stalk, then the start when the bell rings
       const up = ease(t, T.gone, T.gone + .25, E.out), cr = (ease(t, T.woods - .35, T.woods + .3) * .55 + ease(t, T.breath - .4, T.breath) * .15) * (1 - up);
       const held = ease(t, T.breath - .25, T.breath + .05), after = t >= T.gone;
@@ -285,9 +287,8 @@
         sideCollar(cr, after ? Math.sin((t - T.gone) * 15) * .5 * Math.exp(-(t - T.gone) * 2.2) : Math.sin(t * 6.5) * .34 * (1 - held)); // it swings as he creeps, and hangs still while he holds his breath
       });
     } else { // he sits down, and looks at his own bell
-      const u = ramp(t, sitAt, sitAt + .3), own = ease(t, T.own - .1, T.own + .5), s2 = 1.2 * (1 + .25 * own + .04 * ramp(t, T.own, DUR)), sx = lerp(x, CX - 40, E.out(u));
-      const hop = -Math.sin(Math.PI * u) * 46, by = fy + hop - 232 * s2;
-      SK.at(sx, fy + hop, 0, s2, () => R.sit({ face: 'worried', lx: 0, ly: .95 * own, earBack: .6, lean: .15 * own }));
+      const own = ease(t, T.own - .1, T.own + .5), s2 = 1.34 * (1 + .12 * own + .05 * ramp(t, sitAt, DUR)), sx = CX - 30, by = fy - 232 * s2;
+      SK.at(sx, fy, 0, s2, () => R.sit({ face: 'worried', lx: 0, ly: .95 * own, earBack: .6, lean: .15 * own }));
       glow(sx, by + 40, 190, 'rgba(255,210,90,.95)', own * (.45 + .25 * Math.sin(t * 7)));
       rings(sx, by + 40, T.own, 3, .55); rings(sx, by + 40, T.bell, 3, .55);
     }
@@ -296,14 +297,14 @@
       const ma = ease(t, T.mouse - .35, T.mouse - .05, E.out);
       mouse(930, fy - 30 + Math.sin(t * 7) * 3, 3.5, ma, -1);
       glow(930, fy - 40, 180, 'rgba(255,240,200,.9)', ma * .42);
-      chip('HIS FIRST REAL MOUSE', CX, CHIPY, T.mouse - .15, T.breath - .2, { size: 56, col: '#bff0b0' });
+      chip('HIS FIRST REAL MOUSE', CX, CHIPY, T.mouse - .15, T.breath - .25, { size: 56, col: '#bff0b0' });
       chip('HE HOLDS HIS BREATH…', CX, CHIPY, T.breath - .1, T.rings - .05, { size: 56, col: '#cfe3ff' });
     } else { // the mouse has gone
       const d = t - T.gone;
       for (let i = 0; i < 7; i++) { const u = d * 1.6 - i * .1; if (u > 0 && u < 1) { c.save(); c.globalAlpha = (1 - u) * .7; c.fillStyle = '#cfd6c6'; c.beginPath(); c.arc(930 + i * 26 + u * 60, fy - 20 - rnd(i) * 30 - u * 30, 16 + u * 22, 0, TAU); c.fill(); c.restore(); } }
       mouse(930 + d * 900, fy - 30 - Math.abs(Math.sin(d * 20)) * 16, 3.5, 1 - ramp(d, .1, .32), 1);
-      chip('THE MOUSE IS GONE', CX, CHIPY, T.gone + .05, T.own - .3, { size: 58, col: '#ff7a66' });
-      chip('HIS OWN COLLAR WARNED IT', CX, CHIPY, T.own - .2, T.bell - .35, { size: 54, col: GOLD });
+      chip('THE MOUSE IS GONE', CX, CHIPY, T.gone + .05, T.own - .35, { size: 58, col: '#ff7a66' });
+      chip('HIS OWN COLLAR WARNED IT', CX, CHIPY, T.own - .2, T.bell - .4, { size: 54, col: GOLD });
       chip('WITH THE BELL: NEVER A HUNTER', CX, CHIPY, T.bell - .25, DUR, { size: 50, col: '#ff7a66' });
     }
   }
@@ -331,7 +332,7 @@
     strap(t);
     big('ONE', T.one, T.one + .75, { col: GOLD, y: 560, size: 260 });
     big('TWO', T.two, T.two + .75, { col: GOLD, y: 560, size: 260 });
-    for (const tc of [T.it, T.one, T.wakes, T.two, T.rings, T.gone]) flash(tc);
+    for (const tc of [T.it, T.one, T.wakes, T.two, T.rings, T.gone, T.sit]) flash(tc);
   }
 
   SK.film({

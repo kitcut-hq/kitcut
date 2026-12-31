@@ -162,3 +162,28 @@
 - A reader's claim that did not survive the check: nothing here rests on it, but note that in
   chapter 3 Bluestar says "outsider" once, then "a cat" and "this young cat"; the word kittypet is
   Longtail's.
+
+## 2026-12-31 (night)  The owner on the pilot: "something wrong with his legs"
+- The owner watched the first pilot (XlXIV92bqJ4): "You're lazy and doing a low effort work. This
+  particular video has something wrong with his legs". They were right, and it was worse than
+  "something": at full size the stalking Rusty had no legs (the series' `crouch: 1` folds them
+  away, and the collar I had drawn over him hid the front paws) and the standing one showed two.
+  I and two fresh reviewers had only looked at whole frames tiled at a quarter size.
+- What changed. A pose sheet first (`why-collar/poses.js`: five crouch depths, three stride
+  moments, standing, sitting, at the film's size) and a stride sheet (`poses-stride.js`). In the
+  woods he now walks in on four legs, drops into a stalk at crouch .55 to .7 with real steps
+  (every paw planted), and stops on a moment of the stride where all four legs are apart; when the
+  bell rings he springs up, fur on end; then a cut to a closer shot of him sitting, looking down
+  at his bell. The dream's hunter is on his legs too. His collar in side view is drawn where his
+  own drawing has it (the band's end under his cheek, the bell on his chest), larger. Grass in
+  front of his paws. On the fence his tail lies along the rail instead of hanging behind the
+  caption. Chips no longer overlap as one replaces another.
+- A third fresh reviewer, told to cut the cat out at full size and at five frames a second, found
+  what was left (a front leg hidden behind the other in the two held poses, a one-frame snap to
+  sitting, the tail behind the caption). All three fixed and looked at again at full size and at
+  phone width.
+- PILOT 2, unlisted: https://youtu.be/b0Ri80O-GRw (38.6 s, 0% still). The first pilot is still up
+  unlisted.
+- The rule, so it does not happen again: REVIEW.md (the owner's verdict), kitcut-hq/kitcut#139
+  (the sketch-film and review skills and CLAUDE.md: look at every character at full size in every
+  pose and at a five-frames-a-second strip before a film is shown), and memory.
