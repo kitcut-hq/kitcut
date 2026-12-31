@@ -119,3 +119,17 @@
   refuses custom thumbnails by API.
 - Nobody has listened to the sound. Place 1 (film/) is still the older style (circles, no "why").
   Next: place 3, Sunningrocks and the camp, in this style.
+
+## 2026-12-31  Place 2 scheduled; the series becomes "one why, one video"
+- Owner renamed place 1 on YouTube to "Warrior cats: Into the wild map | Sunningrocks" and made it
+  public (2026-12-31). Place 2 (He3FscZN1sI) renamed to match, "Warrior cats: Into the wild map |
+  Twolegplace", and scheduled for Sat 2027-01-02 9:00 PT (17:00 UTC), as the owner said
+  ("you can schedule it for January 2"); YouTube holds it private with that release time.
+  yt-update.py learned `--publish-at` for it (kitcut-hq/kitcut#138).
+- Owner's direction for what comes next: a whole video can be built around a single "why", across
+  the entire book, not one small part of it ("the feeling when you read something ... and you don't
+  get something immediately, you have to rewatch"); dozens of such videos; the collar and bell as
+  the thing that kept Rusty home is one ("we could easily have an entire video with a very strong
+  hook"). The next one is vertical (a couple of minutes is fine), made for how YouTube is watched (a
+  hook to start, something at the end), and these videos will be published. Asked first: 50 ideas
+  with a short pitch each, then the 10 to start with.
