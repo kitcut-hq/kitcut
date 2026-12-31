@@ -133,3 +133,32 @@
   hook"). The next one is vertical (a couple of minutes is fine), made for how YouTube is watched (a
   hook to start, something at the end), and these videos will be published. Asked first: 50 ideas
   with a short pitch each, then the 10 to start with.
+
+## 2026-12-31 (late)  50 why-ideas; the collar video's pilot (vertical)
+- `why-ideas.md`: 50 "why" videos across the whole book, each marked by how sure the book is (says
+  it, shows it, leaves it open), with the 10 to start with on top. Found by four readers going
+  through the novel (a private copy outside the repo), each idea checked against the text. Sent to
+  the owner; no pick back yet.
+- Started on the owner's own idea, the collar (`why-collar/`): 1080x1920, 30 fps, the words burned
+  in (captions module, Oswald), the series' full-body Rusty large over the travelling map (sitting
+  on his fence, curled asleep under his dream, stalking, the episode's close-up of his bell), the
+  question as a strap on top and three numbered bells counting the book's three warnings. Narrator
+  Charon, brisker (164 words a minute). The series' garden theme and sounds, quietly: the Shorts
+  guidebook's "no music" was the owner's call for news Shorts, so it is put to the owner here
+  rather than applied or dropped silently.
+- PILOT, the opening only (0:39: the hook, warning one with what it means, warning two with what it
+  means), unlisted: https://youtu.be/XlXIV92bqJ4. Nothing in it stands still (0% still, measured).
+  `script.md` has the whole video (about 1:55): warning three in the camp, the fight, the snap,
+  Bluestar's sign, the buried collar, "the word never appears again", a question for the comments,
+  the next why, the ask to subscribe. Lines 6 to 17 are not recorded: the rest waits for the
+  owner's verdict on the pilot.
+- Two fresh reviewers. First: NOT YET (Rusty wore no collar asleep or hunting, so the bare neck in
+  the dream had nothing to stand against; the warnings were retold, not explained; the count lit
+  late). All three fixed: `neckBell()` draws the collar and bell where a pose hides them, each
+  warning got one sentence of meaning, a bell lights as the narrator counts it. Second: SHOW IT,
+  one mistake (he smirked while the collar pinched), fixed.
+- `cast/body_cat.js` in `why-collar/` has one change from the series' copy: `SK.NO_COLLAR` draws a
+  house cat without its collar (the dream; later, after the snap).
+- A reader's claim that did not survive the check: nothing here rests on it, but note that in
+  chapter 3 Bluestar says "outsider" once, then "a cat" and "this young cat"; the word kittypet is
+  Longtail's.

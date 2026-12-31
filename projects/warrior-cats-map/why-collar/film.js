@@ -95,7 +95,7 @@
     const c = g(), gr = c.createLinearGradient(0, y0, 0, y1);
     gr.addColorStop(up ? 1 : 0, `rgba(4,9,13,${a})`); gr.addColorStop(up ? 0 : 1, 'rgba(4,9,13,0)'); c.fillStyle = gr; c.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0));
   }
-  const flash = (tc, col = '255,236,200', d = .09) => { const k = Math.abs(SK.T - tc); if (k < d) { const c = g(); c.fillStyle = `rgba(${col},${(1 - k / d) * .75})`; c.fillRect(0, 0, W, H); } };
+  const flash = (tc, col = '255,236,200', d = .07) => { const k = Math.abs(SK.T - tc); if (k < d) { const c = g(); c.fillStyle = `rgba(${col},${(1 - k / d) * .5})`; c.fillRect(0, 0, W, H); } };
   function mouse(x, y, s, a, dir = 1) {
     if (a <= 0) return; const c = g(), t = SK.T; c.save(); c.globalAlpha *= a; c.translate(x, y); c.scale(s * dir, s);
     c.strokeStyle = '#8a7a6e'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(-16, 2); c.quadraticCurveTo(-34, -2 + Math.sin(t * 9) * 4, -44, 8); c.stroke();
@@ -231,7 +231,7 @@
     const s = 1.36 * (1 + .07 * k + .08 * pin), x0 = CX - 90 - 60 * why, ny = fy - 232 * s;
     dim(.46, '14,8,8'); floor(CX - 40, fy, 420, 'rgba(255,170,90,.55)');
     const wob = pin * (1 - why) * Math.sin(t * 34) * .035;
-    SK.at(x0, fy, 0, s, () => R.sit({ face: why > .5 ? 'worried' : pin > .3 ? 'annoyed' : 'bored', lx: why > .5 ? .7 : pin > .3 ? 0 : .8, ly: why > .5 ? -.7 : pin > .3 ? .2 : .7, tilt: wob, earBack: pin * .7 * (1 - why * .5), up: why * .5 }));
+    SK.at(x0, fy, 0, s, () => R.sit({ face: why > .5 ? 'worried' : pin > .3 ? (t < T.pinches + .55 ? 'alarmed' : 'worried') : 'neutral', lx: why > .5 ? .7 : pin > .3 ? 0 : .8, ly: why > .5 ? -.7 : pin > .3 ? .2 : .7, tilt: wob, earBack: pin * .7 * (1 - why * .5), up: why * .5 }));
     bowl(880, fy - 8, 3.1, 1 - why);
     for (let i = 0; i < 14; i++) { const d = t - T.wakes - i * .05; if (d > 0 && d < .45) { c.fillStyle = '#7b5232'; c.beginPath(); c.arc(880 + (rnd(i) - .5) * 110, fy - 330 + d * d * 1500, 12, 0, TAU); c.fill(); } }
     if (pin > 0) { // the pinch: red marks squeezing in on the collar from both sides
