@@ -797,9 +797,9 @@ Each cost an hour or more in one session (2026-09-29/30). Check here first.
   one reliable unblock: the user presses Shift+Tab out of auto mode and approves the
   prompt. Then run the command. Do not hand back multi-step dashboard instructions
   first; the user asked not to be steered step by step.
-- **Prefer the CLI to the dashboard.** `vercel`, `gh`, `az` and `vm.sh` are all
-  allowed. A Vercel env var is `vercel env add NAME production`, a redeploy is
-  `vercel redeploy <url>`. Only fall back to a browser if no CLI covers it.
+- **Prefer the CLI to the dashboard.** `gh`, `az`, `vercel` and `vm.sh` are all
+  allowed. kitcut.ai (kitcut-hq/sketch-studio) runs on the sites' Azure VM: a setting is
+  `bin/stack env set kitcut` there (Instafill/vm-stack), a redeploy is a push to its `main`. Only fall back to a browser if no CLI covers it.
 - **Getting new pages indexed means Google, in Chrome.** Find the pages Google does not
   know (`inspect_url` on the sitemap's URLs), then press "Request indexing" for each in
   Search Console's URL Inspection in Chrome (there is no API for it), and resubmit the
