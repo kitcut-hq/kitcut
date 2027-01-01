@@ -203,3 +203,7 @@
   comments, the next why (Ravenpaw), the ask. Longtail is the warriors' body in a pale tabby coat.
 - Layout lessons from the first stills: two side-view cats at full scale do not fit a tall frame
   (they stood on each other); the tug is drawn at .92 and .86 with the band in the open between.
+- A fresh reviewer on the whole video: SHOW IT, with two plain mistakes (Clan cats sitting on each
+  other's heads; the snapped collar hanging at Longtail's throat as if he wore it). Both fixed.
+  Final: 2:15, still 1%, no slow stretch, -14 LUFS. Unlisted: https://youtu.be/gSZmeIeJ0dg
+  Nobody has listened to the sound. Pilots XlXIV92bqJ4 and b0Ri80O-GRw are still up unlisted.
