@@ -3824,6 +3824,16 @@ read is asked a few times.
 python scripts/yt-update.py <id|url> --channel @handle --title "..." --publish-at 2027-01-02T09:00:00-08:00 --dry-run
 ```
 
+`--category <id>` moves a video to another YouTube category (1 = Film & Animation, 24 =
+Entertainment, 27 = Education, 28 = Science & Technology). `yt-upload.py` defaults to 28, right for
+the product demos and wrong for anything animated: pass `--category 1` when uploading a cartoon. The
+first Warrior Cats why-video went up under Science & Technology that way and was moved with this
+(2027-01-01). The read-back lags here too: the first read after the change still said 28.
+
+```powershell
+python scripts/yt-update.py <id|url> --channel @handle --category 1 --dry-run
+```
+
 **Read the live video before you write to it.** People edit titles and
 descriptions in Studio after an upload: on acord-commercial the owner had
 dropped the UTM links and three form links and added a tagline within the

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """Change an already-uploaded YouTube video: its thumbnail, description,
-title, privacy or release time -- and prove each change came back as asked.
+title, category, privacy or release time -- and prove each change came back as asked.
 
 `yt-upload.py` sets all of these once, at upload. After that the only way to
 change them was YouTube Studio, which leaves no record here and no check that
@@ -19,11 +19,17 @@ Invoke as:
   python scripts/yt-update.py <id|url> --channel @handle --thumbnail t.png --description-file d.txt
   python scripts/yt-update.py <id|url> --channel @handle --privacy public --project <id>
   python scripts/yt-update.py <id|url> --channel @handle --publish-at 2027-01-02T09:00:00-08:00
+  python scripts/yt-update.py <id|url> --channel @handle --category 1
 
 `--publish-at <ISO time>` schedules a video that has never been public (an unlisted or private
 upload): it goes private and YouTube makes it public at that time, as `yt-upload.py --publish-at`
 does at upload. YouTube takes a release time only on a private video that was never public, so
 one that is public already is refused here, before anything is sent.
+
+`--category <id>` moves a video to another YouTube category (1 = Film & Animation, 24 =
+Entertainment, 27 = Education, 28 = Science & Technology). `yt-upload.py` defaults to 28, which
+is right for the product demos and wrong for a cartoon: the first Warrior Cats why-video went up
+under Science & Technology because nobody passed `--category 1`.
 """
 
 import sys
@@ -57,6 +63,7 @@ def main():
     ap.add_argument("--title")
     ap.add_argument("--description-file")
     ap.add_argument("--privacy", choices=_up.PRIVACY)
+    ap.add_argument("--category", help="YouTube category id, e.g. 1 = Film & Animation")
     ap.add_argument(
         "--publish-at",
         help="ISO time, e.g. 2027-01-02T09:00:00-08:00: the video goes private and YouTube "
@@ -96,10 +103,12 @@ def main():
         if a.privacy and a.privacy != "private":
             sys.exit("--publish-at keeps the video private until its time: drop --privacy")
         publish_at = when.strftime("%Y-%m-%dT%H:%M:%SZ")
-    if not (desc is not None or a.title or a.privacy or thumb or publish_at):
+    if a.category is not None and not a.category.isdigit():
+        sys.exit("--category is a number, e.g. 1 = Film & Animation")
+    if not (desc is not None or a.title or a.category or a.privacy or thumb or publish_at):
         sys.exit(
-            "nothing to change: give --title, --description-file, --privacy, --publish-at "
-            "or --thumbnail"
+            "nothing to change: give --title, --description-file, --category, --privacy, "
+            "--publish-at or --thumbnail"
         )
 
     yt = _up.service(_yt.credentials(a.channel))
@@ -117,6 +126,8 @@ def main():
         changes.append(
             ("description", "%d chars" % len(sn.get("description", "")), "%d chars" % len(desc))
         )
+    if a.category and a.category != sn.get("categoryId"):
+        changes.append(("category", sn.get("categoryId"), a.category))
     if a.privacy and a.privacy != st.get("privacyStatus"):
         changes.append(("privacy", st.get("privacyStatus"), a.privacy))
     had_at = (st.get("publishAt") or "").replace(".000", "")
@@ -140,11 +151,11 @@ def main():
         print("\n  --dry-run: nothing sent")
         return
 
-    if a.title or desc is not None:
+    if a.title or desc is not None or a.category:
         snippet = {
             "title": a.title or sn["title"],
             "description": desc if desc is not None else sn.get("description", ""),
-            "categoryId": sn["categoryId"],
+            "categoryId": a.category or sn["categoryId"],
         }
         for keep in ("tags", "defaultLanguage", "defaultAudioLanguage"):
             if sn.get(keep):
@@ -165,19 +176,21 @@ def main():
         print("  thumbnail set")
 
     back = yt.videos().list(part="snippet,status", id=vid).execute()["items"][0]
-    # YouTube can answer this read before the new release time shows in it (it answered with none,
-    # then with the right one seconds later, on the first video scheduled here): ask a few times
+    # YouTube can answer this read before the change shows in it: it answered with no release
+    # time, then the right one seconds later, on the first video scheduled here, and with the old
+    # category for a few seconds after a category change (2027-01-01). Ask a few times.
     for _ in range(5):
         if (
             not publish_at
             or (back["status"].get("publishAt") or "").replace(".000", "") == publish_at
-        ):
+        ) and (not a.category or back["snippet"].get("categoryId") == a.category):
             break
         time.sleep(2)
         back = yt.videos().list(part="snippet,status", id=vid).execute()["items"][0]
     ok = True
     for f, want, have in (
         ("title", a.title, back["snippet"].get("title")),
+        ("category", a.category, back["snippet"].get("categoryId")),
         ("description", desc, back["snippet"].get("description")),
         ("privacy", "private" if publish_at else a.privacy, back["status"].get("privacyStatus")),
         ("publish at", publish_at, (back["status"].get("publishAt") or "").replace(".000", "")),
