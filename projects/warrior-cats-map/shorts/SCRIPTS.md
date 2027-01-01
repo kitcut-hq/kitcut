@@ -59,17 +59,24 @@ What the channel's own numbers say (read 2027-01-01, public videos):
 Every Short below is built the same way: line 1 is a claim a fan has not heard put that way and the
 picture shows it; an open loop is set early and paid at the end with a detail from later in the book
 (each one checked against the novel, chapter named); all the wide film's beats in between, tightened;
-a question with two sides for the comments; the next Short as the next open loop; the ask to
+one planted detail in the picture for fans to call out (never a spoken question); the next Short as the next open loop; the ask to
 subscribe. About 95 to 115 seconds at the collar video's pace (the channel's hits run 36 to 93 s;
 these carry a whole place each, which the owner asked for: "dont cut anything important").
 
-| | Hook (line 1) | The payoff from later in the book (checked) | Comment question |
+| | Hook (line 1) | The payoff from later in the book (checked) | Comment trigger, in the picture |
 |---|---|---|---|
-| 1 | The very first fight in Warriors hides a murder. | Redtail promises "another chance"; in chapter 3 he goes back near Sunningrocks at sunrise with Tigerclaw and never comes home | Did you catch it? (no spoilers) |
-| 2 | Only two cats heard the prophecy. One of them gives Rusty his name. | the name "for his flame-colored coat", her eyes flash; Spottedleaf tells him in chapter 19, and soon after she is killed | Was the name really about his coat? |
-| 3 | The cat who ambushed Rusty probably saved his life. | he was stalking a fox; in chapter 6 Graypaw: foxes kill kits, glad you didn't catch up with it | Did you ever notice the fox? |
-| 4 | Rusty didn't leave home just for adventure. | the Cutter: Bluestar's warning, his reason to Smudge; in chapter 10 he cannot recognise Smudge's smell | Would you have gone? |
-| 5 | Rusty's first hour in ThunderClan: a fight, a new name, a dead deputy. | "Why is he alone? Where's Tigerclaw?"; Tigerclaw walks in carrying Redtail, with a story ready | Who killed Redtail? (no spoilers) |
+| 1 | The very first fight in Warriors hides a murder. | Redtail promises "another chance"; in chapter 3 he goes back near Sunningrocks at sunrise with Tigerclaw and never comes home | the narrator says "a half moon"; the sky shows a big full moon |
+| 2 | Only two cats heard the prophecy. One of them gives Rusty his name. | the name "for his flame-colored coat", her eyes flash; Spottedleaf tells him in chapter 19, and soon after she is killed | Bluestar with two tails under the stars (the channel's accidental double tail, back on purpose) |
+| 3 | The cat who ambushed Rusty probably saved his life. | he was stalking a fox; in chapter 6 Graypaw: foxes kill kits, glad you didn't catch up with it | "two cats were watching", and the ferns show a third pair of eyes: amber, narrowed, Tigerclaw's |
+| 4 | Rusty didn't leave home just for adventure. | the Cutter: Bluestar's warning, his reason to Smudge; in chapter 10 he cannot recognise Smudge's smell | Henry, the fat tabby next door, asleep on his back in a vet's cone |
+| 5 | Rusty's first hour in ThunderClan: a fight, a new name, a dead deputy. | "Why is he alone? Where's Tigerclaw?"; Tigerclaw walks in carrying Redtail, with a story ready | Oakheart, RiverClan's deputy, sitting in the ThunderClan crowd |
+
+No Short asks a question out loud. The owner, 2027-01-01: "those questions at the end, they're just
+cringe. No one wants to answer those questions in comments. You don't have to say that. Instead, we
+can do something with the video in a little bit more smart and sharp way ... Blue Star had a double
+tail. It's a stupid issue, but we got dozens or even 100 comments mentioning the tail only. That's
+what we need." So each Short carries one planted detail a fan will spot and call out, never spoken
+of, clear at phone size, and the story around it stays right.
 
 Titles in the channel's own Shorts style, the subject and the hook inside 40 characters (the long map
 films keep the owner's naming):
@@ -99,8 +106,7 @@ Strap: THE FIRST BATTLE · Frame 0: THE FIRST FIGHT HIDES A MURDER (Tigerclaw an
 12. Tigerclaw leaves last. At the edge of the trees he looks back, his eyes furious slits.
 13. Now remember Redtail's promise: another chance. He gets it in chapter three. A patrol at sunrise, back near Sunningrocks, with Tigerclaw at his side.
 14. Redtail never comes home.
-15. Did you catch it the first time you read it? Tell us in the comments. And if you know what really happened, no spoilers.
-16. Next: the same night, a prophecy only two cats ever heard. Subscribe to Warrior Cats Animated so you don't miss it.
+15. Next: the same night, a prophecy only two cats ever heard. Subscribe to Warrior Cats Animated so you don't miss it.
 
 ## 2. Only two cats heard the prophecy (place 1)
 
@@ -117,8 +123,7 @@ Strap: THE PROPHECY · Frame 0: ONLY TWO CATS HEARD THIS (Bluestar and Spottedle
 9. Now watch Bluestar on the day Rusty joins her Clan. He steps into a shaft of sunlight, and his fur blazes like fire.
 10. She names him Firepaw. For his flame-colored coat, she tells the Clan. But her eyes flash, as if the word means more to her than anyone knows.
 11. It does. And Firepaw won't hear the prophecy for moons. When he finally does, in chapter nineteen, it's Spottedleaf who tells him. Soon after, she is killed.
-12. So was his name really about his coat? Tell us in the comments.
-13. Next: Twolegplace, and the night he jumps the fence. Subscribe to Warrior Cats Animated so you don't miss it.
+12. Next: Twolegplace, and the night he jumps the fence. Subscribe to Warrior Cats Animated so you don't miss it.
 
 ## 3. The attack that saved Rusty's life (place 2)
 
@@ -139,8 +144,7 @@ Count: Rusty's tests, top right (FOUGHT BACK is ticked here; the other three wai
 12. Now, that red tail. In chapter six, Rusty sees a fox for the first time, and says: I was following one of those the night we met.
 13. Graypaw's answer: more likely it was following you. Foxes kill young kits. I'm just glad you didn't catch up with it.
 14. The ambush that stopped him may be the only reason he's alive.
-15. Did you ever notice the fox? Tell us in the comments.
-16. Next: why the leader of ThunderClan wants a house cat. Subscribe to Warrior Cats Animated so you don't miss it.
+15. Next: why the leader of ThunderClan wants a house cat. Subscribe to Warrior Cats Animated so you don't miss it.
 
 ## 4. The real reason Rusty left home (place 2)
 
@@ -161,8 +165,7 @@ Count: Rusty's tests (FOUGHT BACK already ticked; SAID SORRY ticks here).
 12. In the morning, Smudge begs him to stay. And Rusty tells him why he can't: if I stay until they take me to the Cutter, I won't be the same either.
 13. They touch noses, one last time. And at sunhigh, Rusty jumps down from his fence for good.
 14. In chapter ten, they meet again at the edge of the forest. And Rusty doesn't know his best friend's smell. Smudge has been to the Cutter.
-15. Would you have gone? Tell us in the comments.
-16. Next: the ThunderClan camp, where nobody wants him. Subscribe to Warrior Cats Animated so you don't miss it.
+15. Next: the ThunderClan camp, where nobody wants him. Subscribe to Warrior Cats Animated so you don't miss it.
 
 ## 5. A fight, a new name, and a death (place 2)
 
@@ -182,5 +185,4 @@ Count: Rusty's tests (FOUGHT BACK and SAID SORRY already ticked; KEPT UP ticks w
 11. The Clan is still calling his name when an apprentice staggers in, alone and bleeding. Ravenpaw. And Graypaw's first words are: why is he alone? Where's Tigerclaw?
 12. Ravenpaw climbs the Highrock, and gasps three words. Redtail is dead.
 13. Then Tigerclaw walks in, carrying Redtail's body. And he already has a story to tell.
-14. Who do you think killed Redtail? Tell us in the comments. If you've read the book, no spoilers.
-15. Next: Tigerclaw's story, back at Sunningrocks. Subscribe to Warrior Cats Animated so you don't miss it.
+14. Next: Tigerclaw's story, back at Sunningrocks. Subscribe to Warrior Cats Animated so you don't miss it.
