@@ -14,6 +14,13 @@ seconds later. The owner watched the first seconds, found no hook, and they were
 YouTube's Shorts lead says the same of every flop a creator shows him: the share who swiped away
 "was just much higher. They didn't get them with the hook!"
 
+## 0. Designed to be a hit
+
+| # | Rule | Rests on |
+|---|---|---|
+| 34 | **Every Short is designed to be a hit, or it is not made.** Never a Short because a film can be cut into one. Before the plot is written, question it: is this the best way to get views, a hook, comments and likes? Write down the hook (line 1), the open loop and where it pays off, the one detail a fan will want to share, and the comment question with two sides. Read the channel's own best Shorts first (views, likes, comments, length, what they did: Builders HQ `channel_videos` and `video_comments`, or the channel's own token) and do not repeat one it already has. | OWNER 2027-01-01, of the Warrior Cats map films cut into Shorts: "All shorts we create shouldn't be like shorts just because we can do that. All shorts, it should be designed to be a hit. It should be designed to get views, not just a one to have in the library. So each time you create a plot for the shot, you need to question if it's the best possible way to do that, to get views, to have hooks, to get people comment and like." |
+| 35 | **A comment is reach, angry ones included.** Build for argument (a bold claim, two sides, lore a fan will want to correct or add to) and never tone a Short down to avoid a reaction. Judge whether people enjoy a Short by its likes against its views, not by the mood of its comments. | OWNER 2027-01-01, on that channel's Shorts, whose most liked comments are angry: "I don't care about the comments we're currently getting. It's fine that they're angry. We have a huge ratio of likes and views, so a lot of people enjoy those videos. So comments only help us reach even more of people who love it." |
+
 ## 1. The first three seconds
 
 | # | Rule | Rests on |
