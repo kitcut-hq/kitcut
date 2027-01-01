@@ -207,3 +207,8 @@
   other's heads; the snapped collar hanging at Longtail's throat as if he wore it). Both fixed.
   Final: 2:15, still 1%, no slow stretch, -14 LUFS. Unlisted: https://youtu.be/gSZmeIeJ0dg
   Nobody has listened to the sound. Pilots XlXIV92bqJ4 and b0Ri80O-GRw are still up unlisted.
+
+## 2026-12-31  The collar video scheduled
+- Owner, after the whole video was sent: "schedule" (no date given). gSZmeIeJ0dg is set for Sun
+  2027-01-03 9:00 PT (17:00 UTC). The day is my pick: the first free one on the channel's calendar,
+  between Twolegplace (Sat Jan 2) and Duchess episode 7 (Mon Jan 4), at the channel's usual hour.
