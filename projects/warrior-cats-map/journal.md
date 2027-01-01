@@ -225,3 +225,14 @@
   kc-local. Descriptions in `shorts/descriptions/`.
 - Each Short built by its own builder in `shorts/<nn-name>/`, in parallel, on kc-local under
   `/srv/kitcut/scratch/wcm/shorts/`.
+- The owner, mid-build: every Short must be "designed to be a hit ... not just a one to have in the
+  library", each plot questioned for views, hooks, comments and likes; then "I don't care about the
+  comments ... It's fine that they're angry ... comments only help us reach". The builders were
+  held and the five plots rewritten (`shorts/SCRIPTS.md`, "Designed to be a hit"): each opens on a
+  claim, sets an open loop and pays it with a detail from later in the book, checked in the novel
+  (Redtail's "another chance" and the sunrise patrol, ch. 3; the naming and Spottedleaf telling him
+  in ch. 19; the fox, ch. 6; the Cutter and Smudge in ch. 10; "Where's Tigerclaw?" and Tigerclaw
+  carrying Redtail in, ch. 3-4). A twist that did NOT survive the check: "Firepaw never hears the
+  prophecy" (Spottedleaf tells him in ch. 19). The channel's own numbers, read first: its Warrior
+  Cats Shorts 33k-96k views each, 36-93 s; the map films 88 and none. Titles in the channel's own
+  Shorts style. Guidebook rules 34-35 (PR #140) carry both calls.
