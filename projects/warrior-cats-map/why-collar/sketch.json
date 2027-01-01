@@ -1,12 +1,12 @@
 {
- "title": "Warrior cats: Into the wild | Why Rusty's collar had to break (PILOT: the opening only)",
- "description": "One why, one video, vertical. The collar is Rusty's house-cat life worn round his neck: it pinches in the first scene, its bell costs him his first mouse, an enemy nearly strangles him with it, and then it snaps. This is the pilot: the first 37 seconds.",
- "slug": "wcw-collar-pilot",
+ "title": "Warrior cats: Into the wild | Why Rusty's collar had to break",
+ "description": "One why, one video, vertical. While the collar is on his neck Rusty belongs to his owners; the day it breaks he is free. The book warns of it three times (the dream, the bell, Longtail's words), then it is torn off in a fight in front of the Clan, Bluestar says what it means, and he buries it.",
+ "slug": "wcw-collar",
  "frame": [
   1080,
   1920
  ],
- "duration": 38.6,
+ "duration": 135.1,
  "fps": 30,
  "film": "film.js",
  "cover": false,
@@ -14,9 +14,9 @@
   "captions"
  ],
  "_sources": {
-  "facts": "The novel's chapters 1 to 3, checked line by line (the dream with a bare neck and the collar that pinches on waking; the bell that rings as he stalks his first mouse; Longtail's words about the bell; the collar in Longtail's teeth; Bluestar's 'StarClan has spoken'; the collar buried). The words collar and bell never appear after chapter 3. why-ideas.md, idea 1.",
+  "facts": "The novel's chapters 1 to 3, checked line by line: the hunting dream (when it comes again the book says he is free of his collar) and the collar that pinches on waking; the bell that rings as he stalks his first mouse; Longtail's words (the mark of his owners, a poor hunter, enemies alerted); the collar in Longtail's teeth; Bluestar's words (lost in a fight for his honor, StarClan has spoken, released from his owners, free to join the Clan); the collar buried; a warrior calling the snap lucky. The word collar never appears after chapter 3. why-ideas.md, idea 1.",
   "format": "docs/shorts-guidebook.md: the question on frame 0, the voice at once, words burned in, nothing standing still, 90 s to 3 min when whole. The guidebook's 'no music' was the owner's call for news Shorts (2026-10-09); this series has its own themes, which the owner asked to reuse (2026-12-31), so they play quietly here. Flagged to the owner with the pilot.",
-  "cast": "The series' own Rusty (cast/rusty.js): sitting, curled asleep, stalking, and the episode's close-up of his bell. cast/body_cat.js has one change: SK.NO_COLLAR draws him without the collar (the dream).",
+  "cast": "The series' own Rusty, Bluestar and warriors (Longtail: the warriors' body in a pale tabby coat). cast/body_cat.js has one change: SK.NO_COLLAR draws Rusty without his collar (the dream, and after it snaps); in side view the film draws the collar itself, round his neck (film.js sideCollar; tried on collar-test.js).",
   "voice": "One narrator (Gemini Charon, as places 1 and 2), brisker for a vertical video.",
   "music": "The series' garden theme and its named sounds (sounds.json, from the episode 'Fire Alone')."
  },
@@ -61,7 +61,7 @@
   "tts": "gemini",
   "model": "gemini-3.1-flash-tts-preview",
   "voice": "Charon",
-  "style": "A sharp, confident storyteller letting fans in on a detail they missed in a book about wild cats, for a short vertical video. Brisk and energetic, clear, steady, with emphasis on the key words. He counts 'One.' and 'Two.' crisply. Keep the pauses between sentences very short.",
+  "style": "A sharp, confident storyteller letting fans in on a detail they missed in a book about wild cats, for a short vertical video. Brisk and energetic, clear, steady, with emphasis on the key words. He counts 'One.', 'Two.' and 'Three.' crisply. Keep the pauses between sentences very short.",
   "takes": 2,
   "lead": 0.1,
   "gap": 0.16,
@@ -74,17 +74,19 @@
    "StarClan",
    "ThunderClan",
    "kittypet",
-   "Twoleg"
+   "Twoleg",
+   "Firepaw",
+   "Ravenpaw"
   ],
   "lines": [
    {
     "text": "Rusty's collar was never just a collar."
    },
    {
-    "text": "It was the one thing keeping him a house cat. And the book warns you three times before it snaps."
+    "text": "As long as it's on his neck, he belongs to his owners. The day it breaks, he is free. And the book warns you three times before it does."
    },
    {
-    "text": "One. The first time we meet him, he's dreaming of a hunt. And in the dream, his neck is bare."
+    "text": "One. The first time we meet him, he's dreaming of a hunt. And in his dream, the book says, he is free of his collar."
    },
    {
     "text": "Then he wakes up, and the collar pinches. That's the first thing the book tells us about it: it does not fit the cat he wants to be."
@@ -95,6 +97,47 @@
    },
    {
     "text": "The mouse is gone. His own collar warned it. With that bell on, he will never be a hunter."
+   },
+   {
+    "text": "Three. Bluestar brings him into the ThunderClan camp. At first, the cats can't even tell what he is. Then one of them spots the collar.",
+    "pause": 0.35
+   },
+   {
+    "text": "It's Longtail. And he says out loud what the collar means: it's the mark of his owners, its bell makes him a poor hunter, and it will lead every enemy straight to the Clan."
+   },
+   {
+    "text": "And he's right. We just watched it happen."
+   },
+   {
+    "text": "So Rusty attacks. And in the fight, Longtail gets the collar in his teeth, and pulls.",
+    "pause": 0.3
+   },
+   {
+    "text": "Rusty can't breathe. The thing that marks him as a pet is now choking him."
+   },
+   {
+    "text": "He throws his whole weight against it. And it snaps."
+   },
+   {
+    "text": "Now listen to what Bluestar says. He lost his collar fighting for his honor. StarClan has spoken. He is released from his owners. He is free to join the Clan.",
+    "pause": 0.45
+   },
+   {
+    "text": "That is why it had to break. Not slip off. Not be left at home. It had to be torn off in a fight, in front of the whole Clan, so every cat could watch him earn his freedom.",
+    "pause": 0.3
+   },
+   {
+    "text": "And watch what he does next. He kicks dirt over it, the way a cat buries its mess. He buries the house cat."
+   },
+   {
+    "text": "After that chapter, the book never mentions the collar again. The house cat is gone. His new name is Firepaw."
+   },
+   {
+    "text": "One warrior says it was just luck that it snapped. Bluestar says it was StarClan. Which was it? Tell us in the comments.",
+    "pause": 0.4
+   },
+   {
+    "text": "Next: why does Ravenpaw collapse in the middle of his story? Subscribe to Warrior Cats Animated so you don't miss it."
    }
   ]
  },

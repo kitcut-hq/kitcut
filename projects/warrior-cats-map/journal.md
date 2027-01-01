@@ -187,3 +187,19 @@
 - The rule, so it does not happen again: REVIEW.md (the owner's verdict), kitcut-hq/kitcut#139
   (the sketch-film and review skills and CLAUDE.md: look at every character at full size in every
   pose and at a five-frames-a-second strip before a film is shown), and memory.
+
+## 2026-12-31 (late)  The owner on PILOT 2: the collar, and "he is free"
+- The owner, on a frame of PILOT 2: "Collar is on his neck is incorrect. Also I don't understand
+  why he didn't bring the fact that when he loses his color means he is free now. Why there is
+  nothing like this? Did you read the entire book?" Both right. The side-view collar was a strap
+  under his cheek; and the pilot stopped at warning two, so the answer (Bluestar: released from
+  his owners, free to join the Clan) was only in the unrecorded half, and the hook never said it.
+- The collar is now a band round his neck with the bell at his throat (tried first on
+  `why-collar/collar-test.js`).
+- The script was rewritten round the claim and the whole video made (2:15, 18 lines): the hook
+  says it, the dream says it (the book's own words: free of his collar), then the camp, Longtail's
+  three charges, the fight, the collar in his teeth, the snap, Bluestar's words with FREE on
+  screen, why it had to be torn off in front of the Clan, the burial, Firepaw, a question for the
+  comments, the next why (Ravenpaw), the ask. Longtail is the warriors' body in a pale tabby coat.
+- Layout lessons from the first stills: two side-view cats at full scale do not fit a tall frame
+  (they stood on each other); the tug is drawn at .92 and .86 with the band in the open between.

@@ -120,3 +120,21 @@ bell will warn enemies; Longtail takes the collar in his teeth and Rusty cannot 
 Bluestar jumps down from the Highrock and says StarClan has spoken; a warrior calls it luck; Rusty
 kicks dirt over it; the word collar is never used again after chapter 3. Rusty is ginger with a
 blue collar and a gold bell; a cat is on four legs, never upright.
+
+### The owner on PILOT 2 (2026-12-31, late)
+
+Shown: PILOT 2 (b0Ri80O-GRw), a frame of Rusty stalking in side view. In their words: "Collar is on
+his neck is incorrect. Also I don't understand why he didn't bring the fact that when he loses his
+color means he is free now. Why there is nothing like this? Did you read the entire book?"
+
+- **The collar goes round his neck.** In side view it was a strap hanging under his cheek. It is
+  now a band round the neck under the head with the bell at the throat (`why-collar/collar-test.js`
+  is the sheet it was tried on: upright, low, lower, startled).
+- **The point of the video is that losing the collar makes him free, and it is said outright.**
+  The book says it itself: in his dream he is free of his collar, and when it is torn off Bluestar
+  says he is released from his owners and free to join the Clan. The pilot stopped before that and
+  its hook never promised it. The hook now states it (on his neck he belongs to his owners; the
+  day it breaks he is free), and the video runs to Bluestar's words, why it had to be torn off in
+  front of the Clan, the burial and the new name.
+- My reading of this, not the owner's words: a pilot of an opening hides the payoff, so for a
+  "why" video the claim goes in the first ten seconds and a pilot must include the answer.
