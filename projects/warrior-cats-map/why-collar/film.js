@@ -480,7 +480,7 @@
       const d = t - T.snap, u = ease(t, T.snap, T.snap + .45, E.out), hop = Math.sin(clamp(d / .45) * Math.PI) * 90;
       const xl = 900 + 50 * u;
       LT('walk', xl, FY - hop * .5, TL, { flip: true, dist: 110 - 50 * u / TL, face: d < .9 ? 'alarmed' : 'annoyed', lx: 1, earBack: .6, blink: false });
-      brokenCollar(xl - 268 * TL, FY - hop * .5 - 226 * TL, 2.2, 1, Math.sin(t * 5) * .2);
+      { const f = ease(t, T.snap + .12, T.snap + .6, E.in), bnc = f >= 1 ? Math.abs(Math.sin((d - .6) * 9)) * 26 * Math.exp(-(d - .6) * 4) : 0; brokenCollar(lerp(xl - 268 * TL, 545, f), lerp(FY - hop * .5 - 226 * TL, FY - 96, f) - bnc, lerp(2.2, 1.9, f), 1, Math.sin(t * 5) * .2 * (1 - f) + .1 * f); } // it drops from his mouth to the ground
       rustySide(210 - 40 * u, FY - hop, TR, { rot: -.2 * (1 - u), dist: 875 - 40 * u / TR, face: d < .8 ? 'alarmed' : 'neutral', lx: 1, ly: -.2, earBack: .45 * (1 - ramp(d, .6, 1.2)), puff: .5 * (1 - ramp(d, .4, 1.4)) }, false);
       for (let i = 0; i < 9; i++) { const ph = d * 1.5 - i * .03; if (ph > 0 && ph < 1) { c.save(); c.globalAlpha = 1 - ph; c.fillStyle = i % 2 ? '#9fd0ff' : GOLD; c.beginPath(); c.arc(560 + (rnd(i) - .5) * 700 * ph, 930 - ph * 300 * rnd(i + 4) + ph * ph * 330, 11, 0, TAU); c.fill(); c.restore(); } }
       big('SNAP!', T.snap, T.snap + 1.1, { size: 250, col: GOLD, y: 600, italic: true, rot: -.06 });
@@ -538,7 +538,7 @@
       day(.3); const z = 1 + .08 * ramp(t, B, C);
       zoomAt(CX, 1000, z, () => {
         highrock(CX, 690); SK.at(CX + 10, 698, 0, .62, () => BL.sit({ face: 'stern', ly: .5, blink: false }));
-        [[150, 1010, 'grey'], [930, 1010, 'cream'], [330, 1130, 'dusk'], [750, 1130, 'brown'], [140, FY + 40, 'silver'], [540, FY + 50, 'blackginger'], [940, FY + 40, 'white']].forEach(([x, y, coat], i) => { const p = E.back(ramp(t, B + i * .07, B + i * .07 + .25)); if (p > 0) WR.pose('sit', x, y + Math.sin(t * 2 + i) * 3, .6 * p, { coat, face: 'neutral', lx: (CX - x) / 600, ly: .3, blink: false }); });
+        [[130, 960, 'grey'], [950, 960, 'cream'], [130, FY + 50, 'silver'], [400, FY + 60, 'dusk'], [680, FY + 60, 'brown'], [950, FY + 50, 'white']].forEach(([x, y, coat], i) => { const p = E.back(ramp(t, B + i * .07, B + i * .07 + .25)); if (p > 0) WR.pose('sit', x, y + Math.sin(t * 2 + i) * 3, .52 * p, { coat, face: 'neutral', lx: (CX - x) / 600, ly: .3, blink: false }); });
       });
     } else { // he earned it
       day(.16); sunShaft(CX, 1290, 1); const s = 1.62 * (1 + .06 * ramp(t, C, T.next));
@@ -587,9 +587,9 @@
     const c = g(), a = ease(t, T.luckW - .4, T.luckW - .1, E.out), b = ease(t, T.starW - .4, T.starW - .1, E.out), wh = t >= T.which - .1 ? Math.sin((t - T.which) * 7) : 0;
     dim(.62);
     const word = (str, x, y, size, col, p) => { if (p <= 0) return; c.save(); c.translate(x, y); c.scale(.6 + .4 * E.back(p), .6 + .4 * E.back(p)); c.globalAlpha = p; c.font = `900 ${size}px "Playfair Display"`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 16; c.strokeStyle = 'rgba(6,10,14,.92)'; c.strokeText(str, 0, 0); c.fillStyle = col; c.fillText(str, 0, 0); c.restore(); };
-    if (a > 0) { glow(275, 820, 300, 'rgba(255,240,200,.9)', .3 * a); c.save(); c.globalAlpha = a; WR.pose('head', 275, 820 + (1 - a) * 80, 1.45 * (1 + .06 * Math.max(0, wh)), { coat: 'dusk', face: 'cocky', lx: .5, tilt: -.08, blink: false }); c.restore(); word('Luck?', 275, 1100, 130, CREAM, a); }
+    if (a > 0) { glow(275, 820, 300, 'rgba(255,240,200,.9)', .3 * a); c.save(); c.globalAlpha = a; WR.pose('head', 275, 820 + (1 - a) * 80 + Math.sin(t * 2.4) * 14, 1.45 * (1 + .06 * Math.max(0, wh)), { coat: 'dusk', face: 'cocky', lx: .5, tilt: -.08, blink: false }); c.restore(); word('Luck?', 275, 1100, 130, CREAM, a); }
     if (b > 0) { glow(805, 820, 300, 'rgba(160,200,255,.9)', .35 * b); for (let i = 0; i < 8; i++) SK.sparkle(640 + rnd(i + 20) * 340, 560 + rnd(i + 30) * 200, 26 + rnd(i) * 18, b * (.5 + .5 * Math.sin(t * 3 + i)), i + 40, '#e6f0ff');
-      c.save(); c.globalAlpha = b; SK.at(805, 820 + (1 - b) * 80, .06, 1.45 * (1 + .06 * Math.max(0, -wh)), () => BL.head({ face: 'stern', lx: -.5, blink: false })); c.restore(); word('StarClan?', 805, 1100, 106, '#cfe3ff', b); }
+      c.save(); c.globalAlpha = b; SK.at(805, 820 + (1 - b) * 80 + Math.sin(t * 2.4 + 2) * 14, .06 + Math.sin(t * 1.7) * .04, 1.45 * (1 + .06 * Math.max(0, -wh)), () => BL.head({ face: 'stern', lx: -.5, blink: false })); c.restore(); word('StarClan?', 805, 1100, 106, '#cfe3ff', b); }
     if (a > 0 && b > 0) word('or', CX, 980, 80, GOLD, b);
     const cm = ease(t, T.comments - .7, T.comments - .4);
     if (cm > 0) { const bob = Math.sin(t * 8) * 16; c.save(); c.globalAlpha = cm; c.translate(900 + bob, 1236); c.fillStyle = GOLD; c.strokeStyle = '#1b2530'; c.lineWidth = 8; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-90, -24); c.lineTo(0, -24); c.lineTo(0, -58); c.lineTo(76, 0); c.lineTo(0, 58); c.lineTo(0, 24); c.lineTo(-90, 24); c.closePath(); c.stroke(); c.fill(); c.restore(); }
@@ -612,10 +612,10 @@
       return;
     }
     // the ask: the channel's card, and the button pressed as the sentence ends
-    const p = E.back(ramp(t, S0, S0 + .3)), press = ramp(t, T.end - .45, T.end - .3), done = t >= T.end - .3, cy = 800;
+    const p = E.back(ramp(t, S0, S0 + .3)), press = ramp(t, T.end - .45, T.end - .3), done = t >= T.end - .3, cy = 800 + Math.sin(t * 2.6) * 12;
     c.save(); c.translate(CX, cy); c.scale(p, p);
     c.fillStyle = 'rgba(8,15,21,.94)'; rr(c, -440, -330, 880, 700, 44); c.fill(); c.lineWidth = 5; c.strokeStyle = 'rgba(255,179,71,.6)'; c.stroke();
-    c.save(); c.beginPath(); c.arc(0, -150, 132, 0, TAU); c.fillStyle = '#2b4a3a'; c.fill(); c.clip(); noCollar(() => SK.at(0, -128, 0, .92, () => R.head({ face: 'happy', blink: false }))); c.restore();
+    c.save(); c.beginPath(); c.arc(0, -150, 132, 0, TAU); c.fillStyle = '#2b4a3a'; c.fill(); c.clip(); noCollar(() => SK.at(0, -128, 0, .92, () => R.head({ face: 'happy', blink: false, tilt: Math.sin(t * 3) * .12, lx: Math.sin(t * 2) * .6 }))); c.restore();
     c.lineWidth = 8; c.strokeStyle = AMBER; c.beginPath(); c.arc(0, -150, 132, 0, TAU); c.stroke();
     c.restore();
     SK.at(CX, cy, 0, p, () => caps('Warrior Cats Animated', 0, 60, 66, { col: '#fff7e6', wt: 700, ls: 2 }));
