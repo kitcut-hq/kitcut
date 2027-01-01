@@ -18,7 +18,7 @@ A restart is gentle: the old server is asked to drain -- it takes no new films a
 ones being made (up to -DrainMinutes, default 20) -- and films still waiting in its queue are made
 by the new one. Then it starts studio/server.py on 127.0.0.1 and, unless restarting, a Cloudflare
 tunnel in front of it, both hidden, and records the tunnel's public URL in STUDIO_HOME\url.txt and
-in MongoDB (kitcut.studio_hosts), where the public site (kitcut-hq/sketch-studio on Vercel) looks it
+in MongoDB (kitcut.studio_hosts), where the public site (kitcut-hq/sketch-studio) looks it
 up. With STUDIO_TUNNEL (a named tunnel, set up once with `cloudflared tunnel login`, `tunnel create`
 and `tunnel route dns`) and STUDIO_TUNNEL_HOST in the .env, the address is that host for good;
 without them a quick tunnel gets a NEW random https://<random>.trycloudflare.com URL every time it

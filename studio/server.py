@@ -6,7 +6,7 @@ films at once, each in a sandbox of its own.
     powershell studio/serve.ps1                    the same, plus a public Cloudflare quick tunnel
 
 It listens on 127.0.0.1 only; the outside world reaches it through the tunnel, normally via the
-public site (kitcut-hq/sketch-studio on Vercel), which finds the tunnel's current URL in MongoDB
+public site (kitcut-hq/sketch-studio), which finds the tunnel's current URL in MongoDB
 and adds the token server-side. Every /api and /files route (except /api/health) needs the token
 (STUDIO_TOKEN in the studio's .env, created on first start) as `Authorization: Bearer <token>`,
 `X-Studio-Token: <token>` or `?token=<token>`; the file URLs the API hands out are signed for 12

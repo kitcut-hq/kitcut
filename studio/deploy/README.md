@@ -825,8 +825,8 @@ GitHub. Any Ubuntu 24.04 machine with 4 cores, 16 GB and 500 GB will do:
 --all`, `studio/serve.sh release` and `start`. What Azure held and must be made again: the
 `.env` (each key from the service that issued it -- the names are `procs.py`'s; the Claude
 login with `claude setup-token`), and the vault key that seals the site's YouTube grants and
-ElevenLabs keys, without which each owner connects again. The site's own settings live in Vercel
-and are not affected. The database, if Atlas lost it too: `studio/dbdump.py --restore`.
+ElevenLabs keys, without which each owner connects again. The site's own settings live on the
+sites' VM (`bin/stack env ls kitcut`, Instafill/vm-stack) and are not affected. The database, if Atlas lost it too: `studio/dbdump.py --restore`.
 
 **What the first rehearsal measured** (2026-10-12, `kitcut-studio-2`, D4ads_v5, built with
 `provision.sh --drill` and the mirror alone, about a fifth of the home in it at the time):

@@ -1131,8 +1131,6 @@ if (/^\/film\/studio-/.test(location.pathname)) document.documentElement.dataset
 // someone signed in on this browser before (shell.js kcShell): their pages leave out the pitch
 try { if (JSON.parse(localStorage.getItem('kcShell') || 'null')?.user) document.documentElement.dataset.member = '1'; } catch (e) { /* private window */ }
 </script>
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body data-here="make">
 <header class="bar">
@@ -1587,7 +1585,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 // Three homes for this one page:
 // - on the studio's own machine, the server fills the token in;
 // - through the bare tunnel, it asks for the token once and this browser keeps it;
-// - on the public site (Vercel), the site's own API adds the token server-side, and the
+// - on the public site, the site's own API adds the token server-side, and the
 //   placeholder below stays unfilled.
 // File URLs (video, poster, review sheet) always come from the API already signed.
 const store = { get() { try { return localStorage.getItem('studioToken') || ''; } catch (e) { return ''; } },
@@ -2192,7 +2190,7 @@ async function lgOpen() {
 $('lgOpen').addEventListener('click', lgOpen);
 
 // ---- the sign-up wall, on the public site only. /api/me exists where the site has accounts
-// (Vercel, api/auth.js); on the laptop and through the bare tunnel it is not found, AUTH stays
+// (api/auth.js); on the laptop and through the bare tunnel it is not found, AUTH stays
 // false, and the page works as it always has. Watching films needs no account; making one does.
 let AUTH = false, USER = null, GOOGLE = false, CREDITS = null, GATES = {}, ORGS = null;
 // the bar as the Studio draws it: the account, its credits and, where workspaces are open, the switcher
@@ -2535,7 +2533,6 @@ async function shareWho(id) {
 }
 function shared(net) {
   try { if (USER) navigator.sendBeacon(`/api/invites/share?c=${net === 'copy' ? 'copy' : 'film'}`); } catch (e) { /* counting never blocks sharing */ }
-  try { window.va && window.va('event', { name: 'film_share', data: { net, from: 'film' } }); } catch (e) { /* nor does this */ }
 }
 
 // ---------------------------------------------------------------- removing the KitCut branding
@@ -2565,8 +2562,7 @@ const ubSeen = {
 const UB_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 // how often the offer is shown, taken up and closed, and from where (ended, download, button, youtube, email)
 function ubCount(event, from, film) {
-  try { window.va && window.va('event', { name: `upsell_${event}`, data: { from } }); } catch (e) { /* counting never blocks the page */ }
-  try { navigator.sendBeacon('/api/billing/seen', new Blob([JSON.stringify({ event, from, film })], { type: 'application/json' })); } catch (e) { /* nor does this */ }
+  try { navigator.sendBeacon('/api/billing/seen', new Blob([JSON.stringify({ event, from, film })], { type: 'application/json' })); } catch (e) { /* counting never blocks the page */ }
 }
 function ubReset() {
   clearTimeout(ubPoll); ubPoll = null; UB = null;
@@ -2727,13 +2723,13 @@ function e2Draw() {
   const e = E2, d = e?.d;
   if (!d?.offer || !e.ended) { $('e2').hidden = true; return; }
   if (KCSeries.redraw($('e2'), d, `<h2 id="e2Head">Create next episode</h2>
-    <p class="say">${esc(KCSeries.lead(d))}</p>${KCSeries.form(d)}`)) KCSeries.wire($('e2'), d, { from: 'film' });
+    <p class="say">${esc(KCSeries.lead(d))}</p>${KCSeries.form(d)}`)) KCSeries.wire($('e2'), d);
   KCSeries.frames($('e2'), filmDone?.video_url || '', filmDone?.poster_url || '');
   $('e2').hidden = false;
   if (!e.scrolled) { e.scrolled = true; if (!document.fullscreenElement) $('e2').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   // seen, once the written episode is on screen: the reminder email a day later promises it (not
   // before it is written, nor when it could not be)
-  if (!e.shown && d.next?.state === 'done') { e.shown = true; KCSeries.seen(e.id, 'film'); }
+  if (!e.shown && d.next?.state === 'done') { e.shown = true; KCSeries.seen(e.id); }
 }
 $('screen').addEventListener('ended', () => {
   if (!E2 || E2.id !== currentId || E2.ended) return;

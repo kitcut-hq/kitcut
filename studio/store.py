@@ -31,7 +31,7 @@ One document per run, snake_case, real UTC datetimes (the kitcut-web conventions
     created_at, updated_at, finished_at
 
 A second collection, studio_hosts, holds one document ("studio"): the tunnel URL the studio can be
-reached at now, which the public site (kitcut-hq/sketch-studio on Vercel) looks up per request.
+reached at now, which the public site (kitcut-hq/sketch-studio) looks up per request.
 
 The document is written when a film is asked for (state queued, so it counts toward the day's
 limits at once), when it starts, as its cost grows and at the end, so a run that dies half-way (a
