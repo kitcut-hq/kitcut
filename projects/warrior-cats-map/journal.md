@@ -212,3 +212,16 @@
 - Owner, after the whole video was sent: "schedule" (no date given). gSZmeIeJ0dg is set for Sun
   2027-01-03 9:00 PT (17:00 UTC). The day is my pick: the first free one on the channel's calendar,
   between Twolegplace (Sat Jan 2) and Duchess episode 7 (Mon Jan 4), at the channel's usual hour.
+
+## 2027-01-01  The two map films become five vertical Shorts
+- Checked the channel first: Twolegplace (He3FscZN1sI) goes public Sat Jan 2 9:00 PT, the collar
+  video (gSZmeIeJ0dg) Sun Jan 3, Duchess episodes hold Mondays (Jan 4, 11, 18, 25).
+- The owner: "rework both and create shorts. shorts must not be a sacrofise. it must be redone
+  videos ... at least 2 ... if 4-5 its fine too", then "make sure the shorts dont cut anything
+  important". A first idea (four "why" Shorts reaching across the book) was dropped for that: the
+  Shorts are the two films' own stories, whole. Sunningrocks (469 words) cannot fit one Short at a
+  Short's pace, nor Twolegplace (684), so: two and three. Scripts in `shorts/SCRIPTS.md`, built
+  from the films' narration; the new lines (hooks, joins, endings) checked against the novel on
+  kc-local. Descriptions in `shorts/descriptions/`.
+- Each Short built by its own builder in `shorts/<nn-name>/`, in parallel, on kc-local under
+  `/srv/kitcut/scratch/wcm/shorts/`.

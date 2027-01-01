@@ -138,3 +138,22 @@ color means he is free now. Why there is nothing like this? Did you read the ent
   front of the Clan, the burial and the new name.
 - My reading of this, not the owner's words: a pilot of an opening hides the payoff, so for a
   "why" video the claim goes in the first ten seconds and a pilot must include the answer.
+
+## The map films as vertical Shorts, from 2027-01-01
+
+What they are: places 1 and 2 told again as five vertical Shorts (`shorts/`, scripts in
+`shorts/SCRIPTS.md`): Sunningrocks as two (the battle; the prophecy), Twolegplace as three (the jump
+and the ambush; Bluestar's offer and the goodbye; the camp, the name and Redtail's death). Each is
+laid out again for the tall frame in the collar video's look, with its own hook and ending.
+
+The owner's words (2027-01-01):
+
+- "then rework both and create shorts. shorts must not be a sacrofise. it must be redone videos. i
+  expect at least 2 since we have 2 horizontal but if 4-5 its fine too"
+- "make sure the shorts dont cut anything important. that's why i say you might need to redo"
+
+So: **every beat and every "why" of each wide film is in one of its Shorts**; a Short is never the
+wide film cropped or squeezed; a film that does not fit one Short becomes two or three. What was
+left out on purpose is listed at the top of `shorts/SCRIPTS.md` (spoken title cards, the series'
+framing lines, "Remember that bell"), each with the reason. Earlier verdicts hold: faces on the map
+without circles, one narrator who explains why, cats on four legs checked at full size.
