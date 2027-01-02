@@ -236,3 +236,36 @@
   prophecy" (Spottedleaf tells him in ch. 19). The channel's own numbers, read first: its Warrior
   Cats Shorts 33k-96k views each, 36-93 s; the map films 88 and none. Titles in the channel's own
   Shorts style. Guidebook rules 34-35 (PR #140) carry both calls.
+- The owner, on the comment questions: "just cringe ... do something with the video in a little
+  bit more smart and sharp way ... Blue Star had a double tail ... we got dozens or even 100
+  comments mentioning the tail only. That's what we need." So no Short asks anything out loud;
+  each plants one detail: a full moon where the narrator says half (1), Bluestar's two tails (2),
+  a third pair of amber eyes in the ferns (3), Henry asleep in a vet's cone (4), Oakheart sitting
+  in the ThunderClan crowd right through Tigerclaw's entrance (5). Guidebook rule 36 (PR #141).
+
+## 2027-01-01 (evening)  The five Shorts made, reviewed, uploaded unlisted
+- Built in parallel on kc-local (`/srv/kitcut/scratch/wcm/shorts/<name>/`), each reviewed by fresh
+  reviewers (video-review skill) until it passed or only small fixes were left; those I checked
+  myself at full size and at 5 fps. Rounds: Short 1 four, 2 three, 3 three, 4 two (SHOW IT, then
+  two mistakes), 5 three. What the reviewers kept finding, worth knowing next time: flat placeholder
+  shapes over the painted map (a green slab for grass, a grey slab for a rock: "another, unfinished
+  film"); every plain warrior wearing Tigerclaw's nose scratches (cast/warrior.js borrows
+  tigerclaw.js: fixed per Short with SK.CLEAN_FACE, not yet in the series' shared cast); rings round
+  map faces; floating heads among full-bodied cats; a planted detail too small to find; the
+  Short's own idea arriving late (Short 2 was re-ordered: the naming first, the prophecy night as
+  the flashback that answers it).
+- The narration of every Short was transcribed line by line from the finished file and compared
+  with the script (a scratch tool, line_asr.py). It caught one real fault: in Short 5 the fight's
+  effects masked "leaps" and "pulls"; the effects were moved between words or ducked. A whole-file
+  transcription skipped a line on Short 4 that was there: transcribe line by line.
+- Uploaded UNLISTED to Warrior Cats Animated, category Film & Animation:
+  1 The First Battle Hides a Murder  https://youtu.be/vYxPf6uWnlc  (1:55)
+  2 Only Two Cats Heard the Prophecy  https://youtu.be/SF2QkIGV7G0  (1:44)
+  3 The Attack That Saved Rusty's Life  https://youtu.be/xCl3pcfhKRc  (1:47)
+  4 The Real Reason Rusty Left Home  https://youtu.be/0vb2iXFj2eU  (2:02)
+  5 A Fight, a New Name, and a Death  https://youtu.be/3UPZdVocACc  (1:54)
+  Not scheduled: proposed one a day, Tue Jan 5 to Sat Jan 9, 9:00 PT, in story order.
+- Voice spend for all five, all rounds: about $3 (Gemini). Nobody has listened to the mixes.
+- Found on the way: the collar video (gSZmeIeJ0dg, public Jan 3) was uploaded under Science &
+  Technology (yt-upload's default, 28); moved to Film & Animation with yt-update.py --category
+  (PR #138). Its crowd also wears Tigerclaw's scratches on every face: left as is, put to the owner.

@@ -68,8 +68,8 @@ these carry a whole place each, which the owner asked for: "dont cut anything im
 | 1 | The very first fight in Warriors hides a murder. | Redtail promises "another chance"; in chapter 3 he goes back near Sunningrocks at sunrise with Tigerclaw and never comes home | the narrator says "a half moon"; the sky shows a big full moon |
 | 2 | Only two cats heard the prophecy. One of them gives Rusty his name. | the name "for his flame-colored coat", her eyes flash; Spottedleaf tells him in chapter 19, and soon after she is killed | Bluestar with two tails under the stars (the channel's accidental double tail, back on purpose) |
 | 3 | The cat who ambushed Rusty probably saved his life. | he was stalking a fox; in chapter 6 Graypaw: foxes kill kits, glad you didn't catch up with it | "two cats were watching", and the ferns show a third pair of eyes: amber, narrowed, Tigerclaw's |
-| 4 | Rusty didn't leave home just for adventure. | the Cutter: Bluestar's warning, his reason to Smudge; in chapter 10 he cannot recognise Smudge's smell | Henry, the fat tabby next door, asleep on his back in a vet's cone |
-| 5 | Rusty's first hour in ThunderClan: a fight, a new name, a dead deputy. | "Why is he alone? Where's Tigerclaw?"; Tigerclaw walks in carrying Redtail, with a story ready | Oakheart, RiverClan's deputy, sitting in the ThunderClan crowd |
+| 4 | Rusty didn't leave home for adventure. He ran from the Cutter. | the Cutter: Bluestar's warning, his reason to Smudge; in chapter 10 he cannot recognise Smudge's smell | Henry, the fat tabby next door, asleep on his back in a vet's cone |
+| 5 | Rusty's first hour in ThunderClan: a fight, a new name, a dead deputy. | "Why is he alone? Where's Tigerclaw?"; Tigerclaw walks in carrying Redtail, with a story ready | Oakheart, RiverClan's deputy, sitting in the ThunderClan crowd, front row on RiverClan's blue light, still there when Tigerclaw walks in with a story that blames him (an alibi for fans to shout about) |
 
 No Short asks a question out loud. The owner, 2027-01-01: "those questions at the end, they're just
 cringe. No one wants to answer those questions in comments. You don't have to say that. Instead, we
@@ -93,7 +93,7 @@ films keep the owner's naming):
 Strap: THE FIRST BATTLE · Frame 0: THE FIRST FIGHT HIDES A MURDER (Tigerclaw and Redtail on the rocks)
 
 1. The very first fight in Warriors hides a murder. Watch two cats: Redtail, and Tigerclaw.
-2. Four Clans share this forest. ThunderClan in the woods, RiverClan along the river, WindClan on the open moor, and ShadowClan in the darkest part of the forest.
+2. Four Clans share this forest: ThunderClan, RiverClan, WindClan, and ShadowClan.
 3. Where ThunderClan's woods meet RiverClan's river lies Sunningrocks, a mound of smooth granite both Clans say is theirs.
 4. One night, under a half moon, RiverClan's deputy, Oakheart, leads his warriors onto the rocks. A ThunderClan patrol is waiting. And the rocks explode into a fight.
 5. Tigerclaw, ThunderClan's biggest warrior, pins Oakheart down. These rocks are ThunderClan's, he growls. After tonight, Oakheart spits, they'll be RiverClan's.
@@ -111,19 +111,22 @@ Strap: THE FIRST BATTLE · Frame 0: THE FIRST FIGHT HIDES A MURDER (Tigerclaw an
 ## 2. Only two cats heard the prophecy (place 1)
 
 Strap: THE PROPHECY · Frame 0: ONLY TWO CATS HEARD THIS (Bluestar and Spottedleaf under the stars)
+Order (after the first review, 2027-01-01): the naming comes first, the prophecy night is the flashback that
+answers it; the channel already has the prophecy scene itself as a Short.
 
 1. Only two cats in the forest heard the prophecy that starts Warriors. One of them will give Rusty his name.
-2. It's the night ThunderClan lost Sunningrocks. Its leader, Bluestar, sits awake under the stars.
-3. Since she became leader, her Clan has never been beaten on its own land. Until tonight.
-4. And it's worse than one lost battle. Spring is late. There are fewer kits. Without new warriors, ThunderClan may not survive.
-5. Beside her sits the medicine cat, Spottedleaf, back from treating the wounded. Together they look to StarClan, the warriors of long ago, for an answer.
-6. A shooting star blazes over the treetops. Spottedleaf's fur bristles. It's a message, she says. Fire alone can save our Clan.
-7. Fire? Every Clan fears fire. How could it save them? Spottedleaf doesn't know. But she has never been wrong.
-8. And the fire isn't in the forest at all. It's a ginger house cat named Rusty, asleep in Twolegplace, dreaming of the woods.
-9. Now watch Bluestar on the day Rusty joins her Clan. He steps into a shaft of sunlight, and his fur blazes like fire.
-10. She names him Firepaw. For his flame-colored coat, she tells the Clan. But her eyes flash, as if the word means more to her than anyone knows.
-11. It does. And Firepaw won't hear the prophecy for moons. When he finally does, in chapter nineteen, it's Spottedleaf who tells him. Soon after, she is killed.
-12. Next: Twolegplace, and the night he jumps the fence. Subscribe to Warrior Cats Animated so you don't miss it.
+2. Watch Bluestar on the day Rusty joins her Clan. He steps into a shaft of sunlight, and his fur blazes like fire.
+3. She names him Firepaw. For his flame-colored coat, she tells the Clan. But her eyes flash, as if the word means more to her than anyone knows.
+4. It does. Go back to the night ThunderClan lost Sunningrocks. Bluestar sits awake under the stars.
+5. Since she became leader, her Clan has never been beaten on its own land. Until tonight.
+6. And it's worse than one lost battle. Spring is late. There are fewer kits. Without new warriors, ThunderClan may not survive.
+7. Beside her sits the medicine cat, Spottedleaf, back from treating the wounded. Together they look to StarClan, the warriors of long ago, for an answer.
+8. A shooting star blazes over the treetops. Spottedleaf's fur bristles. It's a message, she says. Fire alone can save our Clan.
+9. Fire? Every Clan fears fire. How could it save them? Spottedleaf doesn't know. But she has never been wrong.
+10. And the fire isn't in the forest at all. It's a ginger house cat named Rusty, asleep in Twolegplace, dreaming of the woods.
+11. Firepaw won't hear those words for moons. When he finally does, in chapter nineteen, it's Spottedleaf who tells him. Soon after, she is killed.
+12. Of the two cats who heard it, only one is left: the one who named him.
+13. Next: Twolegplace, and the night he jumps the fence. Subscribe to Warrior Cats Animated so you don't miss it.
 
 ## 3. The attack that saved Rusty's life (place 2)
 
@@ -148,10 +151,10 @@ Count: Rusty's tests, top right (FOUGHT BACK is ticked here; the other three wai
 
 ## 4. The real reason Rusty left home (place 2)
 
-Strap: TWOLEGPLACE · Frame 0: THE REAL REASON HE LEFT (Rusty on his fence, the house behind him)
+Strap: TWOLEGPLACE · Frame 0: HE RAN FROM THE CUTTER (Rusty on his fence, the house behind him)
 Count: Rusty's tests (FOUGHT BACK already ticked; SAID SORRY ticks here).
 
-1. Rusty didn't leave home just for adventure. The leader of ThunderClan told him what staying would cost.
+1. Rusty didn't leave home for adventure. He ran from the Cutter.
 2. He has just fought a ThunderClan apprentice in the woods behind his garden. Out of the ferns step the Clan's leader, Bluestar, and the warrior Lionheart.
 3. Lionheart wants the kittypet sent home. And Rusty says the wrong thing: surely there's enough prey to go around?
 4. Bluestar's eyes blaze. There is never enough. Spring is late, prey is scarce. Her Clan hunts to survive. Rusty hunts for fun.

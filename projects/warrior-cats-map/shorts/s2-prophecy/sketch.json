@@ -1,0 +1,147 @@
+{
+ "title": "Warrior Cats: Only Two Cats Heard the Prophecy 🔥 #shorts",
+ "description": "Into the Wild, told by the map, as a vertical Short (place 1, Sunningrocks, part 2). Only two cats heard the prophecy that starts Warriors, and one of them gives Rusty his name: the naming in a shaft of sunlight ('for his flame-colored coat', her eyes flash), then back to the night ThunderClan lost Sunningrocks: the three reasons it may not survive, the shooting star and 'fire alone can save our Clan', the fire a house cat asleep in Twolegplace; and chapter nineteen, where Spottedleaf tells him, soon before she is killed.",
+ "slug": "wcm-short2-prophecy",
+ "frame": [
+  1080,
+  1920
+ ],
+ "duration": 103.3,
+ "fps": 30,
+ "film": "film.js",
+ "cover": false,
+ "modules": [
+  "captions"
+ ],
+ "_sources": {
+  "facts": "The novel, read on kc-local: the prologue (Bluestar and Spottedleaf alone in the clearing after the battle; ThunderClan not beaten in its own territory since Bluestar became leader; newleaf late, fewer kits, more warriors needed to survive; they look to StarClan, the ancient warriors; a shooting star blazes over the treetops; Spottedleaf's fur bristles; 'It was a message from StarClan... Fire alone can save our Clan'; 'Fire? But fire is feared by all the Clans! How can it save us?' / 'I do not know'; 'You have never been wrong before'), chapter 1 (Rusty asleep in his bed, dreaming of a hunt), chapter 3 (he steps into a shaft of sunshine, his fur glows; 'You look like a brand of fire in this sunlight'; her eyes flash as if her words had more meaning for her than Rusty knew; Firepaw 'in honor of his flame-colored coat'), chapter 19 (Spottedleaf: 'They said only fire can save our Clan'), chapter 20 (she is killed). shorts/SCRIPTS.md, Short 2 as rewritten on 2027-01-01 to be a hit and reordered after the first review (the naming first, the prophecy night as its flashback) (the channel's 37k-view Short already tells the prophecy scene; this one turns on the secret).",
+  "format": "docs/shorts-guidebook.md: the headline on frame 0, the voice at once, the words burned in, nothing standing still, a count of how far along (the three reasons ThunderClan may not survive, then the answer), a question for the comments, the next Short, the spoken ask to subscribe. The series' own themes play quietly, as in the collar video (the guidebook's 'no music' was the owner's call for news Shorts).",
+  "cast": "The series' own Bluestar, Spottedleaf, resting warriors (warrior.js lie), Rusty asleep (his curled drawing, with the collar the film draws on him: he is still a house cat), Rusty named (no collar: SK.NO_COLLAR) and the Clan's faces; cast/ is why-collar's copy. In this copy: plain warriors no longer wear Tigerclaw's nose scratches (SK.CLEAN_FACE, warrior.js/tigerclaw.js), and Spottedleaf has the same soft tortoiseshell patches from behind and from the front (spottedleaf.js).",
+  "voice": "One narrator (Gemini Charon, as the places and the collar video), the collar's brisker read, hushed at the star.",
+  "music": "The series' prophecy theme and Bluestar's hush, and its StarClan sign (sounds.json, from the episode 'Fire Alone')."
+ },
+ "images": {
+  "map": "images/map.jpg"
+ },
+ "fonts": [
+  {
+   "file": "fonts/Caveat.woff2",
+   "family": "Caveat",
+   "weight": "400 700",
+   "load": "700"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "load": "700 900"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-Italic-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "style": "italic",
+   "load": "400 700"
+  },
+  {
+   "file": "fonts/Oswald-VF.ttf",
+   "family": "Oswald",
+   "weight": "200 700",
+   "load": "500 600 700"
+  }
+ ],
+ "player": {
+  "accent": "#ffb347",
+  "paper": "#0b1418",
+  "ink": "#f3ead2",
+  "hint": "into the wild, told by the map · sound on",
+  "hint_font": "'Playfair Display', serif"
+ },
+ "vo": {
+  "tts": "gemini",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voice": "Charon",
+  "style": "A sharp, confident storyteller letting fans in on a secret they missed in a book about wild cats, for a short vertical video. Brisk and energetic, clear, steady, with emphasis on the key words. A little quieter only while the prophecy itself is spoken. Keep the pauses between sentences very short.",
+  "takes": 2,
+  "lead": 0.0,
+  "gap": 0.08,
+  "language": "en",
+  "hotwords": [
+   "ThunderClan",
+   "Sunningrocks",
+   "Bluestar",
+   "Spottedleaf",
+   "StarClan",
+   "Rusty",
+   "Twolegplace",
+   "Firepaw",
+   "Clan",
+   "Warriors",
+   "Warrior Cats Animated"
+  ],
+  "lines": [
+   {
+    "text": "Only two cats in the forest heard the prophecy that starts Warriors. One of them will give Rusty his name."
+   },
+   {
+    "text": "Watch Bluestar on the day Rusty joins her Clan. He steps into a shaft of sunlight, and his fur blazes like fire."
+   },
+   {
+    "text": "She names him Firepaw. For his flame-colored coat, she tells the Clan. But her eyes flash, as if the word means more to her than anyone knows.",
+    "pause": 0.1
+   },
+   {
+    "text": "It does. Go back to the night ThunderClan lost Sunningrocks. Bluestar sits awake under the stars.",
+    "pick": 0
+   },
+   {
+    "text": "Since she became leader, her Clan has never been beaten on its own land. Until tonight."
+   },
+   {
+    "text": "And it's worse than one lost battle. Spring is late. There are fewer kits. Without new warriors, ThunderClan may not survive.",
+    "pick": 1
+   },
+   {
+    "text": "Beside her sits the medicine cat, Spottedleaf, back from treating the wounded. Together they look to StarClan, the warriors of long ago, for an answer."
+   },
+   {
+    "text": "A shooting star blazes over the treetops. Spottedleaf's fur bristles. It's a message, she says. Fire alone can save our Clan.",
+    "pause": 0.15,
+    "pick": 0
+   },
+   {
+    "text": "Fire? Every Clan fears fire. How could it save them? Spottedleaf doesn't know. But she has never been wrong.",
+    "pick": 0
+   },
+   {
+    "text": "And the fire isn't in the forest at all. It's a ginger house cat named Rusty, asleep in Twolegplace, dreaming of the woods."
+   },
+   {
+    "text": "Firepaw won't hear those words for moons. When he finally does, in chapter nineteen, it's Spottedleaf who tells him. Soon after, she is killed.",
+    "pause": 0.25
+   },
+   {
+    "text": "Of the two cats who heard it, only one is left: the one who named him.",
+    "pause": 0.8
+   },
+   {
+    "text": "Next: Twolegplace, and the night he jumps the fence. Subscribe to Warrior Cats Animated so you don't miss it."
+   }
+  ]
+ },
+ "audio": {
+  "score": "score.json",
+  "sfx": "sfx.json",
+  "mix": {
+   "music_db": -10.0,
+   "sfx_db": 6.0,
+   "fade_out": 0.6
+  }
+ },
+ "render": {
+  "cq": 17,
+  "preset": "p5",
+  "audio_bitrate": "320k"
+ },
+ "cast": "cast"
+}

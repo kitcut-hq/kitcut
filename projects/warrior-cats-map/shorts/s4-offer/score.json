@@ -1,0 +1,268 @@
+{
+ "bpm": 96,
+ "drum_gain": 0.4,
+ "events": [
+  {
+   "inst": "orchestral_harp",
+   "vel": 0.6,
+   "notes": "0.16 D3 2 0.6; 0.288 A3 2 0.6; 0.416 D4 2 0.6; 0.544 F4 2 0.6; 0.672 A4 2 0.6; 0.8 D5 2 0.6"
+  },
+  {
+   "inst": "contrabass",
+   "vel": 0.5,
+   "notes": "0.16 D1 4.93 0.7"
+  },
+  {
+   "type": "theme",
+   "theme": "garden",
+   "at": [
+    0.32
+   ],
+   "only": [
+    "clarinet",
+    "pizzicato_strings"
+   ]
+  },
+  {
+   "inst": "tremolo_strings",
+   "vel": 0.3,
+   "notes": "4.928 D3+F3+Ab3 2.39 0.5"
+  },
+  {
+   "inst": "timpani",
+   "vel": 0.8,
+   "notes": "4.928 D2 2 0.9"
+  },
+  {
+   "inst": "pizzicato_strings",
+   "vel": 0.5,
+   "notes": "7.64 D3 0.3 0.5; 8.14 F3 0.3 0.5; 8.64 A3 0.3 0.5; 9.14 F3 0.3 0.5; 9.64 D3 0.3 0.5; 10.14 F3 0.3 0.5; 10.64 A3 0.3 0.5; 11.14 F3 0.3 0.5; 11.64 D3 0.3 0.5; 12.14 F3 0.3 0.5; 12.64 A3 0.3 0.5; 13.14 F3 0.3 0.5; 13.64 D3 0.3 0.5; 14.14 F3 0.3 0.5"
+  },
+  {
+   "inst": "french_horn",
+   "vel": 0.55,
+   "notes": "14.632 D3+A3 7.55 0.7"
+  },
+  {
+   "type": "theme",
+   "theme": "bluestar_hush",
+   "at": [
+    15.112
+   ]
+  },
+  {
+   "inst": "pizzicato_strings",
+   "vel": 0.6,
+   "notes": "24.936 D3+Ab3 1 0.7"
+  },
+  {
+   "inst": "xylophone",
+   "vel": 0.45,
+   "notes": "32.2 A5 0.25 0.5; 32.392 C6 0.25 0.5; 32.584 E6 0.25 0.5; 32.776 A6 0.25 0.5"
+  },
+  {
+   "inst": "timpani",
+   "vel": 1.0,
+   "notes": "38.712 D2 3 1"
+  },
+  {
+   "inst": "tremolo_strings",
+   "vel": 0.35,
+   "notes": "36.12 D3+F3+Ab3+B3 5.38 0.6"
+  },
+  {
+   "inst": "xylophone",
+   "vel": 0.5,
+   "notes": "43.736 D6 0.25 0.5; 43.992 B5 0.25 0.5; 44.248 G5 0.25 0.5; 44.504 E5 0.25 0.5"
+  },
+  {
+   "inst": "string_ensemble_1",
+   "vel": 0.4,
+   "notes": "45.144 D2+A2+D3 3.97 0.45"
+  },
+  {
+   "inst": "pizzicato_strings",
+   "vel": 0.55,
+   "notes": "49.432 D4 0.3 0.55; 49.932 F#4 0.3 0.55; 50.432 A4 0.3 0.55; 50.932 D5 0.3 0.55; 51.432 A4 0.3 0.55; 51.932 F#4 0.3 0.55"
+  },
+  {
+   "inst": "clarinet",
+   "vel": 0.45,
+   "notes": "56.472 A3 2.05 0.5"
+  },
+  {
+   "inst": "string_ensemble_1",
+   "vel": 0.45,
+   "notes": "58.52 D3+F#3+A3 5.49 0.5"
+  },
+  {
+   "inst": "orchestral_harp",
+   "vel": 0.6,
+   "notes": "61.4 D4 2 0.6; 61.512 F#4 2 0.6; 61.624 A4 2 0.6; 61.736 D5 2 0.6"
+  },
+  {
+   "type": "theme",
+   "theme": "bluestar_hush",
+   "at": [
+    64.173
+   ]
+  },
+  {
+   "inst": "french_horn",
+   "vel": 0.6,
+   "notes": "73.101 D3+F#3+A3+D4 2.93 0.8"
+  },
+  {
+   "inst": "orchestral_harp",
+   "vel": 0.7,
+   "notes": "72.941 D3 3 0.7; 73.053 A3 3 0.7; 73.165 D4 3 0.7; 73.277 F#4 3 0.7; 73.389 A4 3 0.7; 73.501 D5 3 0.7; 73.613 F#5 3 0.7"
+  },
+  {
+   "inst": "timpani",
+   "vel": 0.8,
+   "notes": "79.101 A1 2 0.8; 83.261 D2 2 0.9"
+  },
+  {
+   "inst": "tremolo_strings",
+   "vel": 0.35,
+   "notes": "81.629 D3+F3+A3 3.17 0.55"
+  },
+  {
+   "inst": "string_ensemble_1",
+   "vel": 0.4,
+   "notes": "84.797 G2+D3+Bb3 5.3 0.45"
+  },
+  {
+   "inst": "contrabass",
+   "vel": 0.55,
+   "notes": "90.573 D1 14.59 0.7"
+  },
+  {
+   "inst": "tremolo_strings",
+   "vel": 0.3,
+   "notes": "99.373 D3+Eb3+Ab3 5.63 0.55"
+  },
+  {
+   "inst": "timpani",
+   "vel": 0.9,
+   "notes": "99.373 D2 3 0.9"
+  },
+  {
+   "inst": "contrabass",
+   "vel": 0.55,
+   "notes": "109.005 D2 0.9 0.6; 110.505 A1 0.9 0.6; 112.005 D2 0.9 0.6; 113.505 A1 0.9 0.6; 115.005 D2 0.9 0.6; 116.505 A1 0.9 0.6"
+  },
+  {
+   "inst": "clarinet",
+   "vel": 0.4,
+   "notes": "109.325 F3 1.6 0.5; 112.325 E3 1.6 0.5; 115.325 F3 1.6 0.5"
+  },
+  {
+   "inst": "pizzicato_strings",
+   "vel": 0.6,
+   "notes": "119.901 D3 0.5 0.7; 120.221 A3 0.5 0.7"
+  },
+  {
+   "inst": "timpani",
+   "vel": 0.7,
+   "notes": "121.245 A1 1.5 0.8"
+  },
+  {
+   "inst": "orchestral_harp",
+   "vel": 0.6,
+   "notes": "123.997 D4 2 0.6; 124.125 F#4 2 0.6; 124.253 A4 2 0.6; 124.381 D5 2 0.6; 124.509 F#5 2 0.6"
+  },
+  {
+   "inst": "music_box",
+   "vel": 0.5,
+   "notes": "127.923 F5 1.2 0.5; 128.673 A5 1.2 0.5; 129.423 C6 1.2 0.5; 130.173 A5 1.2 0.5; 130.923 F5 1.2 0.5; 131.673 C5 1.2 0.5; 132.423 F5 1.2 0.5; 133.173 A5 1.2 0.5; 133.923 F5 1.2 0.5; 134.673 A5 1.2 0.5; 135.423 C6 1.2 0.5; 136.173 A5 1.2 0.5; 136.923 F5 1.2 0.5"
+  },
+  {
+   "inst": "tremolo_strings",
+   "vel": 0.3,
+   "notes": "133.395 F3+Ab3+C4 4.5 0.5"
+  },
+  {
+   "type": "theme",
+   "theme": "garden",
+   "at": [
+    138.211,
+    146.211
+   ],
+   "only": [
+    "clarinet",
+    "pizzicato_strings"
+   ]
+  },
+  {
+   "inst": "string_ensemble_1",
+   "vel": 0.4,
+   "notes": "147.651 D3+F3+A3 4.26 0.5"
+  },
+  {
+   "inst": "music_box",
+   "vel": 0.5,
+   "notes": "152.547 A5 1.5 0.5; 152.947 D6 1.5 0.5; 153.347 F#6 1.5 0.5; 153.747 A6 1.5 0.5"
+  },
+  {
+   "inst": "string_ensemble_1",
+   "vel": 0.45,
+   "notes": "152.547 D3+F#3+A3 7.1 0.5"
+  },
+  {
+   "inst": "french_horn",
+   "vel": 0.6,
+   "notes": "159.891 D3+A3+D4 5.21 0.8"
+  },
+  {
+   "inst": "orchestral_harp",
+   "vel": 0.7,
+   "notes": "159.731 D3 3 0.7; 159.843 A3 3 0.7; 159.955 D4 3 0.7; 160.067 F#4 3 0.7; 160.179 A4 3 0.7; 160.291 D5 3 0.7; 160.403 F#5 3 0.7"
+  },
+  {
+   "inst": "timpani",
+   "vel": 0.8,
+   "notes": "160.771 D2 2 0.8"
+  },
+  {
+   "inst": "timpani",
+   "vel": 0.8,
+   "notes": "165.266 A1 2 0.8"
+  },
+  {
+   "inst": "tremolo_strings",
+   "vel": 0.28,
+   "notes": "167.282 D3+A3 9.57 0.45"
+  },
+  {
+   "inst": "clarinet",
+   "vel": 0.5,
+   "notes": "177.01 D4 1.2 0.6; 177.97 C4 1.2 0.55; 178.93 Bb3 2.4 0.55"
+  },
+  {
+   "inst": "string_ensemble_1",
+   "vel": 0.45,
+   "notes": "177.01 G2+D3+Bb3 3.47 0.55"
+  },
+  {
+   "inst": "contrabass",
+   "vel": 0.5,
+   "notes": "180.802 Bb1 6.05 0.7"
+  },
+  {
+   "inst": "tremolo_strings",
+   "vel": 0.3,
+   "notes": "181.442 Bb3+Db4 5.41 0.5"
+  },
+  {
+   "inst": "orchestral_harp",
+   "vel": 0.6,
+   "notes": "186.93 D3 3 0.6; 187.058 A3 3 0.6; 187.186 D4 3 0.6; 187.314 F#4 3 0.6; 187.442 A4 3 0.6; 187.57 D5 3 0.6"
+  },
+  {
+   "inst": "string_ensemble_1",
+   "vel": 0.5,
+   "notes": "187.01 D2+A2+D3+F#3 6.42 0.6"
+  }
+ ]
+}

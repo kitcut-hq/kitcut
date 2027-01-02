@@ -1,0 +1,186 @@
+{
+  "sounds": {
+    "rusty_bell": {
+      "about": "Rusty's little gold collar bell: a tiny tinkle whenever he turns, hops or sets off",
+      "cue": {
+        "fx": "clink",
+        "db": -22,
+        "args": {
+          "freqs": [
+            3100,
+            4650,
+            6200,
+            8100
+          ],
+          "sec": 0.6,
+          "tau": 0.12
+        }
+      }
+    },
+    "leaves_rustle": {
+      "about": "a cat pushing into the garden bushes at the woods' edge",
+      "cue": {
+        "fx": "crinkle",
+        "db": -26,
+        "args": {
+          "sec": 0.35,
+          "dens": 200,
+          "seed": 3
+        }
+      }
+    },
+    "dream_pop": {
+      "about": "a daydream bubble popping when a cat snaps out of it",
+      "cue": {
+        "fx": "pop",
+        "db": -20,
+        "args": {
+          "f0": 1100,
+          "f1": 300,
+          "sec": 0.09
+        }
+      }
+    },
+    "garden_cricket": {
+      "about": "one cricket chirp in the garden at night; play it in little runs (times) under the whole garden",
+      "cue": {
+        "fx": "blip",
+        "db": -36,
+        "args": {
+          "f": 4300,
+          "sec": 0.03
+        }
+      }
+    },
+    "starclan_sign": {
+      "about": "a sign from StarClan: a long bright shimmer as a shooting star crosses the night sky",
+      "cue": {
+        "fx": "shimmer",
+        "db": -24,
+        "send": 0.4,
+        "args": {
+          "sec": 3.4,
+          "f0": 500,
+          "f1": 4200
+        }
+      }
+    },
+    "fight_hit": {
+      "about": "a big hit in a cat fight (a kick that throws, two cats colliding): a deep thunk, under its whoosh",
+      "cue": {
+        "fx": "thunk",
+        "db": -15,
+        "args": {
+          "sec": 0.55
+        }
+      }
+    },
+    "claw_skid": {
+      "about": "a cat braking hard, claws raking the earth: a scrape",
+      "cue": {
+        "fx": "scribble",
+        "db": -21,
+        "args": {
+          "sec": 0.5,
+          "seed": 3,
+          "dens": 1.6
+        }
+      }
+    }
+  },
+  "themes": {
+    "garden": {
+      "about": "the garden theme: playful pizzicato and clarinet, 8 beats in F, for the cats on the fence",
+      "events": [
+        {
+          "inst": "pizzicato_strings",
+          "vel": 0.5,
+          "notes": "0 F3+C4 .5; 1 A3 .5; 2 C4+F4 .5; 3 A3 .5; 4 Bb3+D4 .5; 5 G3 .5; 6 C4+E4 .5; 7 C3 .5"
+        },
+        {
+          "inst": "clarinet",
+          "vel": 0.36,
+          "notes": "0 C5 .5; .5 D5 .5; 1 F5 1; 2 E5 .5; 2.5 D5 .5; 3 C5 1; 4 D5 .5; 4.5 F5 .5; 5 Bb4 1; 6 G4 .5; 6.5 A4 .5; 7 C5 1"
+        },
+        {
+          "inst": "xylophone",
+          "vel": 0.3,
+          "notes": "3.5 A5 .25; 7.5 C6 .25"
+        }
+      ]
+    },
+    "graypaw": {
+      "about": "Graypaw's theme: a cheeky, bouncing clarinet tune over pizzicato in G, 8 beats, for the chatty apprentice",
+      "events": [
+        {
+          "inst": "pizzicato_strings",
+          "vel": 0.5,
+          "notes": "0 G2+D3 .5; 1 B2 .5; 2 D3+G3 .5; 3 B2 .5; 4 C3+E3 .5; 5 A2 .5; 6 D3+F#3 .5; 7 D2 .5"
+        },
+        {
+          "inst": "clarinet",
+          "vel": 0.4,
+          "notes": "0 D5 .25; .25 E5 .25; .5 G5 .5; 1.5 F#5 .25; 1.75 G5 .25; 2 A5 .5; 2.5 G5 .5; 3 E5 1; 4 C5 .25; 4.25 D5 .25; 4.5 E5 .5; 5 G5 .5; 5.5 F#5 .5; 6 A5 .5; 6.5 F#5 .25; 6.75 E5 .25; 7 D5 1"
+        },
+        {
+          "inst": "xylophone",
+          "vel": 0.3,
+          "notes": "3.5 B5 .25; 7.5 D6 .25"
+        }
+      ]
+    },
+    "bluestar_hush": {
+      "about": "the cold hush when Bluestar speaks: everything else stops; a thin high string fifth over a low bass pedal, held (about 6 beats at 60 bpm)",
+      "events": [
+        {
+          "inst": "string_ensemble_1",
+          "vel": 0.12,
+          "swell": [
+            0.3,
+            1
+          ],
+          "notes": "0 E5+B5 6"
+        },
+        {
+          "inst": "contrabass",
+          "vel": 0.22,
+          "notes": "0 E1 6"
+        }
+      ]
+    },
+    "prophecy": {
+      "about": "the prophecy's held chord: D minor in choir, horn, strings and a rising harp, for 'fire alone can save our Clan' and whenever the prophecy comes back (7 beats)",
+      "events": [
+        {
+          "inst": "choir_aahs",
+          "vel": 0.3,
+          "swell": [
+            0.4,
+            1
+          ],
+          "notes": "0 D4+F4+A4 7"
+        },
+        {
+          "inst": "french_horn",
+          "vel": 0.32,
+          "notes": "0 D3+A3 7"
+        },
+        {
+          "inst": "string_ensemble_1",
+          "vel": 0.26,
+          "notes": "0 D3+A3+D4+F4+A4 7"
+        },
+        {
+          "inst": "contrabass",
+          "vel": 0.3,
+          "notes": "0 D2 7"
+        },
+        {
+          "inst": "orchestral_harp",
+          "vel": 0.34,
+          "notes": "0 D3 .5; .5 A3 .5; 1 D4 .5; 1.5 F4 .5; 2 A4 .5; 2.5 D5 4.5"
+        }
+      ]
+    }
+  }
+}

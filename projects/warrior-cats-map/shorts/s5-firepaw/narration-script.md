@@ -1,0 +1,16 @@
+# Short 5 narration (shorts/SCRIPTS.md, section 5, minus the dropped comment line)
+
+L01 "Rusty's first hour in ThunderClan: a fight, a new name, and a dead deputy."
+L02 "At sunhigh, Lionheart is waiting, with a big white warrior, Whitestorm. They don't slow down. This run is one more test."
+L03 "Over fallen trees, through the pines, across ruts torn up by a Twoleg tree-eater. One is full of foul water. Rusty has never touched water. He wades straight in."
+L04 "The camp hides at the bottom of a ravine, behind a wall of gorse. From the Highrock, Bluestar tells her Clan they will train an outsider."
+L05 "The Clan hates it. A young warrior, Longtail, says what many are thinking. Once a kittypet, always a kittypet. A hungry Clan doesn't need another mouth to feed."
+L06 "Rusty leaps straight at him. They roll across the clearing, until Longtail bites the collar, and pulls. Rusty can't breathe."
+L07 "He throws his whole weight back. Snap! Longtail is left holding a broken collar."
+L08 "Why does it matter? The collar was the mark of his owners. Longtail used it to choke him. Instead, he set him free."
+L09 "And Bluestar is clever. She calls it a sign from StarClan. No cat argues with StarClan."
+L10 "Rusty steps into a shaft of sunlight, and his fur blazes like fire. She names him Firepaw. Fire. Her eyes flash. We know why: fire alone can save our Clan."
+L11 "The Clan is still calling his name when an apprentice staggers in, alone and bleeding. Ravenpaw. And Graypaw's first words are: why is he alone? Where's Tigerclaw?"
+L12 "Ravenpaw climbs the Highrock, and gasps three words. Redtail is dead."
+L13 "Then Tigerclaw walks in, carrying Redtail's body. And he already has a story to tell."
+L14 "Next: Tigerclaw's story, back at Sunningrocks. Subscribe to Warrior Cats Animated so you don't miss it."

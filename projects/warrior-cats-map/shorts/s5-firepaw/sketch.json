@@ -1,0 +1,167 @@
+{
+ "title": "Warrior Cats: A Fight, a New Name, and a Death ⚡ #shorts",
+ "description": "Place 2 of the map series, part 3, as a vertical Short built to be a hit: Rusty's first hour in ThunderClan. The run (one more test), the camp in its ravine, Longtail's jeer, the fight and the snapped collar, why it matters, StarClan's sign, the name Firepaw and the prophecy behind it; then Ravenpaw staggers in alone and bleeding, 'Where's Tigerclaw?', 'Redtail is dead', and Tigerclaw walks in carrying Redtail's body with a story ready. A comment trigger is planted in the picture, not spoken: RiverClan's Oakheart sits calmly in the ThunderClan crowd while the outsider is announced.",
+ "slug": "wcm-short5-firepaw",
+ "frame": [
+  1080,
+  1920
+ ],
+ "duration": 114.3,
+ "fps": 30,
+ "film": "film.js",
+ "cover": false,
+ "modules": [
+  "captions"
+ ],
+ "_sources": {
+  "facts": "The novel's chapter 3, checked line by line (sources/book on kc-local): Lionheart and Whitestorm at sunhigh, the run that made no allowances (fallen trees, the pines, the gullies of the Twoleg tree-eater, one half full of water, he had never put a paw in water), Whitestorm telling Bluestar he kept up; the camp at the bottom of the ravine behind gorse; Bluestar on the Highrock: ThunderClan will take in an outsider; Longtail: once a kittypet, always a kittypet, not another soft mouth to feed; the fight, the collar in Longtail's teeth, no breath, the snap, the collar dangling from Longtail's mouth; Bluestar leaps down, takes it, StarClan has spoken, released from his owners; the shaft of sunshine on his orange pelt, 'a brand of fire', her eyes flash, Firepaw for his flame-coloured coat; the Clan calling his name; Ravenpaw (skinny, black) staggers in bleeding, scrambles onto the Highrock beside Bluestar: Redtail is dead. The narration is place 2's lines 22-37 (place2/sketch.json), tightened; shorts/SCRIPTS.md, Short 5. Added for the revised script (shorts/SCRIPTS.md, 'Designed to be a hit'): Graypaw: 'That's Ravenpaw! Why is he alone? Where's Tigerclaw?'; Ravenpaw scrambles up onto the Highrock: 'Redtail is dead!'; a massive dark brown tabby staggers through the gorse tunnel with the lifeless body of another cat between his teeth, drags it to the clearing, and tells Bluestar Oakheart struck Redtail down and he took Oakheart's life; the water in the gully is slimy and foul-smelling.",
+  "format": "docs/shorts-guidebook.md: the headline on frame 0, the voice at once, the words burned in, nothing standing still, a count on screen (Rusty's tests), 90 s to 3 min, a spoken ask to subscribe at the end. The series' own themes play quietly, as in the collar video the owner approved.",
+  "cast": "The series' own Rusty, Bluestar and Lionheart; the plain warriors in coats of their own: Whitestorm white, Longtail a pale tabby, Ravenpaw black. cast/ is why-collar's (its body_cat.js has SK.NO_COLLAR: Rusty after the snap).",
+  "voice": "One narrator (Gemini Charon), the collar video's brisk read.",
+  "music": "The series' themes and named sounds (sounds.json, from the episode 'Fire Alone').",
+  "comment_trigger": "The owner, 2027-01-01: spoken comment questions are cringe; plant something in the picture instead (Bluestar's accidental double tail drew about 100 comments). So RiverClan's deputy Oakheart (cast/oakheart.js) sits calmly among the ThunderClan cats below the Highrock while Bluestar announces the outsider and Longtail jeers; nothing says so, and he is gone before Ravenpaw's news. On purpose: not in the book."
+ },
+ "images": {
+  "map": "images/map.jpg"
+ },
+ "fonts": [
+  {
+   "file": "fonts/Caveat.woff2",
+   "family": "Caveat",
+   "weight": "400 700",
+   "load": "700"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "load": "700 900"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-Italic-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "style": "italic",
+   "load": "400 700"
+  },
+  {
+   "file": "fonts/Oswald-VF.ttf",
+   "family": "Oswald",
+   "weight": "200 700",
+   "load": "500 600 700"
+  }
+ ],
+ "player": {
+  "accent": "#ffb347",
+  "paper": "#0b1418",
+  "ink": "#f3ead2",
+  "hint": "into the wild, told by the map · sound on",
+  "hint_font": "'Playfair Display', serif"
+ },
+ "vo": {
+  "tts": "gemini",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voice": "Charon",
+  "style": "A sharp, confident storyteller letting fans in on the hour a house cat becomes a Clan cat, and the death that ends it, in a book about wild cats, for a short vertical video. Brisk and energetic, clear, steady, emphasis on the key words. Tense and fast in the run and the fight, warm on the new name, then low and ominous from 'Redtail is dead' to 'a story to tell'. Keep the pauses between sentences very short.",
+  "takes": 2,
+  "lead": 0.1,
+  "gap": 0.06,
+  "language": "en",
+  "hotwords": [
+   "Bluestar",
+   "Firepaw",
+   "Graypaw",
+   "Highrock",
+   "Lionheart",
+   "Longtail",
+   "Ravenpaw",
+   "Redtail",
+   "Rusty",
+   "StarClan",
+   "Sunningrocks",
+   "ThunderClan",
+   "Tigerclaw",
+   "Twoleg",
+   "Whitestorm",
+   "gorse",
+   "kittypet",
+   "sunhigh"
+  ],
+  "lines": [
+   {
+    "text": "Rusty's first hour in ThunderClan: a fight, a new name, and a dead deputy.",
+    "who": "brisk"
+   },
+   {
+    "text": "At sunhigh, Lionheart is waiting, with a big white warrior, Whitestorm. They don't slow down. This run is one more test.",
+    "who": "brisk"
+   },
+   {
+    "text": "Over fallen trees, through the pines, across ruts torn up by a Twoleg tree-eater. One is full of foul water. Rusty has never touched water. He wades straight in.",
+    "who": "brisk"
+   },
+   {
+    "text": "The camp hides at the bottom of a ravine, behind a wall of gorse. From the Highrock, Bluestar tells her Clan they will train an outsider.",
+    "who": "brisk"
+   },
+   {
+    "text": "The Clan hates it. A young warrior, Longtail, says what many are thinking. Once a kittypet, always a kittypet. A hungry Clan doesn't need another mouth to feed.",
+    "who": "brisk"
+   },
+   {
+    "text": "Rusty leaps straight at him. They roll across the clearing, until Longtail bites the collar, and pulls. Rusty can't breathe.",
+    "who": "brisk"
+   },
+   {
+    "text": "He throws his whole weight back. Snap! Longtail is left holding a broken collar.",
+    "who": "brisk"
+   },
+   {
+    "text": "Why does it matter? The collar was the mark of his owners. Longtail used it to choke him. Instead, he set him free.",
+    "who": "brisk"
+   },
+   {
+    "text": "And Bluestar is clever. She calls it a sign from StarClan. No cat argues with StarClan.",
+    "who": "brisk"
+   },
+   {
+    "text": "Rusty steps into a shaft of sunlight, and his fur blazes like fire. She names him Firepaw. Fire. Her eyes flash. We know why: fire alone can save our Clan.",
+    "who": "brisk"
+   },
+   {
+    "text": "The Clan is still calling his name when an apprentice staggers in, alone and bleeding. Ravenpaw. And Graypaw's first words are: why is he alone? Where's Tigerclaw?"
+   },
+   {
+    "text": "Ravenpaw climbs the Highrock, and gasps three words. Redtail is dead."
+   },
+   {
+    "text": "Then Tigerclaw walks in, carrying Redtail's body. And he already has a story to tell.",
+    "pause": 0.4
+   },
+   {
+    "text": "Next: Tigerclaw's story, back at Sunningrocks. Subscribe to Warrior Cats Animated so you don't miss it."
+   }
+  ],
+  "cast": {
+   "brisk": {
+    "voice": "Charon",
+    "style": "A sharp, confident storyteller letting fans in on the hour a house cat becomes a Clan cat, in a book about wild cats, for a short vertical video. Brisk, quick and energetic, clear and steady, with emphasis on the key words; tense and fast in the run and the fight. Keep the pauses between sentences very short."
+   }
+  }
+ },
+ "audio": {
+  "score": "score.json",
+  "sfx": "sfx.json",
+  "mix": {
+   "music_db": -10.0,
+   "sfx_db": 6.0,
+   "fade_out": 0.6
+  }
+ },
+ "render": {
+  "cq": 17,
+  "preset": "p5",
+  "audio_bitrate": "320k"
+ },
+ "cast": "cast"
+}

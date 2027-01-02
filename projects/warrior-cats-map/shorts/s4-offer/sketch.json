@@ -1,0 +1,158 @@
+{
+ "title": "Warrior Cats: The Real Reason Rusty Left Home 🏠 #shorts",
+ "description": "Short 4 of the map films as vertical Shorts (place 2, Twolegplace; the wide film's lines 14-21, and what it left out). Rusty didn't leave home just for adventure: the meeting in the woods, 'never enough', the apology, the offer, why a kittypet (Sunningrocks), then what staying would cost (the Cutter, the vet; Henry, fat and lazy since), a paw in each world, the dream with eyes in the trees, his reason to Smudge, the goodbye and the jump; and chapter 10, where he does not know Smudge's smell.",
+ "slug": "wcm-short4-offer",
+ "frame": [
+  1080,
+  1920
+ ],
+ "duration": 121.2,
+ "fps": 30,
+ "film": "film.js",
+ "cover": false,
+ "modules": [
+  "captions"
+ ],
+ "_sources": {
+  "facts": "The novel, chapters 1 to 3 and 10, read again for this Short: Henry, 'that fat old tabby', has 'hardly been beyond his own garden since his trip to the vet' (ch 1); Rusty to Smudge: 'If I stay around here till they take me to the Cutter, I won't be the same either' is why he goes (ch 3); Bluestar has watched him from her border patrols; Lionheart: 'Send him home'; Rusty: 'I'm sure there's enough to go around'; her eyes blazing: 'There's never enough'; late newleaf, prey scarce; 'we hunt to survive'; he says he is sorry; 'ThunderClan needs more warriors'; 'You haven't yet been taken by the Twolegs to see the Cutter ... You would be very different then'; 'You cannot live with a paw in each world'; sunhigh; the mouse dream again as he sleeps, with yellow eyes in the shadows (ch 3); Smudge: 'Please don't go'; Rusty: 'If I stay around here till they take me to the Cutter, I won't be the same either'; they touch noses; he jumps down from his garden fence for the last time (ch 3); chapter 10: a plump house cat at the forest edge whose smell he does not know, 'You've been to the Cutter!'. Sunningrocks lost in the prologue: 'There are too many RiverClan warriors!'. shorts/SCRIPTS.md, Short 4 (the hit design).",
+  "changed": "One word of SCRIPTS.md moved to the book's clock, meaning unchanged: line 11 'As he sleeps, the mouse dream comes back' (the book: that morning, as he sleeps off his night in the woods), not 'That night'. Line 15 of SCRIPTS.md ('Would you have gone? Tell us in the comments.') dropped at the owner's word (spoken comment questions are 'cringe'); instead a silent comment trigger in the picture: Henry, hugely round, asleep on his back in his garden, in a vet's cone, for the whole Cutter line, never mentioned.",
+  "format": "docs/shorts-guidebook.md: the headline on frame 0, the voice at once, words burned in, nothing standing still, 90 s to 3 min, the spoken ask to subscribe at the end. The series' own themes play quietly, as in the collar video (the guidebook's 'no music' was the owner's call for news Shorts).",
+  "cast": "The series' own Rusty (collar round his neck, the bell at his throat, until the chapter 10 beat, where he is Firepaw and bare-necked; bare inside his dream, as the book has it), Bluestar, Lionheart, Smudge (grey and white as the series draws him; his colour is never named); Henry is the series' warrior body in a plump brown tabby coat. cast/ is why-collar/cast (SK.NO_COLLAR).",
+  "voice": "One narrator (Gemini Charon, as places 1 and 2 and the collar video), the collar video's brisker read.",
+  "music": "The series' themes and named sounds (sounds.json, from the episode 'Fire Alone'): the Bluestar hush, the garden theme, a music box for the dream."
+ },
+ "images": {
+  "map": "images/map.jpg"
+ },
+ "fonts": [
+  {
+   "file": "fonts/Caveat.woff2",
+   "family": "Caveat",
+   "weight": "400 700",
+   "load": "700"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "load": "700 900"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-Italic-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "style": "italic",
+   "load": "400 700"
+  },
+  {
+   "file": "fonts/Oswald-VF.ttf",
+   "family": "Oswald",
+   "weight": "200 700",
+   "load": "500 600 700"
+  }
+ ],
+ "player": {
+  "accent": "#ffb347",
+  "paper": "#0b1418",
+  "ink": "#f3ead2",
+  "hint": "into the wild, told by the map · sound on",
+  "hint_font": "'Playfair Display', serif"
+ },
+ "vo": {
+  "tts": "gemini",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voice": "Charon",
+  "style": "A sharp, confident storyteller letting fans in on what they missed in a book about wild cats, for a short vertical video. Brisk and energetic, clear, steady, with emphasis on the key words. Grave and low for 'There is never enough' and for the Cutter. Tender and quieter for the goodbye between the two friends. Keep the pauses between sentences very short.",
+  "takes": 2,
+  "lead": 0.1,
+  "gap": 0.16,
+  "language": "en",
+  "hotwords": [
+   "Rusty",
+   "Bluestar",
+   "Lionheart",
+   "ThunderClan",
+   "kittypet",
+   "Sunningrocks",
+   "sunhigh",
+   "Smudge",
+   "Twolegs",
+   "Cutter"
+  ],
+  "lines": [
+   {
+    "text": "Rusty didn't leave home for adventure. He ran from the Cutter."
+   },
+   {
+    "text": "He has just fought a ThunderClan apprentice in the woods behind his garden. Out of the ferns step the Clan's leader, Bluestar, and the warrior Lionheart."
+   },
+   {
+    "text": "Lionheart wants the kittypet sent home. And Rusty says the wrong thing: surely there's enough prey to go around?",
+    "pause": 0.3
+   },
+   {
+    "text": "Bluestar's eyes blaze. There is never enough. Spring is late, prey is scarce. Her Clan hunts to survive. Rusty hunts for fun."
+   },
+   {
+    "text": "A spoiled cat would argue. Rusty thinks, and says he's sorry. That is what she was waiting for.",
+    "pause": 0.25
+   },
+   {
+    "text": "She has often watched him on that fence. And she makes an offer no house cat ever gets: join ThunderClan.",
+    "pause": 0.35
+   },
+   {
+    "text": "Why a kittypet? Remember Sunningrocks. ThunderClan lost it because it was outnumbered. She needs warriors, and she can't afford to be proud.",
+    "pause": 0.3
+   },
+   {
+    "text": "Then she tells him what staying would cost. You haven't yet been taken by the Twolegs to see the Cutter, she says. You would be very different then.",
+    "pause": 0.3
+   },
+   {
+    "text": "The Cutter is the vet. He has seen what it did to the old tabby next door, who hardly leaves his garden now.",
+    "pause": 0.25
+   },
+   {
+    "text": "No cat can live with a paw in each world. He has until sunhigh tomorrow.",
+    "pause": 0.3
+   },
+   {
+    "text": "As he sleeps, the mouse dream comes back, and now yellow eyes watch him from the trees.",
+    "pause": 0.25,
+    "pick": 1
+   },
+   {
+    "text": "In the morning, Smudge begs him to stay. And Rusty tells him why he can't: if I stay until they take me to the Cutter, I won't be the same either.",
+    "pause": 0.2
+   },
+   {
+    "text": "They touch noses, one last time. And at sunhigh, Rusty jumps down from his fence for good.",
+    "pause": 0.45
+   },
+   {
+    "text": "In chapter ten, they meet again at the edge of the forest. And Rusty doesn't know his best friend's smell. Smudge has been to the Cutter.",
+    "pause": 0.6
+   },
+   {
+    "text": "Next: the ThunderClan camp, where nobody wants him. Subscribe to Warrior Cats Animated so you don't miss it.",
+    "pause": 1.6
+   }
+  ]
+ },
+ "audio": {
+  "score": "score.json",
+  "sfx": "sfx.json",
+  "mix": {
+   "music_db": -10.0,
+   "sfx_db": 6.0,
+   "fade_out": 0.6
+  }
+ },
+ "render": {
+  "cq": 17,
+  "preset": "p5",
+  "audio_bitrate": "320k"
+ },
+ "cast": "cast"
+}

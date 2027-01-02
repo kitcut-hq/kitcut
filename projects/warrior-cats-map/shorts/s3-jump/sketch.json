@@ -1,0 +1,150 @@
+{
+ "title": "Warrior Cats: The Attack That Saved Rusty's Life 🦊 #shorts",
+ "description": "Short 3 of the map films as vertical Shorts (place 2, Twolegplace, chapters 1 to 2, with the payoff from chapter 6): the cat who ambushed Rusty on his first night in the forest probably saved his life. The pull of the woods, Smudge, the bell and the mouse, the red tail with a white tip he creeps after, the ambush, the moment he turns and fights, Graypaw, the thief, the watchers in the ferns; then chapter 6: the fox, and Graypaw's answer. No spoken question at the end: a third pair of eyes in the ferns is the comment trigger.",
+ "slug": "wcm-short3-jump",
+ "frame": [
+  1080,
+  1920
+ ],
+ "duration": 106.7,
+ "fps": 30,
+ "film": "film.js",
+ "cover": false,
+ "modules": [
+  "captions"
+ ],
+ "_sources": {
+  "facts": "place2/ (the wide film's narration, lines 1 to 13, checked against the novel when it was made) and REVIEW.md's list for place 2; shorts/SCRIPTS.md Short 3 (revised 2027-01-01, 'designed to be a hit'). Checked in the novel on kc-local: Smudge's wildcats (ch 1); after the bell, 'He could see the white tip of a red bushy tail trailing through a clump of tall ferns ... neither cat nor dog', he prowls after it, then the attack from behind (ch 1); Graypaw's first night out as an apprentice (ch 1); ch 6, seeing a fox: 'I was following one of those when we first...met' / 'More likely it was following you ... Foxes are as bad as badgers when it comes to killing young kits. I'm just glad you didn't catch up with the one you saw'.",
+  "format": "docs/shorts-guidebook.md and the collar video (why-collar/): 1080x1920, 30 fps, the headline on frame 0, the voice at once, words burned in, nothing standing still, a count on screen (Rusty's tests, as place 2's tally), the question for the comments, the next Short, the spoken ask to subscribe. The series' themes play quietly, as in the collar video (the guidebook's 'no music' was the owner's call for news Shorts).",
+  "cast": "The series' own Rusty (collar round his neck in side view: film.js sideCollar, as why-collar), Smudge (grey and white, as the series draws him; his colour never named), Graypaw, Bluestar and Lionheart, all from cast/ (why-collar's copy, with SK.NO_COLLAR).",
+  "voice": "One narrator (Gemini Charon), the collar video's brisk read, tense in the ambush.",
+  "music": "The series' garden and Graypaw themes and its named sounds (sounds.json, from 'Fire Alone')."
+ },
+ "images": {
+  "map": "images/map.jpg"
+ },
+ "fonts": [
+  {
+   "file": "fonts/Caveat.woff2",
+   "family": "Caveat",
+   "weight": "400 700",
+   "load": "700"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "load": "700 900"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-Italic-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "style": "italic",
+   "load": "400 700"
+  },
+  {
+   "file": "fonts/Oswald-VF.ttf",
+   "family": "Oswald",
+   "weight": "200 700",
+   "load": "500 600 700"
+  }
+ ],
+ "player": {
+  "accent": "#ffb347",
+  "paper": "#0b1418",
+  "ink": "#f3ead2",
+  "hint": "into the wild, told by the map · sound on",
+  "hint_font": "'Playfair Display', serif"
+ },
+ "vo": {
+  "tts": "gemini",
+  "model": "gemini-3.1-flash-tts-preview",
+  "voice": "Charon",
+  "style": "A sharp, confident storyteller letting fans in on a detail they missed in a book about wild cats, for a short vertical video. Brisk and energetic, clear, steady, with emphasis on the key words. Tense and quick in the ambush; 'Remember that tail.' said low and pointed; the chapter six payoff lands with quiet weight. Keep the pauses between sentences very short.",
+  "takes": 2,
+  "lead": 0.1,
+  "gap": 0.16,
+  "language": "en",
+  "hotwords": [
+   "Rusty",
+   "Smudge",
+   "Graypaw",
+   "Bluestar",
+   "Lionheart",
+   "ThunderClan",
+   "kittypet",
+   "wildcats",
+   "Clan",
+   "fox"
+  ],
+  "lines": [
+   {
+    "text": "The cat who ambushed Rusty on his first night in the forest probably saved his life."
+   },
+   {
+    "text": "Rusty is a house cat with a warm bed and a bowl that's never empty. But his fence sits right on the edge of ThunderClan's forest, and every night he dreams of those woods."
+   },
+   {
+    "text": "So why does he jump? Nothing is pushing him out. Something is pulling him in."
+   },
+   {
+    "text": "His neighbour Smudge feels none of it. To him, those woods are full of wildcats."
+   },
+   {
+    "text": "Rusty jumps anyway. He finds a mouse, holds his breath, and his collar bell scares it away.",
+    "pause": 0.2
+   },
+   {
+    "text": "Then he sees something stranger: a red bushy tail with a white tip, slipping through the ferns. Not a cat. Not a dog. He creeps after it."
+   },
+   {
+    "text": "Remember that tail.",
+    "pause": 0.35
+   },
+   {
+    "text": "Something hits him from behind. Claws in his back, teeth at his neck. He wriggles free, and runs."
+   },
+   {
+    "text": "A kittypet should keep running. Rusty turns, and fights.",
+    "pause": 0.25
+   },
+   {
+    "text": "His attacker tumbles over and sits up, grinning. It's Graypaw, a ThunderClan apprentice, on his first night out. To a Clan, a stranger hunting on their land is a thief."
+   },
+   {
+    "text": "And Graypaw wasn't alone. His leader, Bluestar, and his mentor, Lionheart, were watching from the ferns. It was a test, for both of them.",
+    "pause": 0.4
+   },
+   {
+    "text": "Now, that red tail. In chapter six, Rusty sees a fox for the first time, and says: I was following one of those the night we met."
+   },
+   {
+    "text": "Graypaw's answer: more likely it was following you. Foxes kill young kits. I'm just glad you didn't catch up with it.",
+    "pause": 0.3
+   },
+   {
+    "text": "The ambush that stopped him may be the only reason he's alive.",
+    "pause": 0.35
+   },
+   {
+    "text": "Next: why the leader of ThunderClan wants a house cat. Subscribe to Warrior Cats Animated so you don't miss it."
+   }
+  ]
+ },
+ "audio": {
+  "score": "score.json",
+  "sfx": "sfx.json",
+  "mix": {
+   "music_db": -10.0,
+   "sfx_db": 6.0,
+   "fade_out": 0.6
+  }
+ },
+ "render": {
+  "cq": 17,
+  "preset": "p5",
+  "audio_bitrate": "320k"
+ },
+ "cast": "cast"
+}

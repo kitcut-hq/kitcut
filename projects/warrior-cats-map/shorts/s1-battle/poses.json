@@ -1,0 +1,47 @@
+{
+ "title": "Short 1's poses",
+ "slug": "s1-poses",
+ "frame": [
+  1080,
+  1920
+ ],
+ "duration": 2.4,
+ "fps": 30,
+ "film": "poses.js",
+ "cover": false,
+ "fonts": [
+  {
+   "file": "fonts/Caveat.woff2",
+   "family": "Caveat",
+   "weight": "400 700",
+   "load": "700"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "load": "700 900"
+  },
+  {
+   "file": "fonts/PlayfairDisplay-Italic-VF.ttf",
+   "family": "Playfair Display",
+   "weight": "400 900",
+   "style": "italic",
+   "load": "400 700"
+  },
+  {
+   "file": "fonts/Oswald-VF.ttf",
+   "family": "Oswald",
+   "weight": "200 700",
+   "load": "500 600 700"
+  }
+ ],
+ "player": {
+  "accent": "#ffb347",
+  "paper": "#0b1418",
+  "ink": "#f3ead2",
+  "hint": "into the wild, told by the map \u00b7 sound on",
+  "hint_font": "'Playfair Display', serif"
+ },
+ "cast": "cast"
+}
